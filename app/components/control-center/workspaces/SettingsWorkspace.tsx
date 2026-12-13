@@ -214,6 +214,7 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
   const canManageQuickShare = currentRole === "admin" || currentRole === "root";
   const canConfigureQuickShareDirectory = currentRole === "root";
   const [quickShareEnabled, setQuickShareEnabled] = useState<boolean | null>(null);
+  const [quickShareStatus, setQuickShareStatus] = useState<"loading" | "ready" | "unsupported" | "error">("loading");
   const [quickShareConfigLoading, setQuickShareConfigLoading] = useState(false);
   const [quickShareToggleLoading, setQuickShareToggleLoading] = useState(false);
   const [quickShareUsage, setQuickShareUsage] = useState<QuickShareUsage | null>(null);
@@ -221,23 +222,43 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
   const [quickShareDraft, setQuickShareDraft] = useState("");
   const [quickShareFeedback, setQuickShareFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [quickShareLoading, setQuickShareLoading] = useState(false);
+  const [quickShareReloadKey, setQuickShareReloadKey] = useState(0);
   useEffect(() => {
     if (!canManageQuickShare) return;
     let active = true;
     const loadQuickShareConfig = async () => {
       setQuickShareConfigLoading(true);
+      setQuickShareStatus("loading");
+      setQuickShareFeedback(null);
       try {
-        const result = await apiClient.request<QuickShareSettingsResponse>("/api/settings/quick-share");
+        const result = await apiClient.request<QuickShareSettingsResponse>("/api/settings/quick-share", {
+          cache: "no-store",
+        });
         if (!active) return;
-        setQuickShareEnabled(typeof result.enabled === "boolean" ? result.enabled : null);
+        if (!result || typeof result !== "object") {
+          throw new Error("Phản hồi cấu hình truyền file nhanh không hợp lệ.");
+        }
         const usage = extractQuickShareUsage(result);
         if (usage) setQuickShareUsage(usage);
         if (typeof result.directory === "string") {
           setQuickShareDirectory(result.directory);
           setQuickShareDraft(result.directory);
         }
+        if (typeof result.enabled === "boolean") {
+          setQuickShareEnabled(result.enabled);
+          setQuickShareStatus("ready");
+        } else {
+          setQuickShareEnabled(null);
+          setQuickShareStatus("unsupported");
+          setQuickShareFeedback({
+            type: "error",
+            text: "Backend hiện tại chưa trả về trạng thái khóa/mở (/api/settings/quick-share thiếu trường enabled). Hãy cập nhật và khởi động lại backend rồi bấm Kiểm tra lại.",
+          });
+        }
       } catch (error) {
         if (!active) return;
+        setQuickShareEnabled(null);
+        setQuickShareStatus("error");
         setQuickShareFeedback({
           type: "error",
           text: error instanceof Error ? error.message : "Không thể tải cấu hình truyền file nhanh.",
@@ -250,7 +271,7 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
     return () => {
       active = false;
     };
-  }, [canManageQuickShare, canConfigureQuickShareDirectory]);
+  }, [canManageQuickShare, canConfigureQuickShareDirectory, quickShareReloadKey]);
   async function toggleQuickShareAccess(nextEnabled: boolean) {
     if (!canManageQuickShare || quickShareConfigLoading || quickShareToggleLoading || quickShareEnabled === null) return;
     setQuickShareToggleLoading(true);
@@ -258,10 +279,12 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
     try {
       const result = await apiClient.request<QuickShareSettingsResponse>("/api/settings/quick-share", {
         method: "POST",
+        cache: "no-store",
         body: { enabled: nextEnabled },
       });
       const resolvedEnabled = typeof result.enabled === "boolean" ? result.enabled : nextEnabled;
       setQuickShareEnabled(resolvedEnabled);
+      setQuickShareStatus("ready");
       const usage = extractQuickShareUsage(result);
       if (usage) setQuickShareUsage(usage);
       setQuickShareFeedback({
@@ -286,6 +309,7 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
     try {
       const result = await apiClient.request<QuickShareSettingsResponse>("/api/settings/quick-share", {
         method: "POST",
+        cache: "no-store",
         body: { directory: quickShareDraft },
       });
       if (typeof result.directory === "string") {
@@ -294,6 +318,7 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
       }
       if (typeof result.enabled === "boolean") {
         setQuickShareEnabled(result.enabled);
+        setQuickShareStatus("ready");
       }
       const usage = extractQuickShareUsage(result);
       if (usage) setQuickShareUsage(usage);
@@ -341,14 +366,22 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
                     ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
                     : quickShareEnabled === false
                       ? "border-rose-500/25 bg-rose-500/10 text-rose-300"
-                      : "border-white/10 bg-white/5 text-slate-400"
+                      : quickShareStatus === "unsupported"
+                        ? "border-amber-500/25 bg-amber-500/10 text-amber-300"
+                        : quickShareStatus === "error"
+                          ? "border-rose-500/25 bg-rose-500/10 text-rose-300"
+                          : "border-white/10 bg-white/5 text-slate-400"
                 }`}
               >
                 {quickShareEnabled === true
                   ? "Đang mở truy cập"
                   : quickShareEnabled === false
                     ? "Đã khóa truy cập"
-                    : "Đang tải..."}
+                    : quickShareStatus === "unsupported"
+                      ? "Backend chưa hỗ trợ"
+                      : quickShareStatus === "error"
+                        ? "Lỗi kết nối"
+                        : "Đang tải..."}
               </span>
             </div>
 
@@ -362,7 +395,11 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
                     ? "Trang /share và toàn bộ API /api/quick-share* đang từ chối tải lên và tải xuống. File chưa hết hạn vẫn được giữ đến khi mở lại hoặc tự hết hạn."
                     : quickShareEnabled === true
                       ? "Trang /share và toàn bộ API /api/quick-share* đang cho phép tải lên và tải xuống theo giới hạn hệ thống."
-                      : "Đang kiểm tra trạng thái hoạt động hiện tại của tính năng truyền file nhanh..."}
+                      : quickShareStatus === "unsupported"
+                        ? "Máy chủ backend đang chạy phiên bản cũ chưa hỗ trợ khóa/mở truy cập công khai. Hãy cập nhật và khởi động lại backend."
+                        : quickShareStatus === "error"
+                          ? "Không thể kiểm tra trạng thái hoạt động hiện tại của tính năng truyền file nhanh từ máy chủ."
+                          : "Đang kiểm tra trạng thái hoạt động hiện tại của tính năng truyền file nhanh..."}
                 </p>
                 {quickShareUsage && (
                   <p className="font-mono text-[11px] text-slate-400">
@@ -370,38 +407,49 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
                   </p>
                 )}
               </div>
-              <button
-                type="button"
-                disabled={quickShareConfigLoading || quickShareToggleLoading || quickShareEnabled === null}
-                onClick={() => {
-                  if (quickShareEnabled !== null) {
-                    void toggleQuickShareAccess(!quickShareEnabled);
-                  }
-                }}
-                className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded border px-4 py-2 text-xs font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
-                  quickShareEnabled === false
-                    ? "border-emerald-500/30 bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
-                    : "border-rose-500/30 bg-rose-600/20 text-rose-300 hover:bg-rose-600/30"
-                }`}
-              >
-                {quickShareEnabled === false ? (
-                  <>
-                    <Unlock className="h-3.5 w-3.5" />
-                    <span>{quickShareToggleLoading ? "Đang mở..." : "Mở truy cập"}</span>
-                  </>
-                ) : (
-                  <>
-                    <Lock className="h-3.5 w-3.5" />
-                    <span>
-                      {quickShareToggleLoading
-                        ? "Đang khóa..."
-                        : quickShareEnabled === null
-                          ? "Đang tải..."
-                          : "Khóa truy cập"}
-                    </span>
-                  </>
-                )}
-              </button>
+              {quickShareEnabled === null && !quickShareConfigLoading ? (
+                <button
+                  type="button"
+                  onClick={() => setQuickShareReloadKey((value) => value + 1)}
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded border border-amber-500/30 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/25 cursor-pointer"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>{quickShareStatus === "unsupported" ? "Kiểm tra lại" : "Thử lại"}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={quickShareConfigLoading || quickShareToggleLoading || quickShareEnabled === null}
+                  onClick={() => {
+                    if (quickShareEnabled !== null) {
+                      void toggleQuickShareAccess(!quickShareEnabled);
+                    }
+                  }}
+                  className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded border px-4 py-2 text-xs font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
+                    quickShareEnabled === false
+                      ? "border-emerald-500/30 bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30"
+                      : "border-rose-500/30 bg-rose-600/20 text-rose-300 hover:bg-rose-600/30"
+                  }`}
+                >
+                  {quickShareEnabled === false ? (
+                    <>
+                      <Unlock className="h-3.5 w-3.5" />
+                      <span>{quickShareToggleLoading ? "Đang mở..." : "Mở truy cập"}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="h-3.5 w-3.5" />
+                      <span>
+                        {quickShareToggleLoading
+                          ? "Đang khóa..."
+                          : quickShareEnabled === null
+                            ? "Đang tải..."
+                            : "Khóa truy cập"}
+                      </span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
 
             {canConfigureQuickShareDirectory && (

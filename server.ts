@@ -922,6 +922,7 @@ async function startServer() {
   expressApp.get('/api/settings/quick-share', async (req, res) => {
     const context = requireRole(req, res, 'admin');
     if (!context) return;
+    res.setHeader('Cache-Control', 'no-store');
     try {
       await fs.promises.mkdir(QUICK_SHARE_DIR, { recursive: true, mode: 0o700 });
       const usage = await quickShareUsage();
@@ -941,6 +942,7 @@ async function startServer() {
   expressApp.post('/api/settings/quick-share', async (req, res) => {
     const context = requireRole(req, res, 'admin');
     if (!context) return;
+    res.setHeader('Cache-Control', 'no-store');
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body as Record<string, unknown> : {};
     const hasEnabled = Object.prototype.hasOwnProperty.call(body, 'enabled');
     const hasDirectory = Object.prototype.hasOwnProperty.call(body, 'directory');
