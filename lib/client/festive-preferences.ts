@@ -4,7 +4,9 @@ export type FestiveTrackId =
   | "jingle-bells"
   | "silent-night"
   | "merry-christmas"
-  | "deck-the-halls";
+  | "deck-the-halls"
+  | "auld-lang-syne"
+  | "spring-blossom";
 
 export interface FestivePreferences {
   snowEnabled: boolean;
@@ -23,6 +25,8 @@ const VALID_TRACKS = new Set<FestiveTrackId>([
   "silent-night",
   "merry-christmas",
   "deck-the-halls",
+  "auld-lang-syne",
+  "spring-blossom",
 ]);
 
 export const DEFAULT_FESTIVE_PREFERENCES: FestivePreferences = Object.freeze({

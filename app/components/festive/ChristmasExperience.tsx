@@ -8,6 +8,7 @@ import {
   Eye,
   EyeOff,
   Music2,
+  PartyPopper,
   Pause,
   Play,
   SkipBack,
@@ -18,11 +19,10 @@ import {
   VolumeX,
 } from "lucide-react";
 import {
-  CHRISTMAS_TRACKS,
   ChristmasAudioEngine,
-  getChristmasTrack,
   getNextTrackId,
   getPrevTrackId,
+  getTracksForTheme,
 } from "@/lib/client/christmas-audio";
 import {
   fetchPublicFestiveMusicConfig,
@@ -42,6 +42,7 @@ import {
   getActiveFestiveAlbum,
   type FestiveMusicConfig,
 } from "@/lib/festive-music";
+import { NewYearCanvas } from "./NewYearCanvas";
 import { SnowfallCanvas } from "./SnowfallCanvas";
 
 const INTENSITY_OPTIONS: Array<{ value: SnowIntensity; label: string }> = [
@@ -81,6 +82,7 @@ export function ChristmasExperience() {
   );
 
   const [serverMusicConfig, setServerMusicConfig] = useState<FestiveMusicConfig>({
+    theme: "christmas",
     activeAlbumId: null,
     albums: [],
   });
@@ -100,7 +102,13 @@ export function ChristmasExperience() {
   const ytIframeRef = useRef<HTMLIFrameElement | null>(null);
   const activeAlbumRef = useRef<ReturnType<typeof getActiveFestiveAlbum>>(null);
 
-  const activeAlbum = getActiveFestiveAlbum(serverMusicConfig);
+  const activeTheme = serverMusicConfig.theme;
+  const isThemeActive = activeTheme !== "none";
+  const isNewYear = activeTheme === "new-year";
+
+  const activeAlbum = isThemeActive
+    ? getActiveFestiveAlbum(serverMusicConfig)
+    : null;
   const isYouTubeMode = activeAlbum !== null;
   const safeYtIndex =
     activeAlbum && activeAlbum.tracks.length > 0
@@ -109,9 +117,13 @@ export function ChristmasExperience() {
       : 0;
   const currentYtTrack = activeAlbum ? activeAlbum.tracks[safeYtIndex] ?? null : null;
   const ytEmbedUrl =
-    mounted && isYouTubeMode && prefs.musicEnabled && currentYtTrack
+    mounted && isThemeActive && isYouTubeMode && prefs.musicEnabled && currentYtTrack
       ? buildYouTubeEmbedUrl(currentYtTrack, window.location.origin)
       : null;
+
+  const builtInTracks = getTracksForTheme(activeTheme);
+  const builtInTrack =
+    builtInTracks.find((track) => track.id === prefs.trackId) ?? builtInTracks[0];
 
   useEffect(() => {
     prefsRef.current = prefs;
@@ -121,11 +133,25 @@ export function ChristmasExperience() {
     activeAlbumRef.current = activeAlbum;
   }, [activeAlbum]);
 
+  // Apply site-wide data attribute for theme CSS styling
+  useEffect(() => {
+    if (!mounted) return;
+    const root = document.documentElement;
+    if (activeTheme === "none") {
+      delete root.dataset.festiveTheme;
+    } else {
+      root.dataset.festiveTheme = activeTheme;
+    }
+    return () => {
+      delete root.dataset.festiveTheme;
+    };
+  }, [mounted, activeTheme]);
+
   const updatePrefs = useCallback((changes: Partial<FestivePreferences>) => {
     return saveFestivePreferences(changes);
   }, []);
 
-  // Load server-configured festive albums and subscribe to live updates from Settings
+  // Load server-configured festive theme/albums and subscribe to live updates from Settings
   useEffect(() => {
     if (!mounted) return;
     let active = true;
@@ -157,19 +183,21 @@ export function ChristmasExperience() {
     };
   }, [mounted]);
 
-  // Synchronize built-in Web Audio engine when NOT in YouTube album mode
+  // Synchronize built-in Web Audio engine when theme is active & NOT in YouTube album mode
   useEffect(() => {
     if (!mounted) return;
     const engine = engineRef.current;
     if (!engine) return;
 
-    if (isYouTubeMode || !prefs.musicEnabled) {
+    engine.setTheme(activeTheme);
+
+    if (!isThemeActive || isYouTubeMode || !prefs.musicEnabled) {
       engine.pause();
       return;
     }
 
     engine.setVolume(prefs.volume);
-    engine.setTrack(prefs.trackId, false);
+    engine.setTrack(builtInTrack.id, false);
 
     let cancelled = false;
     void engine.start().then((started) => {
@@ -181,21 +209,29 @@ export function ChristmasExperience() {
     return () => {
       cancelled = true;
     };
-  }, [mounted, isYouTubeMode, prefs.musicEnabled, prefs.trackId, prefs.volume]);
+  }, [
+    mounted,
+    activeTheme,
+    isThemeActive,
+    isYouTubeMode,
+    prefs.musicEnabled,
+    builtInTrack.id,
+    prefs.volume,
+  ]);
 
   // Sync YouTube volume when slider changes
   useEffect(() => {
-    if (!mounted || !isYouTubeMode || !prefs.musicEnabled) return;
+    if (!mounted || !isThemeActive || !isYouTubeMode || !prefs.musicEnabled) return;
     const iframe = ytIframeRef.current;
     if (!iframe) return;
     const pct = Math.round(prefs.volume * 100);
     postYouTubeCommand(iframe, "setVolume", [pct]);
     postYouTubeCommand(iframe, pct === 0 ? "mute" : "unMute");
-  }, [mounted, isYouTubeMode, prefs.musicEnabled, prefs.volume]);
+  }, [mounted, isThemeActive, isYouTubeMode, prefs.musicEnabled, prefs.volume]);
 
   // Listen to YouTube embed postMessage player state events
   useEffect(() => {
-    if (!mounted || !isYouTubeMode || !prefs.musicEnabled) return;
+    if (!mounted || !isThemeActive || !isYouTubeMode || !prefs.musicEnabled) return;
 
     const handleMessage = (event: MessageEvent) => {
       if (
@@ -253,11 +289,11 @@ export function ChristmasExperience() {
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [mounted, isYouTubeMode, prefs.musicEnabled]);
+  }, [mounted, isThemeActive, isYouTubeMode, prefs.musicEnabled]);
 
   // Unlock background music smoothly on first user interaction when autoplay was blocked
   useEffect(() => {
-    if (!mounted || !prefs.musicEnabled) return;
+    if (!mounted || !isThemeActive || !prefs.musicEnabled) return;
     if (!isYouTubeMode && !autoplayBlocked) return;
     if (isYouTubeMode && ytPlaying) return;
 
@@ -292,7 +328,14 @@ export function ChristmasExperience() {
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
     };
-  }, [mounted, isYouTubeMode, prefs.musicEnabled, autoplayBlocked, ytPlaying]);
+  }, [
+    mounted,
+    isThemeActive,
+    isYouTubeMode,
+    prefs.musicEnabled,
+    autoplayBlocked,
+    ytPlaying,
+  ]);
 
   // Close expanded popover when clicking outside or pressing Escape
   useEffect(() => {
@@ -368,10 +411,11 @@ export function ChristmasExperience() {
 
     const engine = engineRef.current;
     if (!isActivelyPlaying) {
-      updatePrefs({ musicEnabled: true });
+      updatePrefs({ musicEnabled: true, trackId: builtInTrack.id });
       if (engine) {
+        engine.setTheme(activeTheme);
         engine.setVolume(prefs.volume);
-        engine.setTrack(prefs.trackId, false);
+        engine.setTrack(builtInTrack.id, false);
         const started = await engine.start();
         setAudioRunning(started);
         setAutoplayBlocked(!started);
@@ -389,6 +433,7 @@ export function ChristmasExperience() {
     const engine = engineRef.current;
     updatePrefs({ trackId, musicEnabled: true });
     if (engine) {
+      engine.setTheme(activeTheme);
       engine.setTrack(trackId, true);
       engine.setVolume(prefs.volume);
       const started = await engine.start();
@@ -425,14 +470,13 @@ export function ChristmasExperience() {
 
     const nextId =
       direction === "next"
-        ? getNextTrackId(prefs.trackId)
-        : getPrevTrackId(prefs.trackId);
+        ? getNextTrackId(builtInTrack.id, activeTheme)
+        : getPrevTrackId(builtInTrack.id, activeTheme);
     void handleSelectBuiltInTrack(nextId);
   };
 
-  if (!mounted) return null;
+  if (!mounted || !isThemeActive) return null;
 
-  const builtInTrack = getChristmasTrack(prefs.trackId);
   const currentTitle = isYouTubeMode
     ? currentYtTrack?.title ?? activeAlbum.name
     : builtInTrack.title;
@@ -440,13 +484,22 @@ export function ChristmasExperience() {
     ? `Album: ${activeAlbum.name}`
     : builtInTrack.subtitle;
   const volumePercent = Math.round(prefs.volume * 100);
+  const effectLabel = isNewYear ? "Pháo hoa & hoa xuân" : "Hiệu ứng tuyết rơi";
+  const musicPillDefaultLabel = isNewYear ? "Nhạc Năm Mới" : "Nhạc Noel";
 
   return (
     <>
-      <SnowfallCanvas
-        enabled={prefs.snowEnabled}
-        intensity={prefs.snowIntensity}
-      />
+      {isNewYear ? (
+        <NewYearCanvas
+          enabled={prefs.snowEnabled}
+          intensity={prefs.snowIntensity}
+        />
+      ) : (
+        <SnowfallCanvas
+          enabled={prefs.snowEnabled}
+          intensity={prefs.snowIntensity}
+        />
+      )}
 
       {ytEmbedUrl && (
         <div
@@ -477,26 +530,41 @@ export function ChristmasExperience() {
       >
         {expanded && (
           <section
-            aria-label="Điều khiển không khí Giáng Sinh"
-            className="festive-popover"
+            aria-label={
+              isNewYear
+                ? "Điều khiển không khí Năm Mới"
+                : "Điều khiển không khí Giáng Sinh"
+            }
+            className={`festive-popover ${isNewYear ? "is-new-year" : ""}`}
           >
             <header className="festive-popover-head">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="festive-badge-icon" aria-hidden="true">
+                <span
+                  className={`festive-badge-icon ${isNewYear ? "is-new-year" : ""}`}
+                  aria-hidden="true"
+                >
                   {isYouTubeMode ? (
                     <Disc3 className="h-3.5 w-3.5" />
+                  ) : isNewYear ? (
+                    <PartyPopper className="h-3.5 w-3.5" />
                   ) : (
                     <Sparkles className="h-3.5 w-3.5" />
                   )}
                 </span>
                 <div className="min-w-0">
                   <p className="text-[11px] font-bold tracking-wide text-slate-100 truncate">
-                    {isYouTubeMode ? activeAlbum.name : "Không Khí Giáng Sinh"}
+                    {isYouTubeMode
+                      ? activeAlbum.name
+                      : isNewYear
+                        ? "Chúc Mừng Năm Mới"
+                        : "Không Khí Giáng Sinh"}
                   </p>
                   <p className="text-[10px] text-slate-400 truncate">
                     {isYouTubeMode
                       ? `Album YouTube · ${activeAlbum.tracks.length} link`
-                      : "Tuyết rơi & nhạc hộp Giáng Sinh"}
+                      : isNewYear
+                        ? "Pháo hoa, hoa xuân & nhạc năm mới"
+                        : "Tuyết rơi & nhạc hộp Giáng Sinh"}
                   </p>
                 </div>
               </div>
@@ -505,8 +573,16 @@ export function ChristmasExperience() {
                   <button
                     type="button"
                     onClick={() => setShowYouTubeVideo((value) => !value)}
-                    title={showYouTubeVideo ? "Ẩn khung video YouTube" : "Hiện khung video YouTube"}
-                    aria-label={showYouTubeVideo ? "Ẩn khung video YouTube" : "Hiện khung video YouTube"}
+                    title={
+                      showYouTubeVideo
+                        ? "Ẩn khung video YouTube"
+                        : "Hiện khung video YouTube"
+                    }
+                    aria-label={
+                      showYouTubeVideo
+                        ? "Ẩn khung video YouTube"
+                        : "Hiện khung video YouTube"
+                    }
                     className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-amber-300"
                   >
                     {showYouTubeVideo ? (
@@ -519,7 +595,7 @@ export function ChristmasExperience() {
                 <button
                   type="button"
                   onClick={() => setExpanded(false)}
-                  aria-label="Thu gọn bảng Giáng Sinh"
+                  aria-label="Thu gọn bảng lễ hội"
                   className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
                 >
                   <ChevronDown className="h-4 w-4" />
@@ -557,9 +633,7 @@ export function ChristmasExperience() {
                     type="button"
                     onClick={() => void handleToggleMusic()}
                     aria-label={
-                      isActivelyPlaying
-                        ? "Tạm dừng nhạc Giáng Sinh"
-                        : "Phát nhạc Giáng Sinh"
+                      isActivelyPlaying ? "Tạm dừng nhạc nền" : "Phát nhạc nền"
                     }
                     className="festive-play-btn"
                   >
@@ -606,7 +680,7 @@ export function ChristmasExperience() {
                   min={0}
                   max={100}
                   value={volumePercent}
-                  aria-label="Âm lượng nhạc Giáng Sinh"
+                  aria-label="Âm lượng nhạc nền"
                   onChange={(event) =>
                     updatePrefs({ volume: Number(event.target.value) / 100 })
                   }
@@ -638,8 +712,8 @@ export function ChristmasExperience() {
                         </button>
                       );
                     })
-                  : CHRISTMAS_TRACKS.map((track) => {
-                      const selected = track.id === prefs.trackId;
+                  : builtInTracks.map((track) => {
+                      const selected = track.id === builtInTrack.id;
                       return (
                         <button
                           key={track.id}
@@ -663,8 +737,12 @@ export function ChristmasExperience() {
             <div className="festive-section">
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
-                  <Snowflake className="h-3.5 w-3.5 text-sky-300" />
-                  Hiệu ứng tuyết rơi
+                  {isNewYear ? (
+                    <PartyPopper className="h-3.5 w-3.5 text-amber-300" />
+                  ) : (
+                    <Snowflake className="h-3.5 w-3.5 text-sky-300" />
+                  )}
+                  {effectLabel}
                 </span>
                 <button
                   type="button"
@@ -674,7 +752,9 @@ export function ChristmasExperience() {
                   aria-pressed={prefs.snowEnabled}
                   className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
                     prefs.snowEnabled
-                      ? "border-sky-400/40 bg-sky-400/15 text-sky-200"
+                      ? isNewYear
+                        ? "border-amber-400/45 bg-amber-400/15 text-amber-200"
+                        : "border-sky-400/40 bg-sky-400/15 text-sky-200"
                       : "border-white/10 bg-white/5 text-slate-400"
                   }`}
                 >
@@ -693,7 +773,9 @@ export function ChristmasExperience() {
                     }
                     className={`rounded-lg border py-1.5 text-[11px] font-semibold transition disabled:opacity-40 ${
                       prefs.snowIntensity === option.value && prefs.snowEnabled
-                        ? "border-sky-400/45 bg-sky-400/15 text-sky-200"
+                        ? isNewYear
+                          ? "border-amber-400/45 bg-amber-400/15 text-amber-200"
+                          : "border-sky-400/45 bg-sky-400/15 text-sky-200"
                         : "border-white/10 bg-black/30 text-slate-400 hover:border-white/20 hover:text-slate-200"
                     }`}
                   >
@@ -705,19 +787,17 @@ export function ChristmasExperience() {
           </section>
         )}
 
-        <div className="festive-pill">
+        <div className={`festive-pill ${isNewYear ? "is-new-year" : ""}`}>
           <button
             type="button"
             onClick={() => void handleToggleMusic()}
             title={
               isActivelyPlaying
                 ? `Đang phát: ${currentTitle} (Nhấn để tắt)`
-                : "Bật nhạc nền Giáng Sinh"
+                : `Bật ${musicPillDefaultLabel.toLowerCase()}`
             }
             aria-label={
-              isActivelyPlaying
-                ? "Tắt nhạc nền Giáng Sinh"
-                : "Bật nhạc nền Giáng Sinh"
+              isActivelyPlaying ? "Tắt nhạc nền lễ hội" : "Bật nhạc nền lễ hội"
             }
             className={`festive-pill-btn ${
               isActivelyPlaying
@@ -741,7 +821,7 @@ export function ChristmasExperience() {
                 ? currentTitle
                 : isYouTubeMode
                   ? activeAlbum.name
-                  : "Nhạc Noel"}
+                  : musicPillDefaultLabel}
             </span>
           </button>
 
@@ -752,25 +832,35 @@ export function ChristmasExperience() {
             onClick={() => updatePrefs({ snowEnabled: !prefs.snowEnabled })}
             title={
               prefs.snowEnabled
-                ? "Tắt hiệu ứng tuyết rơi"
-                : "Bật hiệu ứng tuyết rơi"
+                ? `Tắt ${effectLabel.toLowerCase()}`
+                : `Bật ${effectLabel.toLowerCase()}`
             }
             aria-label={
               prefs.snowEnabled
-                ? "Tắt hiệu ứng tuyết rơi"
-                : "Bật hiệu ứng tuyết rơi"
+                ? `Tắt ${effectLabel.toLowerCase()}`
+                : `Bật ${effectLabel.toLowerCase()}`
             }
             aria-pressed={prefs.snowEnabled}
-            className={`festive-pill-icon ${prefs.snowEnabled ? "is-snow-on" : ""}`}
+            className={`festive-pill-icon ${
+              prefs.snowEnabled
+                ? isNewYear
+                  ? "is-new-year-on"
+                  : "is-snow-on"
+                : ""
+            }`}
           >
-            <Snowflake className="h-3.5 w-3.5" />
+            {isNewYear ? (
+              <PartyPopper className="h-3.5 w-3.5" />
+            ) : (
+              <Snowflake className="h-3.5 w-3.5" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            title="Tùy chỉnh tuyết rơi và nhạc Giáng Sinh"
-            aria-label="Mở bảng tùy chỉnh Giáng Sinh"
+            title="Tùy chỉnh hiệu ứng và nhạc nền lễ hội"
+            aria-label="Mở bảng tùy chỉnh lễ hội"
             aria-expanded={expanded}
             className="festive-pill-icon"
           >

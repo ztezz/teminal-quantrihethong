@@ -1,0 +1,421 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { SnowIntensity } from "@/lib/client/festive-preferences";
+
+interface NewYearCanvasProps {
+  enabled: boolean;
+  intensity: SnowIntensity;
+}
+
+interface FireworkRocket {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  targetY: number;
+  palette: readonly string[];
+  trail: Array<{ x: number; y: number }>;
+}
+
+interface FireworkSpark {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  vx: number;
+  vy: number;
+  color: string;
+  alpha: number;
+  decay: number;
+  size: number;
+  twinkle: boolean;
+  phase: number;
+}
+
+interface SpringPetal {
+  x: number;
+  y: number;
+  size: number;
+  speedY: number;
+  speedX: number;
+  swayAmp: number;
+  swaySpeed: number;
+  phase: number;
+  rotation: number;
+  rotationSpeed: number;
+  opacity: number;
+  kind: "mai" | "dao" | "sparkle";
+}
+
+const FIREWORK_PALETTES: ReadonlyArray<readonly string[]> = [
+  ["#fde68a", "#fbbf24", "#f59e0b", "#fffbeb"], // Champagne Gold
+  ["#fda4af", "#fb7185", "#f43f5e", "#fde68a"], // Crimson & Gold
+  ["#fbcfe8", "#f472b6", "#fb7185", "#fef08a"], // Peach Blossom
+  ["#6ee7b7", "#34d399", "#fde68a", "#a7f3d0"], // Jade Emerald & Gold
+  ["#bae6fd", "#38bdf8", "#fde68a", "#e0f2fe"], // Starlight Cyan & Gold
+];
+
+const PETAL_COUNTS: Record<SnowIntensity, number> = {
+  gentle: 22,
+  normal: 42,
+  heavy: 68,
+};
+
+const LAUNCH_INTERVAL_MS: Record<SnowIntensity, number> = {
+  gentle: 3000,
+  normal: 1750,
+  heavy: 1050,
+};
+
+function createPetal(
+  width: number,
+  height: number,
+  randomY: boolean,
+): SpringPetal {
+  const roll = Math.random();
+  const kind: SpringPetal["kind"] =
+    roll < 0.42 ? "mai" : roll < 0.78 ? "dao" : "sparkle";
+  return {
+    x: Math.random() * width,
+    y: randomY ? Math.random() * height : -20 - Math.random() * 40,
+    size: kind === "sparkle" ? 1.5 + Math.random() * 1.8 : 4.2 + Math.random() * 3.4,
+    speedY: kind === "sparkle" ? 0.28 + Math.random() * 0.35 : 0.45 + Math.random() * 0.55,
+    speedX: -0.25 - Math.random() * 0.45,
+    swayAmp: 0.4 + Math.random() * 0.85,
+    swaySpeed: 0.5 + Math.random() * 0.85,
+    phase: Math.random() * Math.PI * 2,
+    rotation: Math.random() * Math.PI * 2,
+    rotationSpeed: (Math.random() - 0.5) * 0.028,
+    opacity: kind === "sparkle" ? 0.45 + Math.random() * 0.45 : 0.48 + Math.random() * 0.36,
+    kind,
+  };
+}
+
+function drawPetal(
+  ctx: CanvasRenderingContext2D,
+  petal: SpringPetal,
+  elapsed: number,
+): void {
+  if (petal.kind === "sparkle") {
+    const pulse = 0.55 + 0.45 * Math.sin(elapsed * 3.2 + petal.phase);
+    const alpha = petal.opacity * pulse;
+    ctx.save();
+    ctx.translate(petal.x, petal.y);
+    ctx.fillStyle = `rgba(253, 230, 138, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(0, 0, petal.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  ctx.save();
+  ctx.translate(petal.x, petal.y);
+  ctx.rotate(petal.rotation);
+  const scaleY = 0.65 + 0.35 * Math.cos(elapsed * 1.6 + petal.phase);
+  ctx.scale(1, scaleY);
+
+  const color =
+    petal.kind === "mai"
+      ? `rgba(251, 191, 36, ${petal.opacity})`
+      : `rgba(251, 113, 133, ${petal.opacity})`;
+  const highlight =
+    petal.kind === "mai"
+      ? `rgba(254, 243, 199, ${petal.opacity * 0.85})`
+      : `rgba(255, 228, 230, ${petal.opacity * 0.85})`;
+
+  // Delicate curved blossom petal silhouette
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, -petal.size * 0.65);
+  ctx.bezierCurveTo(
+    petal.size * 0.72,
+    -petal.size * 0.55,
+    petal.size * 0.75,
+    petal.size * 0.55,
+    0,
+    petal.size * 0.8,
+  );
+  ctx.bezierCurveTo(
+    -petal.size * 0.75,
+    petal.size * 0.55,
+    -petal.size * 0.72,
+    -petal.size * 0.55,
+    0,
+    -petal.size * 0.65,
+  );
+  ctx.fill();
+
+  ctx.fillStyle = highlight;
+  ctx.beginPath();
+  ctx.arc(0, -petal.size * 0.1, petal.size * 0.22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function NewYearCanvas({ enabled, intensity }: NewYearCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let petals: SpringPetal[] = [];
+    let rockets: FireworkRocket[] = [];
+    let sparks: FireworkSpark[] = [];
+    let rafId: number | null = null;
+    let lastTime = performance.now();
+    let elapsed = 0;
+    let launchCooldown = 420;
+
+    const getTargetPetals = () => {
+      const base = PETAL_COUNTS[intensity];
+      const viewportFactor = width < 640 ? 0.55 : width < 1024 ? 0.78 : 1;
+      const reduced =
+        document.documentElement.dataset.reduceAnimation === "true" ? 0.5 : 1;
+      return Math.max(12, Math.round(base * viewportFactor * reduced));
+    };
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const target = getTargetPetals();
+      if (petals.length < target) {
+        while (petals.length < target) {
+          petals.push(createPetal(width, height, true));
+        }
+      } else if (petals.length > target) {
+        petals = petals.slice(0, target);
+      }
+    };
+
+    resize();
+
+    const spawnRocket = () => {
+      const margin = Math.min(120, width * 0.14);
+      const x = margin + Math.random() * Math.max(40, width - margin * 2);
+      const targetY = height * (0.14 + Math.random() * 0.34);
+      const palette =
+        FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+      const riseSpeed = 6.2 + Math.random() * 2.6;
+      rockets.push({
+        x,
+        y: height + 10,
+        vx: (Math.random() - 0.5) * 1.15,
+        vy: -riseSpeed,
+        targetY,
+        palette,
+        trail: [],
+      });
+    };
+
+    const burstRocket = (rocket: FireworkRocket) => {
+      const count =
+        intensity === "heavy"
+          ? 44 + Math.floor(Math.random() * 18)
+          : intensity === "normal"
+            ? 32 + Math.floor(Math.random() * 14)
+            : 24 + Math.floor(Math.random() * 10);
+      const ringBurst = Math.random() < 0.32;
+
+      for (let i = 0; i < count; i += 1) {
+        const angle = ringBurst
+          ? (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.08
+          : Math.random() * Math.PI * 2;
+        const speed = ringBurst
+          ? 2.6 + Math.random() * 0.65
+          : 1.1 + Math.random() * 3.4;
+        const color =
+          rocket.palette[Math.floor(Math.random() * rocket.palette.length)];
+        sparks.push({
+          x: rocket.x,
+          y: rocket.y,
+          prevX: rocket.x,
+          prevY: rocket.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color,
+          alpha: 0.92,
+          decay: 0.011 + Math.random() * 0.01,
+          size: 1.4 + Math.random() * 1.6,
+          twinkle: Math.random() < 0.45,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+
+      // Cap total sparks for consistent 60fps performance
+      if (sparks.length > 360) {
+        sparks = sparks.slice(sparks.length - 360);
+      }
+    };
+
+    const renderFrame = (now: number) => {
+      if (document.hidden) {
+        rafId = null;
+        return;
+      }
+
+      const rawDtMs = now - lastTime;
+      const dt = Math.min(2.6, Math.max(0.25, rawDtMs / 16.667));
+      lastTime = now;
+
+      const reducedMotion =
+        document.documentElement.dataset.reduceAnimation === "true";
+      const speedScale = reducedMotion ? 0.35 : 1;
+      elapsed += 0.016 * dt * speedScale;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Floating spring blossom petals & golden stardust
+      const breeze = Math.sin(elapsed * 0.38) * 0.25;
+      for (let i = 0; i < petals.length; i += 1) {
+        const petal = petals[i];
+        const sway =
+          Math.sin(elapsed * petal.swaySpeed + petal.phase) * petal.swayAmp;
+        petal.x += (petal.speedX + breeze + sway * 0.45) * dt * speedScale;
+        petal.y += petal.speedY * dt * speedScale;
+        petal.rotation += petal.rotationSpeed * dt * speedScale;
+
+        if (petal.x < -28) petal.x = width + 22;
+        if (petal.x > width + 28) petal.x = -22;
+        if (petal.y > height + 28) {
+          petals[i] = createPetal(width, height, false);
+          continue;
+        }
+        drawPetal(ctx, petal, elapsed);
+      }
+
+      // 2. Celebratory fireworks (disabled when reduceAnimation is enabled)
+      if (!reducedMotion) {
+        launchCooldown -= Math.min(rawDtMs, 100);
+        const maxRockets = intensity === "heavy" ? 4 : intensity === "normal" ? 3 : 2;
+        if (launchCooldown <= 0 && rockets.length < maxRockets) {
+          spawnRocket();
+          const baseInterval = LAUNCH_INTERVAL_MS[intensity];
+          launchCooldown = baseInterval * (0.65 + Math.random() * 0.75);
+        }
+
+        const nextRockets: FireworkRocket[] = [];
+        for (const rocket of rockets) {
+          rocket.trail.push({ x: rocket.x, y: rocket.y });
+          if (rocket.trail.length > 7) rocket.trail.shift();
+
+          rocket.x += rocket.vx * dt;
+          rocket.y += rocket.vy * dt;
+          rocket.vy += 0.045 * dt;
+
+          // Draw comet tail
+          for (let t = 0; t < rocket.trail.length; t += 1) {
+            const point = rocket.trail[t];
+            const ratio = (t + 1) / rocket.trail.length;
+            ctx.fillStyle = `rgba(253, 230, 138, ${ratio * 0.55})`;
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, 1.1 + ratio * 1.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (rocket.y <= rocket.targetY || rocket.vy >= -0.6) {
+            burstRocket(rocket);
+          } else {
+            nextRockets.push(rocket);
+          }
+        }
+        rockets = nextRockets;
+
+        const nextSparks: FireworkSpark[] = [];
+        for (const spark of sparks) {
+          spark.prevX = spark.x;
+          spark.prevY = spark.y;
+          spark.vx *= Math.pow(0.968, dt);
+          spark.vy *= Math.pow(0.968, dt);
+          spark.vy += 0.032 * dt;
+          spark.x += spark.vx * dt;
+          spark.y += spark.vy * dt;
+          spark.alpha -= spark.decay * dt;
+
+          if (spark.alpha <= 0.02) continue;
+
+          const twinkleFactor = spark.twinkle
+            ? 0.55 + 0.45 * Math.sin(elapsed * 14 + spark.phase)
+            : 1;
+          const drawAlpha = Math.max(0, Math.min(1, spark.alpha * twinkleFactor));
+
+          ctx.save();
+          ctx.globalAlpha = drawAlpha;
+          ctx.strokeStyle = spark.color;
+          ctx.lineWidth = spark.size * 0.85;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(spark.prevX, spark.prevY);
+          ctx.lineTo(spark.x, spark.y);
+          ctx.stroke();
+
+          ctx.fillStyle = spark.color;
+          ctx.beginPath();
+          ctx.arc(spark.x, spark.y, spark.size * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          nextSparks.push(spark);
+        }
+        sparks = nextSparks;
+      }
+
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    const startLoop = () => {
+      if (rafId !== null || document.hidden) return;
+      lastTime = performance.now();
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else {
+        startLoop();
+      }
+    };
+
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    startLoop();
+
+    return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [enabled, intensity]);
+
+  if (!enabled) return null;
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="festive-snow-canvas"
+    />
+  );
+}

@@ -8,11 +8,14 @@ import {
   Disc3,
   ExternalLink,
   ListMusic,
+  Moon,
   Music2,
+  PartyPopper,
   Pencil,
   Play,
   Plus,
   RefreshCw,
+  Snowflake,
   Trash2,
   X,
 } from "lucide-react";
@@ -27,7 +30,30 @@ import {
   parseYouTubeUrl,
   type FestiveMusicAlbum,
   type FestiveMusicConfig,
+  type FestiveTheme,
 } from "@/lib/festive-music";
+
+const THEME_OPTIONS: Array<{
+  value: FestiveTheme;
+  label: string;
+  description: string;
+}> = [
+  {
+    value: "christmas",
+    label: "Giáng Sinh (Noel)",
+    description: "Tuyết rơi nhiều lớp, ánh băng & nhạc hộp Noel",
+  },
+  {
+    value: "new-year",
+    label: "Năm Mới (Tết & Giao Thừa)",
+    description: "Pháo hoa, hoa mai/hoa đào, sắc đỏ vàng & nhạc đón năm mới",
+  },
+  {
+    value: "none",
+    label: "Mặc định (Tắt lễ hội)",
+    description: "Giao diện tiêu chuẩn, không hiệu ứng và không phát nhạc nền",
+  },
+];
 
 function createLocalId(prefix: string): string {
   const random = Math.random().toString(36).slice(2, 8);
@@ -36,6 +62,7 @@ function createLocalId(prefix: string): string {
 
 export function FestiveMusicSettingsCard() {
   const [config, setConfig] = useState<FestiveMusicConfig>({
+    theme: "christmas",
     activeAlbumId: null,
     albums: [],
   });
@@ -150,6 +177,25 @@ export function FestiveMusicSettingsCard() {
     }
   };
 
+  const handleSelectTheme = async (theme: FestiveTheme) => {
+    if (saving || config.theme === theme) return;
+    if (theme === "christmas") {
+      saveFestivePreferences({ snowEnabled: true, trackId: "jingle-bells" });
+    } else if (theme === "new-year") {
+      saveFestivePreferences({ snowEnabled: true, trackId: "auld-lang-syne" });
+    }
+    const label =
+      theme === "new-year"
+        ? "Năm Mới (Tết & Giao Thừa)"
+        : theme === "christmas"
+          ? "Giáng Sinh (Noel)"
+          : "Mặc định";
+    await persistConfig(
+      { ...config, theme },
+      `Đã chuyển chủ đề toàn trang web sang "${label}".`,
+    );
+  };
+
   const handleSelectActiveAlbum = async (albumId: string | null) => {
     if (saving) return;
     if (albumId !== null) {
@@ -183,7 +229,7 @@ export function FestiveMusicSettingsCard() {
     const nextActive =
       config.activeAlbumId === album.id ? null : config.activeAlbumId;
     const saved = await persistConfig(
-      { activeAlbumId: nextActive, albums: remaining },
+      { ...config, activeAlbumId: nextActive, albums: remaining },
       `Đã xóa album "${album.name}".`,
     );
     if (saved && selectedAlbumId === album.id) {
@@ -273,7 +319,7 @@ export function FestiveMusicSettingsCard() {
         : config.activeAlbumId;
 
     await persistConfig(
-      { activeAlbumId: nextActive, albums: nextAlbums },
+      { ...config, activeAlbumId: nextActive, albums: nextAlbums },
       `Đã gỡ bài khỏi album "${album.name}".`,
     );
   };
@@ -314,10 +360,10 @@ export function FestiveMusicSettingsCard() {
           </span>
           <div>
             <h3 className="text-base font-bold text-white uppercase tracking-wider">
-              Nhạc Nền Web &amp; Album YouTube
+              Chủ Đề Lễ Hội &amp; Album Nhạc YouTube
             </h3>
             <p className="mt-1 text-xs text-slate-500">
-              Tạo nhiều album từ link YouTube (video đơn lẻ hoặc playlist) rồi chọn album phát chung cho toàn trang web.
+              Chọn chủ đề toàn trang web (Giáng Sinh / Năm Mới / Mặc định), tạo nhiều album từ link YouTube và chọn album phát chung cho web.
             </p>
           </div>
         </div>
@@ -329,17 +375,74 @@ export function FestiveMusicSettingsCard() {
           )}
           <span
             className={`rounded border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
-              activeAlbum
-                ? "border-amber-500/30 bg-amber-500/12 text-amber-200"
-                : "border-sky-500/25 bg-sky-500/10 text-sky-300"
+              config.theme === "new-year"
+                ? "border-rose-500/35 bg-gradient-to-r from-rose-500/15 to-amber-500/15 text-amber-200"
+                : config.theme === "christmas"
+                  ? "border-sky-500/30 bg-sky-500/12 text-sky-200"
+                  : "border-white/15 bg-white/5 text-slate-400"
             }`}
           >
             {loading
               ? "Đang tải..."
-              : activeAlbum
-                ? `Đang phát: ${activeAlbum.name}`
-                : "Nhạc hộp mặc định"}
+              : config.theme === "new-year"
+                ? "Chủ đề: Năm Mới"
+                : config.theme === "christmas"
+                  ? "Chủ đề: Giáng Sinh"
+                  : "Chủ đề: Mặc định"}
           </span>
+        </div>
+      </div>
+
+      {/* Site-wide festive theme selector */}
+      <div className="rounded-xl border border-white/10 bg-black/40 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold text-white">
+            Chủ đề lễ hội hiển thị trên toàn trang web
+          </p>
+          <span className="font-mono text-[10px] text-slate-500">
+            Áp dụng cho trang đăng nhập, dashboard &amp; /share
+          </span>
+        </div>
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {THEME_OPTIONS.map((option) => {
+            const selected = config.theme === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                disabled={loading || saving}
+                onClick={() => void handleSelectTheme(option.value)}
+                className={`flex flex-col items-start gap-1.5 rounded-xl border p-3 text-left transition cursor-pointer disabled:opacity-50 ${
+                  selected && option.value === "new-year"
+                    ? "border-amber-400/55 bg-gradient-to-br from-rose-500/18 via-amber-500/12 to-black/50 text-amber-100 shadow-[0_0_24px_rgba(245,158,11,0.12)]"
+                    : selected && option.value === "christmas"
+                      ? "border-sky-400/50 bg-sky-500/15 text-sky-100 shadow-[0_0_24px_rgba(56,189,248,0.12)]"
+                      : selected
+                        ? "border-white/30 bg-white/10 text-white"
+                        : "border-white/10 bg-black/30 text-slate-300 hover:border-white/20 hover:text-white"
+                }`}
+              >
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold">
+                    {option.value === "christmas" ? (
+                      <Snowflake className="h-3.5 w-3.5 text-sky-300" />
+                    ) : option.value === "new-year" ? (
+                      <PartyPopper className="h-3.5 w-3.5 text-amber-300" />
+                    ) : (
+                      <Moon className="h-3.5 w-3.5 text-slate-400" />
+                    )}
+                    <span>{option.label}</span>
+                  </span>
+                  {selected && (
+                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+                  )}
+                </div>
+                <p className="text-[11px] leading-relaxed text-slate-400">
+                  {option.description}
+                </p>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -368,7 +471,11 @@ export function FestiveMusicSettingsCard() {
             }`}
           >
             <Music2 className="h-3.5 w-3.5" />
-            <span>Nhạc hộp Giáng Sinh mặc định</span>
+            <span>
+              {config.theme === "new-year"
+                ? "Nhạc hộp Năm Mới mặc định"
+                : "Nhạc hộp Giáng Sinh mặc định"}
+            </span>
             {!activeAlbum && <Check className="h-3.5 w-3.5 text-sky-300" />}
           </button>
 

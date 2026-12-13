@@ -5,6 +5,7 @@ import {
   getChristmasTrack,
   getNextTrackId,
   getPrevTrackId,
+  getTracksForTheme,
 } from "./client/christmas-audio";
 import {
   DEFAULT_FESTIVE_PREFERENCES,
@@ -16,11 +17,15 @@ import {
   buildYouTubeEmbedUrl,
   getActiveFestiveAlbum,
   normalizeFestiveMusicConfig,
+  normalizeFestiveTheme,
   parseYouTubeUrl,
 } from "./festive-music";
 
-test("provides valid Christmas tracks with playable beats and cycling navigation", () => {
-  assert.equal(CHRISTMAS_TRACKS.length, 4);
+test("provides valid Christmas and New Year tracks with playable beats and cycling navigation", () => {
+  assert.equal(CHRISTMAS_TRACKS.length, 6);
+  assert.equal(getTracksForTheme("christmas").length, 4);
+  assert.equal(getTracksForTheme("new-year").length, 2);
+
   for (const track of CHRISTMAS_TRACKS) {
     assert.ok(track.title.length > 0);
     assert.ok(track.bpm >= 60 && track.bpm <= 180);
@@ -31,9 +36,12 @@ test("provides valid Christmas tracks with playable beats and cycling navigation
   }
 
   assert.equal(getChristmasTrack("silent-night").title, "Silent Night");
-  assert.equal(getNextTrackId("jingle-bells"), "silent-night");
-  assert.equal(getNextTrackId("deck-the-halls"), "jingle-bells");
-  assert.equal(getPrevTrackId("jingle-bells"), "deck-the-halls");
+  assert.equal(getChristmasTrack("auld-lang-syne").title, "Auld Lang Syne");
+  assert.equal(getNextTrackId("jingle-bells", "christmas"), "silent-night");
+  assert.equal(getNextTrackId("deck-the-halls", "christmas"), "jingle-bells");
+  assert.equal(getPrevTrackId("jingle-bells", "christmas"), "deck-the-halls");
+  assert.equal(getNextTrackId("auld-lang-syne", "new-year"), "spring-blossom");
+  assert.equal(getNextTrackId("spring-blossom", "new-year"), "auld-lang-syne");
 });
 
 test("returns stable default preferences on server and clamps invalid values", () => {
@@ -87,8 +95,13 @@ test("parses YouTube video, short, music, and playlist URLs and rejects invalid 
   assert.equal(parseYouTubeUrl("https://www.youtube.com/watch?v=short"), null);
 });
 
-test("normalizes festive albums, builds safe embed URLs, and resolves active album", () => {
+test("normalizes festive theme, albums, builds safe embed URLs, and resolves active album", () => {
+  assert.equal(normalizeFestiveTheme("new-year"), "new-year");
+  assert.equal(normalizeFestiveTheme("none"), "none");
+  assert.equal(normalizeFestiveTheme("invalid"), "christmas");
+
   const normalized = normalizeFestiveMusicConfig({
+    theme: "new-year",
     activeAlbumId: "album-noel",
     albums: [
       {
@@ -115,6 +128,7 @@ test("normalizes festive albums, builds safe embed URLs, and resolves active alb
     ],
   });
 
+  assert.equal(normalized.theme, "new-year");
   assert.equal(normalized.albums.length, 2);
   assert.equal(normalized.albums[0].name, "Nhạc Noel Lo-fi");
   assert.equal(normalized.albums[0].tracks.length, 1);

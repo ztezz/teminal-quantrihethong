@@ -1,3 +1,5 @@
+export type FestiveTheme = "christmas" | "new-year" | "none";
+
 export interface FestiveMusicTrack {
   id: string;
   title: string;
@@ -14,6 +16,7 @@ export interface FestiveMusicAlbum {
 }
 
 export interface FestiveMusicConfig {
+  theme: FestiveTheme;
   activeAlbumId: string | null;
   albums: FestiveMusicAlbum[];
 }
@@ -166,12 +169,24 @@ function sanitizeId(value: unknown, fallbackPrefix: string, index: number): stri
   return `${fallbackPrefix}-${index + 1}`;
 }
 
+const VALID_THEMES = new Set<FestiveTheme>(["christmas", "new-year", "none"]);
+
+export function normalizeFestiveTheme(
+  value: unknown,
+  fallback: FestiveTheme = "christmas",
+): FestiveTheme {
+  return VALID_THEMES.has(value as FestiveTheme)
+    ? (value as FestiveTheme)
+    : fallback;
+}
+
 export function normalizeFestiveMusicConfig(input: unknown): FestiveMusicConfig {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
-    return { activeAlbumId: null, albums: [] };
+    return { theme: "christmas", activeAlbumId: null, albums: [] };
   }
 
   const record = input as Record<string, unknown>;
+  const theme = normalizeFestiveTheme(record.theme, "christmas");
   const rawAlbums = Array.isArray(record.albums) ? record.albums : [];
   const albums: FestiveMusicAlbum[] = [];
   const seenAlbumIds = new Set<string>();
@@ -245,6 +260,7 @@ export function normalizeFestiveMusicConfig(input: unknown): FestiveMusicConfig 
       : null;
 
   return {
+    theme,
     activeAlbumId: requestedActive,
     albums,
   };

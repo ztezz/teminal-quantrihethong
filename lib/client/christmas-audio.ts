@@ -1,4 +1,5 @@
 import type { FestiveTrackId } from "./festive-preferences";
+import type { FestiveTheme } from "@/lib/festive-music";
 
 interface MelodyEvent {
   /** Scientific pitch like "E5", "F#4", or null for rest */
@@ -15,6 +16,7 @@ export interface ChristmasTrack {
   id: FestiveTrackId;
   title: string;
   subtitle: string;
+  theme: Exclude<FestiveTheme, "none">;
   bpm: number;
   events: MelodyEvent[];
 }
@@ -24,6 +26,7 @@ export const CHRISTMAS_TRACKS: ChristmasTrack[] = [
     id: "jingle-bells",
     title: "Jingle Bells",
     subtitle: "Chuông Ngân Vang",
+    theme: "christmas",
     bpm: 118,
     events: [
       // Chorus
@@ -163,6 +166,7 @@ export const CHRISTMAS_TRACKS: ChristmasTrack[] = [
     id: "silent-night",
     title: "Silent Night",
     subtitle: "Đêm Thánh Vô Cùng",
+    theme: "christmas",
     bpm: 84,
     events: [
       { note: "G4", beats: 1.5, chord: ["C4", "E4"], bass: "C3" },
@@ -239,6 +243,7 @@ export const CHRISTMAS_TRACKS: ChristmasTrack[] = [
     id: "merry-christmas",
     title: "We Wish You a Merry Christmas",
     subtitle: "Chúc Mừng Giáng Sinh",
+    theme: "christmas",
     bpm: 128,
     events: [
       { note: "D4", beats: 1 },
@@ -317,6 +322,7 @@ export const CHRISTMAS_TRACKS: ChristmasTrack[] = [
     id: "deck-the-halls",
     title: "Deck the Halls",
     subtitle: "Trang Hoàng Đón Noel",
+    theme: "christmas",
     bpm: 114,
     events: [
       { note: "G5", beats: 1.5, chord: ["C4", "E4", "G4"], bass: "C3" },
@@ -407,6 +413,146 @@ export const CHRISTMAS_TRACKS: ChristmasTrack[] = [
       { note: null, beats: 1.5 },
     ],
   },
+  {
+    id: "auld-lang-syne",
+    title: "Auld Lang Syne",
+    subtitle: "Khúc Hát Giao Thừa",
+    theme: "new-year",
+    bpm: 92,
+    events: [
+      { note: "G4", beats: 1 },
+
+      { note: "C5", beats: 1.5, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: "C5", beats: 0.5 },
+      { note: "C5", beats: 1 },
+      { note: "E5", beats: 1 },
+
+      { note: "D5", beats: 1.5, chord: ["B3", "F4", "G4"], bass: "G2" },
+      { note: "C5", beats: 0.5 },
+      { note: "D5", beats: 1 },
+      { note: "E5", beats: 0.5 },
+      { note: "D5", beats: 0.5 },
+
+      { note: "C5", beats: 1.5, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: "C5", beats: 0.5 },
+      { note: "E5", beats: 1, chord: ["C4", "E4", "A4"], bass: "A2" },
+      { note: "G5", beats: 1 },
+
+      { note: "A5", beats: 3, chord: ["C4", "F4", "A4"], bass: "F3" },
+      { note: "A5", beats: 1 },
+
+      { note: "G5", beats: 1.5, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: "E5", beats: 0.5 },
+      { note: "E5", beats: 1 },
+      { note: "C5", beats: 1 },
+
+      { note: "D5", beats: 1.5, chord: ["B3", "F4", "G4"], bass: "G2" },
+      { note: "C5", beats: 0.5 },
+      { note: "D5", beats: 1 },
+      { note: "E5", beats: 0.5 },
+      { note: "D5", beats: 0.5 },
+
+      { note: "C5", beats: 1.5, chord: ["C4", "E4", "A4"], bass: "A2" },
+      { note: "A4", beats: 0.5 },
+      { note: "A4", beats: 1, chord: ["C4", "F4", "A4"], bass: "F3" },
+      { note: "G4", beats: 1, chord: ["B3", "D4", "G4"], bass: "G2" },
+
+      { note: "C5", beats: 3, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: "A5", beats: 1 },
+
+      // Chorus
+      { note: "G5", beats: 1.5, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: "E5", beats: 0.5 },
+      { note: "E5", beats: 1 },
+      { note: "C5", beats: 1 },
+
+      { note: "D5", beats: 1.5, chord: ["B3", "F4", "G4"], bass: "G2" },
+      { note: "C5", beats: 0.5 },
+      { note: "D5", beats: 1 },
+      { note: "A5", beats: 1 },
+
+      { note: "G5", beats: 1.5, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: "E5", beats: 0.5 },
+      { note: "E5", beats: 1 },
+      { note: "G5", beats: 1 },
+
+      { note: "A5", beats: 3, chord: ["C4", "F4", "A4"], bass: "F3" },
+      { note: "C6", beats: 1 },
+
+      { note: "G5", beats: 1.5, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: "E5", beats: 0.5 },
+      { note: "E5", beats: 1 },
+      { note: "C5", beats: 1 },
+
+      { note: "D5", beats: 1.5, chord: ["B3", "F4", "G4"], bass: "G2" },
+      { note: "C5", beats: 0.5 },
+      { note: "D5", beats: 1 },
+      { note: "E5", beats: 0.5 },
+      { note: "D5", beats: 0.5 },
+
+      { note: "C5", beats: 1.5, chord: ["C4", "E4", "A4"], bass: "A2" },
+      { note: "A4", beats: 0.5 },
+      { note: "A4", beats: 1, chord: ["C4", "F4", "A4"], bass: "F3" },
+      { note: "G4", beats: 1, chord: ["B3", "D4", "G4"], bass: "G2" },
+
+      { note: "C5", beats: 3, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: null, beats: 1 },
+    ],
+  },
+  {
+    id: "spring-blossom",
+    title: "Spring Blossom",
+    subtitle: "Chào Xuân Năm Mới",
+    theme: "new-year",
+    bpm: 112,
+    events: [
+      { note: "E5", beats: 1, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: "G5", beats: 1 },
+      { note: "A5", beats: 1 },
+      { note: "G5", beats: 1 },
+
+      { note: "E5", beats: 1.5, chord: ["C4", "E4", "A4"], bass: "A2" },
+      { note: "D5", beats: 0.5 },
+      { note: "C5", beats: 2 },
+
+      { note: "D5", beats: 1, chord: ["D4", "F4", "A4"], bass: "D3" },
+      { note: "E5", beats: 1 },
+      { note: "G5", beats: 1.5, chord: ["B3", "D4", "G4"], bass: "G2" },
+      { note: "E5", beats: 0.5 },
+
+      { note: "D5", beats: 3, chord: ["B3", "D4", "G4"], bass: "G2" },
+      { note: null, beats: 1 },
+
+      { note: "E5", beats: 1, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: "G5", beats: 1 },
+      { note: "C6", beats: 1.5, chord: ["C4", "F4", "A4"], bass: "F3" },
+      { note: "A5", beats: 0.5 },
+
+      { note: "G5", beats: 1, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: "E5", beats: 1 },
+      { note: "D5", beats: 1, chord: ["B3", "D4", "G4"], bass: "G2" },
+      { note: "E5", beats: 1 },
+
+      { note: "G5", beats: 1, chord: ["C4", "E4", "A4"], bass: "A2" },
+      { note: "E5", beats: 0.5 },
+      { note: "D5", beats: 0.5 },
+      { note: "C5", beats: 2, chord: ["C4", "E4", "G4"], bass: "C3" },
+
+      { note: "D5", beats: 1, chord: ["D4", "F4", "A4"], bass: "F3" },
+      { note: "E5", beats: 1 },
+      { note: "G5", beats: 1, chord: ["B3", "D4", "G4"], bass: "G2" },
+      { note: "A5", beats: 1 },
+
+      { note: "C6", beats: 2, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: "A5", beats: 1, chord: ["C4", "F4", "A4"], bass: "F3" },
+      { note: "G5", beats: 1 },
+
+      { note: "E5", beats: 1, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: "D5", beats: 1, chord: ["B3", "D4", "G4"], bass: "G2" },
+      { note: "C5", beats: 3, chord: ["C4", "E4", "G4"], bass: "C3" },
+      { note: null, beats: 1 },
+    ],
+  },
 ];
 
 const SEMITONE_MAP: Record<string, number> = {
@@ -438,25 +584,40 @@ function noteToFreq(note: string): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
+export function getTracksForTheme(
+  theme: FestiveTheme = "christmas",
+): ChristmasTrack[] {
+  if (theme === "new-year") {
+    return CHRISTMAS_TRACKS.filter((track) => track.theme === "new-year");
+  }
+  return CHRISTMAS_TRACKS.filter((track) => track.theme === "christmas");
+}
+
 export function getChristmasTrack(trackId: FestiveTrackId): ChristmasTrack {
   return (
     CHRISTMAS_TRACKS.find((track) => track.id === trackId) ?? CHRISTMAS_TRACKS[0]
   );
 }
 
-export function getNextTrackId(currentId: FestiveTrackId): FestiveTrackId {
-  const index = CHRISTMAS_TRACKS.findIndex((track) => track.id === currentId);
-  const nextIndex = index >= 0 ? (index + 1) % CHRISTMAS_TRACKS.length : 0;
-  return CHRISTMAS_TRACKS[nextIndex].id;
+export function getNextTrackId(
+  currentId: FestiveTrackId,
+  theme?: FestiveTheme,
+): FestiveTrackId {
+  const pool = theme ? getTracksForTheme(theme) : CHRISTMAS_TRACKS;
+  const index = pool.findIndex((track) => track.id === currentId);
+  const nextIndex = index >= 0 ? (index + 1) % pool.length : 0;
+  return pool[nextIndex].id;
 }
 
-export function getPrevTrackId(currentId: FestiveTrackId): FestiveTrackId {
-  const index = CHRISTMAS_TRACKS.findIndex((track) => track.id === currentId);
+export function getPrevTrackId(
+  currentId: FestiveTrackId,
+  theme?: FestiveTheme,
+): FestiveTrackId {
+  const pool = theme ? getTracksForTheme(theme) : CHRISTMAS_TRACKS;
+  const index = pool.findIndex((track) => track.id === currentId);
   const prevIndex =
-    index >= 0
-      ? (index - 1 + CHRISTMAS_TRACKS.length) % CHRISTMAS_TRACKS.length
-      : 0;
-  return CHRISTMAS_TRACKS[prevIndex].id;
+    index >= 0 ? (index - 1 + pool.length) % pool.length : 0;
+  return pool[prevIndex].id;
 }
 
 type AudioContextConstructor = typeof AudioContext;
@@ -480,6 +641,7 @@ export class ChristmasAudioEngine {
   private dryBus: GainNode | null = null;
   private wetBus: GainNode | null = null;
   private schedulerId: number | null = null;
+  private theme: FestiveTheme = "christmas";
   private trackId: FestiveTrackId = "jingle-bells";
   private volume = 0.36;
   private isPlaying = false;
@@ -557,6 +719,10 @@ export class ChristmasAudioEngine {
         0.06,
       );
     }
+  }
+
+  public setTheme(theme: FestiveTheme): void {
+    this.theme = theme;
   }
 
   public setTrack(trackId: FestiveTrackId, restart = true): void {
@@ -659,7 +825,7 @@ export class ChristmasAudioEngine {
     while (this.nextNoteTime < this.ctx.currentTime + lookaheadSec) {
       const event = track.events[this.eventIndex];
       if (!event) {
-        const nextId = getNextTrackId(this.trackId);
+        const nextId = getNextTrackId(this.trackId, this.theme);
         this.trackId = nextId;
         this.eventIndex = 0;
         this.nextNoteTime += 0.65;

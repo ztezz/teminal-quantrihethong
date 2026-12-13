@@ -458,11 +458,11 @@ async function startServer() {
     : process.env.QUICK_SHARE_ENABLED?.trim().toLowerCase() !== 'false';
   const festiveMusicRow = await db.get('SELECT value FROM settings WHERE key = ?', 'festive_music_config');
   let festiveMusicConfig: FestiveMusicConfig = (() => {
-    if (!festiveMusicRow?.value) return { activeAlbumId: null, albums: [] };
+    if (!festiveMusicRow?.value) return { theme: 'christmas', activeAlbumId: null, albums: [] };
     try {
       return normalizeFestiveMusicConfig(JSON.parse(festiveMusicRow.value));
     } catch {
-      return { activeAlbumId: null, albums: [] };
+      return { theme: 'christmas', activeAlbumId: null, albums: [] };
     }
   })();
 
@@ -1020,11 +1020,12 @@ async function startServer() {
     } catch (error: any) { return res.status(500).json({ success: false, error: error.message }); }
   });
 
-  // Public festive background music albums configured by administrators
+  // Public festive theme & background music albums configured by administrators
   expressApp.get('/api/festive/music', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     return res.json({
       success: true,
+      theme: festiveMusicConfig.theme,
       activeAlbumId: festiveMusicConfig.activeAlbumId,
       albums: festiveMusicConfig.albums
     });
@@ -1036,6 +1037,7 @@ async function startServer() {
     res.setHeader('Cache-Control', 'no-store');
     return res.json({
       success: true,
+      theme: festiveMusicConfig.theme,
       activeAlbumId: festiveMusicConfig.activeAlbumId,
       albums: festiveMusicConfig.albums
     });
@@ -1084,14 +1086,16 @@ async function startServer() {
       auditRequest(req, {
         category: 'settings',
         action: 'festive_music_update',
-        event: 'Festive YouTube music albums updated',
+        event: 'Festive theme and music albums updated',
         metadata: {
+          theme: nextConfig.theme,
           albumCount: nextConfig.albums.length,
           activeAlbumId: nextConfig.activeAlbumId
         }
       });
       return res.json({
         success: true,
+        theme: festiveMusicConfig.theme,
         activeAlbumId: festiveMusicConfig.activeAlbumId,
         albums: festiveMusicConfig.albums
       });

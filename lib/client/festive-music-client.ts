@@ -9,6 +9,7 @@ const LOCAL_CACHE_KEY = "nodeshell_festive_music_config_cache";
 
 interface FestiveMusicApiResponse {
   success?: boolean;
+  theme?: string;
   activeAlbumId?: string | null;
   albums?: unknown;
 }
@@ -27,14 +28,14 @@ export interface FestiveMusicSaveResult {
 
 export function readLocalFestiveMusicConfig(): FestiveMusicConfig {
   if (typeof window === "undefined") {
-    return { activeAlbumId: null, albums: [] };
+    return { theme: "christmas", activeAlbumId: null, albums: [] };
   }
   try {
     const raw = localStorage.getItem(LOCAL_CACHE_KEY);
-    if (!raw) return { activeAlbumId: null, albums: [] };
+    if (!raw) return { theme: "christmas", activeAlbumId: null, albums: [] };
     return normalizeFestiveMusicConfig(JSON.parse(raw));
   } catch {
-    return { activeAlbumId: null, albums: [] };
+    return { theme: "christmas", activeAlbumId: null, albums: [] };
   }
 }
 

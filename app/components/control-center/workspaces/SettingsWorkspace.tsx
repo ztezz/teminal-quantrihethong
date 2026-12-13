@@ -516,14 +516,14 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
             <label className="flex items-center justify-between gap-4 rounded border border-white/10 bg-black/40 px-4 py-3 text-xs text-slate-300">
               <span className="flex items-start gap-2.5">
                 <Snowflake className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
-                <span><span className="block font-semibold text-white">Hiệu ứng tuyết rơi Noel</span><span className="mt-1 block text-[10px] text-slate-500">Hiển thị tuyết rơi nhẹ trên toàn trang</span></span>
+                <span><span className="block font-semibold text-white">Hiệu ứng lễ hội</span><span className="mt-1 block text-[10px] text-slate-500">Hiển thị tuyết rơi (Noel) hoặc pháo hoa &amp; hoa xuân (Năm Mới)</span></span>
               </span>
               <input type="checkbox" checked={festivePreferences.snowEnabled} onChange={(event) => updateFestivePreferences({ snowEnabled: event.target.checked })} className="accent-sky-400" />
             </label>
             <label className="flex items-center justify-between gap-4 rounded border border-white/10 bg-black/40 px-4 py-3 text-xs text-slate-300">
               <span className="flex items-start gap-2.5">
                 <Music2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-                <span><span className="block font-semibold text-white">Nhạc nền Giáng Sinh</span><span className="mt-1 block text-[10px] text-slate-500">Phát giai điệu Giáng Sinh nhẹ nhàng</span></span>
+                <span><span className="block font-semibold text-white">Nhạc nền lễ hội</span><span className="mt-1 block text-[10px] text-slate-500">Phát nhạc nền theo chủ đề hoặc album YouTube đã chọn</span></span>
               </span>
               <input type="checkbox" checked={festivePreferences.musicEnabled} onChange={(event) => updateFestivePreferences({ musicEnabled: event.target.checked })} className="accent-amber-400" />
             </label>
