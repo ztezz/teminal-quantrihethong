@@ -463,9 +463,10 @@ type AudioContextConstructor = typeof AudioContext;
 
 function resolveAudioContext(): AudioContextConstructor | null {
   if (typeof window === "undefined") return null;
-  const win = window as Window & {
-    webkitAudioContext?: AudioContextConstructor;
-  };
+  const win = window as Window &
+    typeof globalThis & {
+      webkitAudioContext?: AudioContextConstructor;
+    };
   return win.AudioContext ?? win.webkitAudioContext ?? null;
 }
 
