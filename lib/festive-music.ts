@@ -1,0 +1,260 @@
+export interface FestiveMusicTrack {
+  id: string;
+  title: string;
+  url: string;
+  videoId?: string;
+  playlistId?: string;
+}
+
+export interface FestiveMusicAlbum {
+  id: string;
+  name: string;
+  tracks: FestiveMusicTrack[];
+  createdAt: string;
+}
+
+export interface FestiveMusicConfig {
+  activeAlbumId: string | null;
+  albums: FestiveMusicAlbum[];
+}
+
+export interface ParsedYouTubeLink {
+  videoId?: string;
+  playlistId?: string;
+  canonicalUrl: string;
+  kind: "video" | "playlist";
+}
+
+export const MAX_FESTIVE_ALBUMS = 30;
+export const MAX_TRACKS_PER_ALBUM = 50;
+export const FESTIVE_SERVER_CONFIG_EVENT = "nodeshell:festive-server-config-change";
+
+const YOUTUBE_HOSTS = new Set([
+  "youtube.com",
+  "www.youtube.com",
+  "m.youtube.com",
+  "music.youtube.com",
+  "youtu.be",
+  "www.youtu.be",
+  "youtube-nocookie.com",
+  "www.youtube-nocookie.com",
+]);
+
+const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const PLAYLIST_ID_RE = /^[A-Za-z0-9_-]{10,64}$/;
+
+export function parseYouTubeUrl(rawUrl: string): ParsedYouTubeLink | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+
+  let parsed: URL;
+  try {
+    const withProtocol = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+    parsed = new URL(withProtocol);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return null;
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  if (!YOUTUBE_HOSTS.has(host)) {
+    return null;
+  }
+
+  const segments = parsed.pathname.split("/").filter(Boolean);
+  let rawVideoId: string | null = null;
+  const rawPlaylistId = parsed.searchParams.get("list");
+
+  if (host === "youtu.be" || host === "www.youtu.be") {
+    rawVideoId = segments[0] ?? null;
+  } else if (segments[0] === "watch" || segments.length === 0) {
+    rawVideoId = parsed.searchParams.get("v");
+  } else if (
+    segments[0] === "embed" ||
+    segments[0] === "shorts" ||
+    segments[0] === "live" ||
+    segments[0] === "v"
+  ) {
+    if (segments[1] && segments[1] !== "videoseries") {
+      rawVideoId = segments[1];
+    }
+  }
+
+  const videoId =
+    rawVideoId && VIDEO_ID_RE.test(rawVideoId) ? rawVideoId : undefined;
+  const playlistId =
+    rawPlaylistId && PLAYLIST_ID_RE.test(rawPlaylistId)
+      ? rawPlaylistId
+      : undefined;
+
+  if (!videoId && !playlistId) {
+    return null;
+  }
+
+  if (videoId && playlistId) {
+    return {
+      videoId,
+      playlistId,
+      canonicalUrl: `https://www.youtube.com/watch?v=${videoId}&list=${playlistId}`,
+      kind: "video",
+    };
+  }
+
+  if (videoId) {
+    return {
+      videoId,
+      canonicalUrl: `https://www.youtube.com/watch?v=${videoId}`,
+      kind: "video",
+    };
+  }
+
+  return {
+    playlistId,
+    canonicalUrl: `https://www.youtube.com/playlist?list=${playlistId}`,
+    kind: "playlist",
+  };
+}
+
+export function buildYouTubeEmbedUrl(
+  track: Pick<FestiveMusicTrack, "videoId" | "playlistId">,
+  origin?: string,
+): string | null {
+  const params = new URLSearchParams({
+    enablejsapi: "1",
+    autoplay: "1",
+    controls: "1",
+    playsinline: "1",
+    rel: "0",
+    modestbranding: "1",
+  });
+
+  if (origin && /^https?:\/\//i.test(origin)) {
+    params.set("origin", origin);
+  }
+
+  if (track.videoId && VIDEO_ID_RE.test(track.videoId)) {
+    if (track.playlistId && PLAYLIST_ID_RE.test(track.playlistId)) {
+      params.set("list", track.playlistId);
+      params.set("loop", "1");
+    } else {
+      params.set("loop", "1");
+      params.set("playlist", track.videoId);
+    }
+    return `https://www.youtube.com/embed/${track.videoId}?${params.toString()}`;
+  }
+
+  if (track.playlistId && PLAYLIST_ID_RE.test(track.playlistId)) {
+    params.set("listType", "playlist");
+    params.set("list", track.playlistId);
+    params.set("loop", "1");
+    return `https://www.youtube.com/embed/videoseries?${params.toString()}`;
+  }
+
+  return null;
+}
+
+function sanitizeId(value: unknown, fallbackPrefix: string, index: number): string {
+  if (typeof value === "string") {
+    const cleaned = value.trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
+    if (cleaned.length >= 2) return cleaned;
+  }
+  return `${fallbackPrefix}-${index + 1}`;
+}
+
+export function normalizeFestiveMusicConfig(input: unknown): FestiveMusicConfig {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return { activeAlbumId: null, albums: [] };
+  }
+
+  const record = input as Record<string, unknown>;
+  const rawAlbums = Array.isArray(record.albums) ? record.albums : [];
+  const albums: FestiveMusicAlbum[] = [];
+  const seenAlbumIds = new Set<string>();
+
+  for (let i = 0; i < rawAlbums.length && albums.length < MAX_FESTIVE_ALBUMS; i += 1) {
+    const rawAlbum = rawAlbums[i];
+    if (!rawAlbum || typeof rawAlbum !== "object" || Array.isArray(rawAlbum)) {
+      continue;
+    }
+    const albumObj = rawAlbum as Record<string, unknown>;
+    const name = typeof albumObj.name === "string" ? albumObj.name.trim().slice(0, 80) : "";
+    if (!name) continue;
+
+    let id = sanitizeId(albumObj.id, "album", i);
+    while (seenAlbumIds.has(id)) {
+      id = `${id}-${albums.length + 1}`;
+    }
+    seenAlbumIds.add(id);
+
+    const rawTracks = Array.isArray(albumObj.tracks) ? albumObj.tracks : [];
+    const tracks: FestiveMusicTrack[] = [];
+    const seenTrackIds = new Set<string>();
+
+    for (let j = 0; j < rawTracks.length && tracks.length < MAX_TRACKS_PER_ALBUM; j += 1) {
+      const rawTrack = rawTracks[j];
+      if (!rawTrack || typeof rawTrack !== "object" || Array.isArray(rawTrack)) {
+        continue;
+      }
+      const trackObj = rawTrack as Record<string, unknown>;
+      const rawUrl = typeof trackObj.url === "string" ? trackObj.url : "";
+      const parsed = parseYouTubeUrl(rawUrl);
+      if (!parsed) continue;
+
+      let trackId = sanitizeId(trackObj.id, "track", j);
+      while (seenTrackIds.has(trackId)) {
+        trackId = `${trackId}-${tracks.length + 1}`;
+      }
+      seenTrackIds.add(trackId);
+
+      const defaultTitle = parsed.videoId
+        ? `YouTube · ${parsed.videoId}`
+        : `YouTube Playlist`;
+      const rawTitle =
+        typeof trackObj.title === "string" ? trackObj.title.trim().slice(0, 120) : "";
+
+      tracks.push({
+        id: trackId,
+        title: rawTitle || defaultTitle,
+        url: parsed.canonicalUrl,
+        ...(parsed.videoId ? { videoId: parsed.videoId } : {}),
+        ...(parsed.playlistId ? { playlistId: parsed.playlistId } : {}),
+      });
+    }
+
+    const createdAt =
+      typeof albumObj.createdAt === "string" && !Number.isNaN(Date.parse(albumObj.createdAt))
+        ? albumObj.createdAt
+        : new Date().toISOString();
+
+    albums.push({
+      id,
+      name,
+      tracks,
+      createdAt,
+    });
+  }
+
+  const requestedActive =
+    typeof record.activeAlbumId === "string" && seenAlbumIds.has(record.activeAlbumId)
+      ? record.activeAlbumId
+      : null;
+
+  return {
+    activeAlbumId: requestedActive,
+    albums,
+  };
+}
+
+export function getActiveFestiveAlbum(
+  config: FestiveMusicConfig | null | undefined,
+): FestiveMusicAlbum | null {
+  if (!config || !config.activeAlbumId) return null;
+  const album = config.albums.find((item) => item.id === config.activeAlbumId);
+  if (!album || album.tracks.length === 0) return null;
+  return album;
+}

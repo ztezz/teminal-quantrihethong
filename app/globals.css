@@ -1324,3 +1324,38 @@ kbd {
     bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+.festive-yt-stage {
+  position: fixed;
+  right: 1rem;
+  bottom: 2.75rem;
+  z-index: -1;
+  width: 200px;
+  height: 112px;
+  opacity: 0.001;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.festive-yt-stage.is-visible {
+  right: calc(1rem + 324px);
+  bottom: 2.75rem;
+  z-index: 66;
+  width: 280px;
+  height: 158px;
+  opacity: 1;
+  pointer-events: auto;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  background: #02060c;
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.65);
+}
+
+@media (max-width: 767px) {
+  .festive-yt-stage.is-visible {
+    right: 0.75rem;
+    bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px) + 46px);
+    width: min(312px, calc(100vw - 1.5rem));
+    height: 175px;
+  }
+}

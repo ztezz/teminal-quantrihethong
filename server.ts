@@ -27,6 +27,7 @@ import { createCorsMiddleware } from './lib/cors-config';
 import { cookieValue, sessionCredential, StepUpGrants } from './lib/auth-credentials';
 import { decryptNoteText, encryptNoteText, noteEncryptionKey } from './lib/secure-notes';
 import { generateSharedTotp, readSharedTotp } from './lib/vault-share';
+import { normalizeFestiveMusicConfig, parseYouTubeUrl, type FestiveMusicConfig } from './lib/festive-music';
 
 dotenv.config({ path: path.join(process.cwd(), '.env'), override: false, quiet: true });
 
@@ -455,6 +456,15 @@ async function startServer() {
   let quickShareEnabled = quickShareEnabledRow
     ? quickShareEnabledRow.value === 'true'
     : process.env.QUICK_SHARE_ENABLED?.trim().toLowerCase() !== 'false';
+  const festiveMusicRow = await db.get('SELECT value FROM settings WHERE key = ?', 'festive_music_config');
+  let festiveMusicConfig: FestiveMusicConfig = (() => {
+    if (!festiveMusicRow?.value) return { activeAlbumId: null, albums: [] };
+    try {
+      return normalizeFestiveMusicConfig(JSON.parse(festiveMusicRow.value));
+    } catch {
+      return { activeAlbumId: null, albums: [] };
+    }
+  })();
 
   const pruneQuickShares = async () => {
     const entries = await fs.promises.readdir(QUICK_SHARE_DIR).catch(() => []);
@@ -1008,6 +1018,86 @@ async function startServer() {
         maxTotalBytes: QUICK_SHARE_MAX_TOTAL_SIZE
       });
     } catch (error: any) { return res.status(500).json({ success: false, error: error.message }); }
+  });
+
+  // Public festive background music albums configured by administrators
+  expressApp.get('/api/festive/music', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({
+      success: true,
+      activeAlbumId: festiveMusicConfig.activeAlbumId,
+      albums: festiveMusicConfig.albums
+    });
+  });
+
+  expressApp.get('/api/settings/festive-music', (req, res) => {
+    const context = requireRole(req, res, 'admin');
+    if (!context) return;
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({
+      success: true,
+      activeAlbumId: festiveMusicConfig.activeAlbumId,
+      albums: festiveMusicConfig.albums
+    });
+  });
+
+  expressApp.post('/api/settings/festive-music', async (req, res) => {
+    const context = requireRole(req, res, 'admin');
+    if (!context) return;
+    res.setHeader('Cache-Control', 'no-store');
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+      ? req.body as Record<string, unknown>
+      : null;
+    if (!body || !Array.isArray(body.albums)) {
+      return res.status(400).json({ success: false, error: 'Danh sách album không hợp lệ' });
+    }
+    for (const rawAlbum of body.albums) {
+      if (!rawAlbum || typeof rawAlbum !== 'object' || Array.isArray(rawAlbum)) {
+        return res.status(400).json({ success: false, error: 'Cấu trúc album không hợp lệ' });
+      }
+      const albumObj = rawAlbum as Record<string, unknown>;
+      if (typeof albumObj.name !== 'string' || !albumObj.name.trim()) {
+        return res.status(400).json({ success: false, error: 'Tên album không được để trống' });
+      }
+      const rawTracks = Array.isArray(albumObj.tracks) ? albumObj.tracks : [];
+      for (const rawTrack of rawTracks) {
+        const trackObj = rawTrack && typeof rawTrack === 'object' && !Array.isArray(rawTrack)
+          ? rawTrack as Record<string, unknown>
+          : null;
+        if (!trackObj || typeof trackObj.url !== 'string' || !parseYouTubeUrl(trackObj.url)) {
+          return res.status(400).json({
+            success: false,
+            error: `Link YouTube không hợp lệ trong album "${albumObj.name.trim()}"`
+          });
+        }
+      }
+    }
+
+    const nextConfig = normalizeFestiveMusicConfig(body);
+    try {
+      festiveMusicConfig = nextConfig;
+      await db.run(
+        'INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)',
+        'festive_music_config',
+        JSON.stringify(nextConfig)
+      );
+      auditRequest(req, {
+        category: 'settings',
+        action: 'festive_music_update',
+        event: 'Festive YouTube music albums updated',
+        metadata: {
+          albumCount: nextConfig.albums.length,
+          activeAlbumId: nextConfig.activeAlbumId
+        }
+      });
+      return res.json({
+        success: true,
+        activeAlbumId: festiveMusicConfig.activeAlbumId,
+        albums: festiveMusicConfig.albums
+      });
+    } catch (error: any) {
+      return res.status(500).json({ success: false, error: error.message });
+    }
   });
 
   // Change password endpoint

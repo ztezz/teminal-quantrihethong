@@ -27,6 +27,7 @@ import {
 import { notificationPermission, requestNotificationPermission, type NotificationPermissionResult } from "@/lib/client/notifications";
 import { apiClient } from "@/lib/client/api";
 import type { ManagedUser, SecuritySession, UserRole } from "../types";
+import { FestiveMusicSettingsCard } from "./FestiveMusicSettingsCard";
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 interface QuickShareUsage {
@@ -533,6 +534,7 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
             <button type="button" disabled={notifications !== "default"} onClick={async () => setNotifications(await requestNotificationPermission())} className="rounded bg-blue-600 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">Bật thông báo</button>
           </div>
         </div>
+        {canManageQuickShare && <FestiveMusicSettingsCard />}
         {/* Section 1: Terminal UI Styles */}
         <div className="app-panel p-4 sm:p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-4">
