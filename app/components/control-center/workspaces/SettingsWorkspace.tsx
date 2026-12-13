@@ -1,4 +1,4 @@
-import { useEffect, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { useEffect, useState, useSyncExternalStore, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlertCircle,
@@ -9,12 +9,21 @@ import {
   HardDrive,
   Lock,
   Monitor,
+  Music2,
   RefreshCw,
   Smartphone,
+  Snowflake,
   Unlock,
   X,
 } from "lucide-react";
 import { applyUiPreferences, getUiPreferences, saveUiPreferences, type UiPreferences } from "@/lib/client/preferences";
+import {
+  getFestivePreferences,
+  getServerFestivePreferences,
+  saveFestivePreferences,
+  subscribeFestivePreferences,
+  type FestivePreferences,
+} from "@/lib/client/festive-preferences";
 import { notificationPermission, requestNotificationPermission, type NotificationPermissionResult } from "@/lib/client/notifications";
 import { apiClient } from "@/lib/client/api";
 import type { ManagedUser, SecuritySession, UserRole } from "../types";
@@ -139,12 +148,20 @@ export interface SettingsWorkspaceProps {
 }
 export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
   const [uiPreferences, setUiPreferences] = useState<UiPreferences>(getUiPreferences);
+  const festivePreferences = useSyncExternalStore(
+    subscribeFestivePreferences,
+    getFestivePreferences,
+    getServerFestivePreferences,
+  );
   const [notifications, setNotifications] = useState<NotificationPermissionResult>(notificationPermission);
   useEffect(() => applyUiPreferences(uiPreferences), [uiPreferences]);
   const updateUiPreferences = (changes: Partial<UiPreferences>) => {
     const next = { ...uiPreferences, ...changes };
     setUiPreferences(next);
     saveUiPreferences(next);
+  };
+  const updateFestivePreferences = (changes: Partial<FestivePreferences>) => {
+    saveFestivePreferences(changes);
   };
   const {
     fontSize,
@@ -446,6 +463,20 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
             <label className="flex items-center justify-between gap-4 rounded border border-white/10 bg-black/40 px-4 py-3 text-xs text-slate-300">
               <span><span className="block font-semibold text-white">Giảm chuyển động</span><span className="mt-1 block text-[10px] text-slate-500">Tắt animation và transition không thiết yếu</span></span>
               <input type="checkbox" checked={uiPreferences.reduceAnimation} onChange={(event) => updateUiPreferences({ reduceAnimation: event.target.checked })} className="accent-blue-500" />
+            </label>
+            <label className="flex items-center justify-between gap-4 rounded border border-white/10 bg-black/40 px-4 py-3 text-xs text-slate-300">
+              <span className="flex items-start gap-2.5">
+                <Snowflake className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
+                <span><span className="block font-semibold text-white">Hiệu ứng tuyết rơi Noel</span><span className="mt-1 block text-[10px] text-slate-500">Hiển thị tuyết rơi nhẹ trên toàn trang</span></span>
+              </span>
+              <input type="checkbox" checked={festivePreferences.snowEnabled} onChange={(event) => updateFestivePreferences({ snowEnabled: event.target.checked })} className="accent-sky-400" />
+            </label>
+            <label className="flex items-center justify-between gap-4 rounded border border-white/10 bg-black/40 px-4 py-3 text-xs text-slate-300">
+              <span className="flex items-start gap-2.5">
+                <Music2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                <span><span className="block font-semibold text-white">Nhạc nền Giáng Sinh</span><span className="mt-1 block text-[10px] text-slate-500">Phát giai điệu Giáng Sinh nhẹ nhàng</span></span>
+              </span>
+              <input type="checkbox" checked={festivePreferences.musicEnabled} onChange={(event) => updateFestivePreferences({ musicEnabled: event.target.checked })} className="accent-amber-400" />
             </label>
           </div>
           <div className="flex flex-col gap-3 rounded border border-white/10 bg-black/40 p-4 sm:flex-row sm:items-center">

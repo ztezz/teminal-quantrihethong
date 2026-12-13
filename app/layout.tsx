@@ -1,6 +1,7 @@
 import type {Metadata, Viewport} from 'next';
 import './globals.css'; // Global styles
 import {ServiceWorkerRegistration} from './ServiceWorkerRegistration';
+import {ChristmasExperience} from './components/festive/ChristmasExperience';
 
 export const metadata: Metadata = {
   title: 'NodeShell Control Center',
@@ -26,6 +27,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
       <body suppressHydrationWarning>
         <ServiceWorkerRegistration />
         {children}
+        <ChristmasExperience />
       </body>
     </html>
   );

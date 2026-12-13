@@ -1050,3 +1050,277 @@ kbd {
     animation: none !important;
   }
 }
+
+/* Festive Christmas Snowfall & Music Control Dock */
+.festive-snow-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.festive-dock {
+  position: fixed;
+  right: 1rem;
+  bottom: 2.75rem;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+  pointer-events: none;
+}
+
+.festive-pill,
+.festive-popover {
+  pointer-events: auto;
+}
+
+.festive-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border: 1px solid rgba(186, 230, 253, 0.2);
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(13, 24, 38, 0.9),
+    rgba(9, 16, 27, 0.92)
+  );
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.42),
+    0 0 24px rgba(56, 189, 248, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+}
+
+.festive-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2rem;
+  padding: 0 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #cbd5e1;
+  background: transparent;
+}
+
+.festive-pill-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.festive-pill-btn.is-playing {
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.3);
+  background: linear-gradient(
+    135deg,
+    rgba(245, 158, 11, 0.18),
+    rgba(244, 63, 94, 0.12)
+  );
+}
+
+.festive-pill-btn.is-ready {
+  color: #fef3c7;
+  border-color: rgba(251, 191, 36, 0.26);
+  background: rgba(251, 191, 36, 0.1);
+  animation: festive-glow 2.4s ease-in-out infinite;
+}
+
+.festive-pill-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #94a3b8;
+  background: transparent;
+}
+
+.festive-pill-icon:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.festive-pill-icon.is-snow-on {
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(125, 211, 252, 0.25);
+}
+
+.festive-popover {
+  width: min(312px, calc(100vw - 1.5rem));
+  border: 1px solid rgba(186, 230, 253, 0.2);
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      circle at 12% 0%,
+      rgba(56, 189, 248, 0.14),
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 92% 0%,
+      rgba(251, 191, 36, 0.12),
+      transparent 42%
+    ),
+    linear-gradient(155deg, rgba(13, 23, 37, 0.96), rgba(7, 13, 22, 0.97));
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(22px);
+  overflow: hidden;
+  animation: quick-share-item-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.festive-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0.95rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.festive-badge-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  border-radius: 10px;
+  color: #fde68a;
+  background: linear-gradient(
+    135deg,
+    rgba(245, 158, 11, 0.22),
+    rgba(244, 63, 94, 0.16)
+  );
+}
+
+.festive-section {
+  padding: 0.85rem 0.95rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.festive-section:last-child {
+  border-bottom: 0;
+}
+
+.festive-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 999px;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.festive-icon-btn:hover {
+  color: #ffffff;
+  border-color: rgba(186, 230, 253, 0.32);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.festive-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  border-radius: 999px;
+  color: #1c1003;
+  background: linear-gradient(135deg, #fde68a, #f59e0b);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+}
+
+.festive-play-btn:hover {
+  filter: brightness(1.08);
+}
+
+.festive-track-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.42rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #94a3b8;
+  background: transparent;
+  font-size: 0.72rem;
+  text-align: left;
+}
+
+.festive-track-row:hover {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.festive-track-row.is-active {
+  color: #fef3c7;
+  border-color: rgba(251, 191, 36, 0.25);
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.festive-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 13px;
+  height: 12px;
+}
+
+.festive-eq i {
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: 999px;
+  background: #fde68a;
+  transform-origin: bottom;
+  animation: festive-eq-bounce 0.9s ease-in-out infinite;
+}
+
+.festive-eq i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.festive-eq i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes festive-eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes festive-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(251, 191, 36, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .festive-dock {
+    right: 0.75rem;
+    bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px));
+  }
+}
