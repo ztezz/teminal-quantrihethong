@@ -1,4 +1,5 @@
-import type { PointerEvent } from "react";
+import { useEffect, useState, type PointerEvent } from "react";
+import { getVietnamClock } from "@/lib/vietnam-clock";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Database,
@@ -38,6 +39,13 @@ const tabTitles: Record<ActiveTab, string> = {
 };
 
 export function Header({ socketStatus, activeTab, onToggleSidebar, onLogout }: HeaderProps) {
+  const [clock, setClock] = useState<ReturnType<typeof getVietnamClock> | null>(null);
+  useEffect(() => {
+    const update = () => setClock(getVietnamClock(new Date()));
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   return (
     <header className="app-topbar h-14 sm:h-16 border-b flex items-center justify-between px-3 sm:px-6 shrink-0 z-50">
       <div className="flex items-center gap-3 sm:gap-4 min-w-0">
@@ -54,8 +62,12 @@ export function Header({ socketStatus, activeTab, onToggleSidebar, onLogout }: H
           <span className="hidden sm:inline rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[8px] text-slate-500 font-mono font-normal">v1.1</span>
         </h1>
       </div>
-      <div className="flex items-center gap-4 sm:gap-8">
-        <div className="hidden md:flex items-center gap-6">
+      <div className="flex items-center gap-2 sm:gap-4 xl:gap-8 min-w-0">
+        <div className="text-right leading-tight font-mono whitespace-nowrap" aria-label={clock ? `Giờ Việt Nam ${clock.time}, ngày ${clock.solar}, âm lịch ${clock.lunar}` : "Giờ Việt Nam"}>
+          <p className="text-[10px] sm:text-xs font-semibold text-sky-300">{clock ? `${clock.time} · ${clock.solar}` : "--:--:-- · --/--/----"} <span className="hidden sm:inline text-slate-500">GMT+7</span></p>
+          <p className="text-[9px] sm:text-[10px] text-slate-400">Âm lịch: {clock?.lunar ?? "--/--/----"}</p>
+        </div>
+        <div className="hidden xl:flex items-center gap-6">
           <div className="text-right">
             <p className="text-[9px] uppercase text-slate-500 leading-none mb-1">Cơ sở dữ liệu</p>
             <p className="text-xs font-mono text-blue-400 font-semibold uppercase">SQLite Đang Hoạt Động</p>
