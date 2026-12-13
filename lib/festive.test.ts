@@ -102,6 +102,7 @@ test("normalizes festive theme, albums, builds safe embed URLs, and resolves act
 
   const normalized = normalizeFestiveMusicConfig({
     theme: "new-year",
+    autoPlay: false,
     activeAlbumId: "album-noel",
     albums: [
       {
@@ -129,6 +130,8 @@ test("normalizes festive theme, albums, builds safe embed URLs, and resolves act
   });
 
   assert.equal(normalized.theme, "new-year");
+  assert.equal(normalized.autoPlay, false);
+  assert.equal(normalizeFestiveMusicConfig({ albums: [] }).autoPlay, true);
   assert.equal(normalized.albums.length, 2);
   assert.equal(normalized.albums[0].name, "Nhạc Noel Lo-fi");
   assert.equal(normalized.albums[0].tracks.length, 1);

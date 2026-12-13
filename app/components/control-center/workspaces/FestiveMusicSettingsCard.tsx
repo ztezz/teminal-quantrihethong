@@ -17,6 +17,7 @@ import {
   RefreshCw,
   Snowflake,
   Trash2,
+  Volume2,
   X,
 } from "lucide-react";
 import {
@@ -63,6 +64,7 @@ function createLocalId(prefix: string): string {
 export function FestiveMusicSettingsCard() {
   const [config, setConfig] = useState<FestiveMusicConfig>({
     theme: "christmas",
+    autoPlay: true,
     activeAlbumId: null,
     albums: [],
   });
@@ -193,6 +195,19 @@ export function FestiveMusicSettingsCard() {
     await persistConfig(
       { ...config, theme },
       `Đã chuyển chủ đề toàn trang web sang "${label}".`,
+    );
+  };
+
+  const handleToggleAutoPlay = async (nextAutoPlay: boolean) => {
+    if (saving || config.autoPlay === nextAutoPlay) return;
+    if (nextAutoPlay) {
+      saveFestivePreferences({ musicEnabled: true });
+    }
+    await persistConfig(
+      { ...config, autoPlay: nextAutoPlay },
+      nextAutoPlay
+        ? "Đã bật tự động phát nhạc nền khi người dùng mở trang web."
+        : "Đã tắt tự động phát nhạc nền khi mở trang web (người dùng tự bấm phát).",
     );
   };
 
@@ -443,6 +458,35 @@ export function FestiveMusicSettingsCard() {
               </button>
             );
           })}
+        </div>
+
+        <div className="flex flex-col gap-3 border-t border-white/10 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <Volume2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-white">
+                Tự động phát nhạc khi vào web
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-400">
+                {config.autoPlay
+                  ? "Tự phát ngay khi mở web; nếu trình duyệt chặn autoplay, nhạc sẽ tự bật ở lần chạm/bấm đầu tiên."
+                  : "Nhạc nền sẽ ở trạng thái tạm dừng cho đến khi người dùng chủ động bấm nút phát."}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={loading || saving || config.theme === "none"}
+            onClick={() => void handleToggleAutoPlay(!config.autoPlay)}
+            aria-pressed={config.autoPlay}
+            className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
+              config.autoPlay
+                ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+            }`}
+          >
+            {config.autoPlay ? "Đang bật tự động phát" : "Đang tắt tự động phát"}
+          </button>
         </div>
       </div>
 

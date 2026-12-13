@@ -458,11 +458,11 @@ async function startServer() {
     : process.env.QUICK_SHARE_ENABLED?.trim().toLowerCase() !== 'false';
   const festiveMusicRow = await db.get('SELECT value FROM settings WHERE key = ?', 'festive_music_config');
   let festiveMusicConfig: FestiveMusicConfig = (() => {
-    if (!festiveMusicRow?.value) return { theme: 'christmas', activeAlbumId: null, albums: [] };
+    if (!festiveMusicRow?.value) return { theme: 'christmas', autoPlay: true, activeAlbumId: null, albums: [] };
     try {
       return normalizeFestiveMusicConfig(JSON.parse(festiveMusicRow.value));
     } catch {
-      return { theme: 'christmas', activeAlbumId: null, albums: [] };
+      return { theme: 'christmas', autoPlay: true, activeAlbumId: null, albums: [] };
     }
   })();
 
@@ -1026,6 +1026,7 @@ async function startServer() {
     return res.json({
       success: true,
       theme: festiveMusicConfig.theme,
+      autoPlay: festiveMusicConfig.autoPlay,
       activeAlbumId: festiveMusicConfig.activeAlbumId,
       albums: festiveMusicConfig.albums
     });
@@ -1038,6 +1039,7 @@ async function startServer() {
     return res.json({
       success: true,
       theme: festiveMusicConfig.theme,
+      autoPlay: festiveMusicConfig.autoPlay,
       activeAlbumId: festiveMusicConfig.activeAlbumId,
       albums: festiveMusicConfig.albums
     });
@@ -1089,6 +1091,7 @@ async function startServer() {
         event: 'Festive theme and music albums updated',
         metadata: {
           theme: nextConfig.theme,
+          autoPlay: nextConfig.autoPlay,
           albumCount: nextConfig.albums.length,
           activeAlbumId: nextConfig.activeAlbumId
         }
@@ -1096,6 +1099,7 @@ async function startServer() {
       return res.json({
         success: true,
         theme: festiveMusicConfig.theme,
+        autoPlay: festiveMusicConfig.autoPlay,
         activeAlbumId: festiveMusicConfig.activeAlbumId,
         albums: festiveMusicConfig.albums
       });

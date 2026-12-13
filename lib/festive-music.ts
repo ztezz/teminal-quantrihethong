@@ -17,6 +17,7 @@ export interface FestiveMusicAlbum {
 
 export interface FestiveMusicConfig {
   theme: FestiveTheme;
+  autoPlay: boolean;
   activeAlbumId: string | null;
   albums: FestiveMusicAlbum[];
 }
@@ -182,11 +183,12 @@ export function normalizeFestiveTheme(
 
 export function normalizeFestiveMusicConfig(input: unknown): FestiveMusicConfig {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
-    return { theme: "christmas", activeAlbumId: null, albums: [] };
+    return { theme: "christmas", autoPlay: true, activeAlbumId: null, albums: [] };
   }
 
   const record = input as Record<string, unknown>;
   const theme = normalizeFestiveTheme(record.theme, "christmas");
+  const autoPlay = typeof record.autoPlay === "boolean" ? record.autoPlay : true;
   const rawAlbums = Array.isArray(record.albums) ? record.albums : [];
   const albums: FestiveMusicAlbum[] = [];
   const seenAlbumIds = new Set<string>();
@@ -261,6 +263,7 @@ export function normalizeFestiveMusicConfig(input: unknown): FestiveMusicConfig 
 
   return {
     theme,
+    autoPlay,
     activeAlbumId: requestedActive,
     albums,
   };

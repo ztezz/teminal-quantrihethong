@@ -17,6 +17,7 @@ import {
   Sparkles,
   Volume2,
   VolumeX,
+  X,
 } from "lucide-react";
 import {
   ChristmasAudioEngine,
@@ -43,6 +44,7 @@ import {
   type FestiveMusicConfig,
 } from "@/lib/festive-music";
 import { NewYearCanvas } from "./NewYearCanvas";
+import { SantaSleighOverlay } from "./SantaSleighOverlay";
 import { SnowfallCanvas } from "./SnowfallCanvas";
 
 const INTENSITY_OPTIONS: Array<{ value: SnowIntensity; label: string }> = [
@@ -83,9 +85,13 @@ export function ChristmasExperience() {
 
   const [serverMusicConfig, setServerMusicConfig] = useState<FestiveMusicConfig>({
     theme: "christmas",
+    autoPlay: true,
     activeAlbumId: null,
     albums: [],
   });
+  const [configLoaded, setConfigLoaded] = useState(false);
+  const [manualSessionPlay, setManualSessionPlay] = useState(false);
+  const [hintDismissed, setHintDismissed] = useState(false);
   const [audioRunning, setAudioRunning] = useState(false);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -103,8 +109,12 @@ export function ChristmasExperience() {
   const activeAlbumRef = useRef<ReturnType<typeof getActiveFestiveAlbum>>(null);
 
   const activeTheme = serverMusicConfig.theme;
-  const isThemeActive = activeTheme !== "none";
+  const isThemeActive = configLoaded && activeTheme !== "none";
   const isNewYear = activeTheme === "new-year";
+  const shouldPlayMusic =
+    isThemeActive &&
+    prefs.musicEnabled &&
+    (serverMusicConfig.autoPlay || manualSessionPlay);
 
   const activeAlbum = isThemeActive
     ? getActiveFestiveAlbum(serverMusicConfig)
@@ -117,7 +127,7 @@ export function ChristmasExperience() {
       : 0;
   const currentYtTrack = activeAlbum ? activeAlbum.tracks[safeYtIndex] ?? null : null;
   const ytEmbedUrl =
-    mounted && isThemeActive && isYouTubeMode && prefs.musicEnabled && currentYtTrack
+    mounted && isThemeActive && isYouTubeMode && shouldPlayMusic && currentYtTrack
       ? buildYouTubeEmbedUrl(currentYtTrack, window.location.origin)
       : null;
 
@@ -135,7 +145,7 @@ export function ChristmasExperience() {
 
   // Apply site-wide data attribute for theme CSS styling
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || !configLoaded) return;
     const root = document.documentElement;
     if (activeTheme === "none") {
       delete root.dataset.festiveTheme;
@@ -145,7 +155,7 @@ export function ChristmasExperience() {
     return () => {
       delete root.dataset.festiveTheme;
     };
-  }, [mounted, activeTheme]);
+  }, [mounted, configLoaded, activeTheme]);
 
   const updatePrefs = useCallback((changes: Partial<FestivePreferences>) => {
     return saveFestivePreferences(changes);
@@ -156,12 +166,18 @@ export function ChristmasExperience() {
     if (!mounted) return;
     let active = true;
     void fetchPublicFestiveMusicConfig().then((loaded) => {
-      if (active) setServerMusicConfig(loaded);
+      if (!active) return;
+      setServerMusicConfig(loaded);
+      setConfigLoaded(true);
     });
     const unsubscribe = subscribeFestiveMusicConfig((nextConfig) => {
       setServerMusicConfig(nextConfig);
+      setConfigLoaded(true);
       setYtTrackIndex(0);
       setYtError(null);
+      if (nextConfig.autoPlay) {
+        setHintDismissed(false);
+      }
     });
     return () => {
       active = false;
@@ -191,7 +207,7 @@ export function ChristmasExperience() {
 
     engine.setTheme(activeTheme);
 
-    if (!isThemeActive || isYouTubeMode || !prefs.musicEnabled) {
+    if (!isThemeActive || isYouTubeMode || !shouldPlayMusic) {
       engine.pause();
       return;
     }
@@ -214,24 +230,24 @@ export function ChristmasExperience() {
     activeTheme,
     isThemeActive,
     isYouTubeMode,
-    prefs.musicEnabled,
+    shouldPlayMusic,
     builtInTrack.id,
     prefs.volume,
   ]);
 
   // Sync YouTube volume when slider changes
   useEffect(() => {
-    if (!mounted || !isThemeActive || !isYouTubeMode || !prefs.musicEnabled) return;
+    if (!mounted || !isThemeActive || !isYouTubeMode || !shouldPlayMusic) return;
     const iframe = ytIframeRef.current;
     if (!iframe) return;
     const pct = Math.round(prefs.volume * 100);
     postYouTubeCommand(iframe, "setVolume", [pct]);
     postYouTubeCommand(iframe, pct === 0 ? "mute" : "unMute");
-  }, [mounted, isThemeActive, isYouTubeMode, prefs.musicEnabled, prefs.volume]);
+  }, [mounted, isThemeActive, isYouTubeMode, shouldPlayMusic, prefs.volume]);
 
   // Listen to YouTube embed postMessage player state events
   useEffect(() => {
-    if (!mounted || !isThemeActive || !isYouTubeMode || !prefs.musicEnabled) return;
+    if (!mounted || !isThemeActive || !isYouTubeMode || !shouldPlayMusic) return;
 
     const handleMessage = (event: MessageEvent) => {
       if (
@@ -289,11 +305,11 @@ export function ChristmasExperience() {
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [mounted, isThemeActive, isYouTubeMode, prefs.musicEnabled]);
+  }, [mounted, isThemeActive, isYouTubeMode, shouldPlayMusic]);
 
-  // Unlock background music smoothly on first user interaction when autoplay was blocked
+  // Unlock background music immediately in capture phase on the very first interaction
   useEffect(() => {
-    if (!mounted || !isThemeActive || !prefs.musicEnabled) return;
+    if (!mounted || !isThemeActive || !shouldPlayMusic) return;
     if (!isYouTubeMode && !autoplayBlocked) return;
     if (isYouTubeMode && ytPlaying) return;
 
@@ -322,17 +338,20 @@ export function ChristmasExperience() {
       });
     };
 
-    window.addEventListener("pointerdown", unlock, { passive: true });
-    window.addEventListener("keydown", unlock, { passive: true });
+    const events = ["pointerdown", "mousedown", "touchstart", "click", "keydown"] as const;
+    for (const eventName of events) {
+      window.addEventListener(eventName, unlock, { capture: true, passive: true });
+    }
     return () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
+      for (const eventName of events) {
+        window.removeEventListener(eventName, unlock, { capture: true });
+      }
     };
   }, [
     mounted,
     isThemeActive,
     isYouTubeMode,
-    prefs.musicEnabled,
+    shouldPlayMusic,
     autoplayBlocked,
     ytPlaying,
   ]);
@@ -365,11 +384,11 @@ export function ChristmasExperience() {
   }, [expanded]);
 
   const isActivelyPlaying = isYouTubeMode
-    ? prefs.musicEnabled && ytPlaying
-    : prefs.musicEnabled && audioRunning;
+    ? shouldPlayMusic && ytPlaying
+    : shouldPlayMusic && audioRunning;
   const isWaitingForTap = isYouTubeMode
-    ? prefs.musicEnabled && !ytPlaying && !ytError
-    : prefs.musicEnabled && autoplayBlocked;
+    ? shouldPlayMusic && !ytPlaying && !ytError
+    : shouldPlayMusic && autoplayBlocked;
 
   const handleYouTubeIframeLoad = () => {
     const iframe = ytIframeRef.current;
@@ -390,13 +409,15 @@ export function ChristmasExperience() {
 
   const handleToggleMusic = async () => {
     if (isYouTubeMode) {
-      if (!prefs.musicEnabled) {
+      if (!shouldPlayMusic) {
         setYtError(null);
+        setManualSessionPlay(true);
         updatePrefs({ musicEnabled: true });
         return;
       }
       if (!ytPlaying) {
         setYtError(null);
+        setManualSessionPlay(true);
         const pct = Math.round(prefs.volume * 100);
         postYouTubeCommand(ytIframeRef.current, "setVolume", [pct]);
         postYouTubeCommand(ytIframeRef.current, pct === 0 ? "mute" : "unMute");
@@ -405,12 +426,14 @@ export function ChristmasExperience() {
       }
       postYouTubeCommand(ytIframeRef.current, "pauseVideo");
       setYtPlaying(false);
+      setManualSessionPlay(false);
       updatePrefs({ musicEnabled: false });
       return;
     }
 
     const engine = engineRef.current;
     if (!isActivelyPlaying) {
+      setManualSessionPlay(true);
       updatePrefs({ musicEnabled: true, trackId: builtInTrack.id });
       if (engine) {
         engine.setTheme(activeTheme);
@@ -423,6 +446,7 @@ export function ChristmasExperience() {
       return;
     }
 
+    setManualSessionPlay(false);
     updatePrefs({ musicEnabled: false });
     engine?.pause();
     setAudioRunning(false);
@@ -431,6 +455,7 @@ export function ChristmasExperience() {
 
   const handleSelectBuiltInTrack = async (trackId: FestiveTrackId) => {
     const engine = engineRef.current;
+    setManualSessionPlay(true);
     updatePrefs({ trackId, musicEnabled: true });
     if (engine) {
       engine.setTheme(activeTheme);
@@ -445,6 +470,7 @@ export function ChristmasExperience() {
   const handleSelectYouTubeTrack = (index: number) => {
     setYtError(null);
     setYtTrackIndex(index);
+    setManualSessionPlay(true);
     if (!prefs.musicEnabled) {
       updatePrefs({ musicEnabled: true });
     }
@@ -495,10 +521,13 @@ export function ChristmasExperience() {
           intensity={prefs.snowIntensity}
         />
       ) : (
-        <SnowfallCanvas
-          enabled={prefs.snowEnabled}
-          intensity={prefs.snowIntensity}
-        />
+        <>
+          <SnowfallCanvas
+            enabled={prefs.snowEnabled}
+            intensity={prefs.snowIntensity}
+          />
+          <SantaSleighOverlay enabled={prefs.snowEnabled} />
+        </>
       )}
 
       {ytEmbedUrl && (
@@ -528,6 +557,30 @@ export function ChristmasExperience() {
         data-festive-control="true"
         className="festive-dock"
       >
+        {!expanded &&
+          serverMusicConfig.autoPlay &&
+          isWaitingForTap &&
+          !hintDismissed && (
+            <div className={`festive-autoplay-hint ${isNewYear ? "is-new-year" : ""}`}>
+              <button
+                type="button"
+                onClick={() => void handleToggleMusic()}
+                className="flex items-center gap-1.5 text-[11px] font-medium text-amber-100 hover:text-white"
+              >
+                <Play className="h-3 w-3 shrink-0 text-amber-300" />
+                <span>Nhấn để bật nhạc nền</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setHintDismissed(true)}
+                aria-label="Ẩn gợi ý bật nhạc"
+                className="rounded p-0.5 text-slate-400 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          )}
+
         {expanded && (
           <section
             aria-label={
@@ -569,7 +622,7 @@ export function ChristmasExperience() {
                 </div>
               </div>
               <div className="flex items-center gap-1 shrink-0">
-                {isYouTubeMode && prefs.musicEnabled && (
+                {isYouTubeMode && shouldPlayMusic && (
                   <button
                     type="button"
                     onClick={() => setShowYouTubeVideo((value) => !value)}
