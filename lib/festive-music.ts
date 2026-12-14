@@ -1,4 +1,7 @@
-export type FestiveTheme = "christmas" | "new-year" | "none";
+import { LunarCalendar } from "@dqcai/vn-lunar";
+
+export type FestiveTheme = "christmas" | "new-year" | "auto" | "none";
+export type ResolvedFestiveTheme = Exclude<FestiveTheme, "auto">;
 
 export interface FestiveMusicTrack {
   id: string;
@@ -193,7 +196,57 @@ function sanitizeId(value: unknown, fallbackPrefix: string, index: number): stri
   return `${fallbackPrefix}-${index + 1}`;
 }
 
-const VALID_THEMES = new Set<FestiveTheme>(["christmas", "new-year", "none"]);
+const VALID_THEMES = new Set<FestiveTheme>(["christmas", "new-year", "auto", "none"]);
+
+const vnDatePartsFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
+export function resolveFestiveTheme(
+  theme: FestiveTheme,
+  now: Date = new Date(),
+): ResolvedFestiveTheme {
+  if (theme !== "auto") {
+    return theme;
+  }
+
+  const parts = vnDatePartsFormatter.formatToParts(now);
+  const readPart = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value ?? 0);
+  const solarDay = readPart("day");
+  const solarMonth = readPart("month");
+  const solarYear = readPart("year");
+
+  // Christmas season: Solar Dec 1 - Dec 26
+  if (solarMonth === 12 && solarDay >= 1 && solarDay <= 26) {
+    return "christmas";
+  }
+
+  // Solar New Year window: Dec 27 - Jan 5
+  if ((solarMonth === 12 && solarDay >= 27) || (solarMonth === 1 && solarDay <= 5)) {
+    return "new-year";
+  }
+
+  // Lunar Tet window (Vietnam GMT+7): Lunar month 12 (from 20th) through month 1 (up to 15th)
+  if (solarYear > 1900 && solarMonth >= 1 && solarMonth <= 12 && solarDay >= 1) {
+    try {
+      const lunar = LunarCalendar.fromSolar(solarDay, solarMonth, solarYear).lunarDate;
+      if (
+        (lunar.month === 12 && lunar.day >= 20) ||
+        (lunar.month === 1 && !lunar.leap && lunar.day <= 15)
+      ) {
+        return "new-year";
+      }
+    } catch {
+      // Fallback safely if date is outside calendar table
+    }
+  }
+
+  return "none";
+}
 
 export function normalizeFestiveTheme(
   value: unknown,

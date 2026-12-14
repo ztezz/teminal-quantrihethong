@@ -44,11 +44,13 @@ import {
   buildYouTubeEmbedUrl,
   getActiveFestiveAlbum,
   pickRandomTrackIndex,
+  resolveFestiveTheme,
   type FestiveMusicConfig,
   type FestiveMusicTrack,
 } from "@/lib/festive-music";
 import { ChristmasTreeOverlay } from "./ChristmasTreeOverlay";
 import { NewYearCanvas } from "./NewYearCanvas";
+import { NewYearDecorOverlay } from "./NewYearDecorOverlay";
 import { SantaSleighOverlay } from "./SantaSleighOverlay";
 import { SnowfallCanvas } from "./SnowfallCanvas";
 
@@ -146,7 +148,7 @@ export function ChristmasExperience() {
   const lastEndedTrackIdRef = useRef<string | null>(null);
   const didInitBuiltInShuffleRef = useRef(false);
 
-  const activeTheme = serverMusicConfig.theme;
+  const activeTheme = resolveFestiveTheme(serverMusicConfig.theme);
   const isThemeActive = configLoaded && activeTheme !== "none";
   const isNewYear = activeTheme === "new-year";
   const shouldPlayMusic =
@@ -230,8 +232,9 @@ export function ChristmasExperience() {
     if (!mounted) return;
     let active = true;
     const applyLoadedConfig = (loaded: FestiveMusicConfig, resetOnChange: boolean) => {
+      const resolvedTheme = resolveFestiveTheme(loaded.theme);
       const nextAlbum =
-        loaded.theme !== "none" ? getActiveFestiveAlbum(loaded) : null;
+        resolvedTheme !== "none" ? getActiveFestiveAlbum(loaded) : null;
       if (nextAlbum && nextAlbum.tracks.length > 0) {
         const startIndex = prefsRef.current.shuffleEnabled
           ? pickRandomTrackIndex(nextAlbum.tracks.length)
@@ -242,12 +245,12 @@ export function ChristmasExperience() {
         setYtTrackIndex(0);
         setYtBootstrapTrackId(null);
         if (
-          loaded.theme !== "none" &&
+          resolvedTheme !== "none" &&
           prefsRef.current.shuffleEnabled &&
           (!didInitBuiltInShuffleRef.current || resetOnChange)
         ) {
           didInitBuiltInShuffleRef.current = true;
-          const randomTrackId = getRandomTrackId(undefined, loaded.theme);
+          const randomTrackId = getRandomTrackId(undefined, resolvedTheme);
           saveFestivePreferences({ trackId: randomTrackId });
         }
       }
@@ -704,21 +707,32 @@ export function ChristmasExperience() {
   return (
     <>
       {isNewYear ? (
-        <NewYearCanvas
-          enabled={prefs.snowEnabled}
-          intensity={prefs.snowIntensity}
-        />
+        <>
+          <NewYearDecorOverlay
+            enabled={prefs.snowEnabled}
+            musicPlaying={isActivelyPlaying}
+            sfxVolume={prefs.volume}
+          />
+          <NewYearCanvas
+            enabled={prefs.snowEnabled}
+            intensity={prefs.snowIntensity}
+          />
+        </>
       ) : (
         <>
           <ChristmasTreeOverlay
             enabled={prefs.snowEnabled}
             musicPlaying={isActivelyPlaying}
+            sfxVolume={prefs.volume}
           />
           <SnowfallCanvas
             enabled={prefs.snowEnabled}
             intensity={prefs.snowIntensity}
           />
-          <SantaSleighOverlay enabled={prefs.snowEnabled} />
+          <SantaSleighOverlay
+            enabled={prefs.snowEnabled}
+            sfxVolume={prefs.volume}
+          />
         </>
       )}
 
@@ -1090,6 +1104,37 @@ export function ChristmasExperience() {
                   ? activeAlbum.name
                   : musicPillDefaultLabel}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSwitchTrack("next")}
+            title="Chuyển bài tiếp theo"
+            aria-label="Chuyển bài tiếp theo"
+            className="festive-pill-icon"
+          >
+            <SkipForward className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleShuffle}
+            title={
+              prefs.shuffleEnabled
+                ? "Đang bật phát ngẫu nhiên (Nhấn để tắt)"
+                : "Bật phát ngẫu nhiên"
+            }
+            aria-label={
+              prefs.shuffleEnabled
+                ? "Tắt phát ngẫu nhiên"
+                : "Bật phát ngẫu nhiên"
+            }
+            aria-pressed={prefs.shuffleEnabled}
+            className={`festive-pill-icon hidden sm:inline-flex ${
+              prefs.shuffleEnabled ? "is-shuffle-on" : ""
+            }`}
+          >
+            <Shuffle className="h-3.5 w-3.5" />
           </button>
 
           <span className="h-4 w-px bg-white/10" aria-hidden="true" />

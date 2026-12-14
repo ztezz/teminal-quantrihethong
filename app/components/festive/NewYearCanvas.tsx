@@ -39,6 +39,8 @@ interface SpringPetal {
   size: number;
   speedY: number;
   speedX: number;
+  extraVx: number;
+  extraVy: number;
   swayAmp: number;
   swaySpeed: number;
   phase: number;
@@ -82,6 +84,8 @@ function createPetal(
     size: kind === "sparkle" ? 1.5 + Math.random() * 1.8 : 4.2 + Math.random() * 3.4,
     speedY: kind === "sparkle" ? 0.28 + Math.random() * 0.35 : 0.45 + Math.random() * 0.55,
     speedX: -0.25 - Math.random() * 0.45,
+    extraVx: 0,
+    extraVy: 0,
     swayAmp: 0.4 + Math.random() * 0.85,
     swaySpeed: 0.5 + Math.random() * 0.85,
     phase: Math.random() * Math.PI * 2,
@@ -174,6 +178,12 @@ export function NewYearCanvas({ enabled, intensity }: NewYearCanvasProps) {
     let lastTime = performance.now();
     let elapsed = 0;
     let launchCooldown = 420;
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let pointerVx = 0;
+    let pointerVy = 0;
+    let pointerActive = false;
+    let lastTrailTime = 0;
 
     const getTargetPetals = () => {
       const base = PETAL_COUNTS[intensity];
@@ -263,6 +273,108 @@ export function NewYearCanvas({ enabled, intensity }: NewYearCanvasProps) {
       }
     };
 
+    const handlePointerMove = (event: PointerEvent) => {
+      const nextX = event.clientX;
+      const nextY = event.clientY;
+      if (pointerActive) {
+        const dx = nextX - pointerX;
+        const dy = nextY - pointerY;
+        pointerVx = pointerVx * 0.45 + Math.max(-36, Math.min(36, dx)) * 0.55;
+        pointerVy = pointerVy * 0.45 + Math.max(-36, Math.min(36, dy)) * 0.55;
+
+        const reduced =
+          document.documentElement.dataset.reduceAnimation === "true";
+        if (!reduced) {
+          const speed = Math.hypot(dx, dy);
+          const now = performance.now();
+          if (speed > 5 && now - lastTrailTime > 32) {
+            lastTrailTime = now;
+            const palette = FIREWORK_PALETTES[Math.floor(Math.random() * 3)];
+            sparks.push({
+              x: nextX + (Math.random() - 0.5) * 10,
+              y: nextY + (Math.random() - 0.5) * 10,
+              prevX: nextX,
+              prevY: nextY,
+              vx: pointerVx * 0.08 + (Math.random() - 0.5) * 0.9,
+              vy: pointerVy * 0.06 + 0.35 + Math.random() * 0.4,
+              color: palette[Math.floor(Math.random() * palette.length)],
+              alpha: 0.78,
+              decay: 0.028 + Math.random() * 0.015,
+              size: 1.4 + Math.random() * 1.1,
+              twinkle: true,
+              phase: Math.random() * Math.PI * 2,
+            });
+            if (sparks.length > 360) sparks.shift();
+          }
+        }
+      }
+      pointerX = nextX;
+      pointerY = nextY;
+      pointerActive = true;
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const reduced =
+        document.documentElement.dataset.reduceAnimation === "true";
+      if (reduced) return;
+
+      const clickX = event.clientX;
+      const clickY = event.clientY;
+      pointerX = clickX;
+      pointerY = clickY;
+      pointerActive = true;
+
+      // Radial gust on nearby petals
+      const burstRadius = 155;
+      const burstRadiusSq = burstRadius * burstRadius;
+      for (let i = 0; i < petals.length; i += 1) {
+        const p = petals[i];
+        const dx = p.x - clickX;
+        const dy = p.y - clickY;
+        const distSq = dx * dx + dy * dy;
+        if (distSq > 1 && distSq < burstRadiusSq) {
+          const dist = Math.sqrt(distSq);
+          const falloff = 1 - dist / burstRadius;
+          p.extraVx += (dx / dist) * falloff * 3.4;
+          p.extraVy += (dy / dist) * falloff * 3.0 - falloff * 0.7;
+        }
+      }
+
+      // Delicate mini golden blossom firework burst on click
+      const palette =
+        FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+      const count = 12;
+      for (let i = 0; i < count; i += 1) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const speed = 1.4 + Math.random() * 2.1;
+        sparks.push({
+          x: clickX,
+          y: clickY,
+          prevX: clickX,
+          prevY: clickY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.4,
+          color: palette[i % palette.length],
+          alpha: 0.88,
+          decay: 0.022 + Math.random() * 0.012,
+          size: 1.5 + Math.random() * 1.1,
+          twinkle: true,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+      if (sparks.length > 360) {
+        sparks = sparks.slice(sparks.length - 360);
+      }
+    };
+
+    const handlePointerLeave = () => {
+      pointerX = -9999;
+      pointerY = -9999;
+      pointerVx = 0;
+      pointerVy = 0;
+      pointerActive = false;
+    };
+
     const renderFrame = (now: number) => {
       if (document.hidden) {
         rafId = null;
@@ -278,20 +390,53 @@ export function NewYearCanvas({ enabled, intensity }: NewYearCanvasProps) {
       const speedScale = reducedMotion ? 0.35 : 1;
       elapsed += 0.016 * dt * speedScale;
 
+      const velDecay = Math.pow(0.84, dt);
+      pointerVx *= velDecay;
+      pointerVy *= velDecay;
+
       ctx.clearRect(0, 0, width, height);
 
       // 1. Floating spring blossom petals & golden stardust
       const breeze = Math.sin(elapsed * 0.38) * 0.25;
+      const pointerSpeed = Math.hypot(pointerVx, pointerVy);
+      const interactRadius = 135;
+      const interactRadiusSq = interactRadius * interactRadius;
+      const petalDrag = Math.pow(0.93, dt);
+
       for (let i = 0; i < petals.length; i += 1) {
         const petal = petals[i];
         const sway =
           Math.sin(elapsed * petal.swaySpeed + petal.phase) * petal.swayAmp;
-        petal.x += (petal.speedX + breeze + sway * 0.45) * dt * speedScale;
-        petal.y += petal.speedY * dt * speedScale;
+
+        if (!reducedMotion && pointerActive) {
+          const dx = petal.x - pointerX;
+          const dy = petal.y - pointerY;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < interactRadiusSq && distSq > 4) {
+            const dist = Math.sqrt(distSq);
+            const falloff = 1 - dist / interactRadius;
+            const push = falloff * falloff * 0.45 * dt;
+            petal.extraVx += (dx / dist) * push;
+            petal.extraVy += (dy / dist) * push * 0.55;
+            if (pointerSpeed > 0.4) {
+              const wake = falloff * 0.09 * dt;
+              petal.extraVx += pointerVx * wake;
+              petal.extraVy += pointerVy * wake * 0.7;
+              petal.rotation += (pointerVx >= 0 ? 1 : -1) * falloff * 0.06 * dt;
+            }
+          }
+        }
+
+        petal.extraVx = Math.max(-7, Math.min(7, petal.extraVx * petalDrag));
+        petal.extraVy = Math.max(-5, Math.min(6, petal.extraVy * petalDrag));
+
+        petal.x += (petal.speedX + breeze + sway * 0.45 + petal.extraVx) * dt * speedScale;
+        petal.y += (petal.speedY + petal.extraVy) * dt * speedScale;
         petal.rotation += petal.rotationSpeed * dt * speedScale;
 
         if (petal.x < -28) petal.x = width + 22;
         if (petal.x > width + 28) petal.x = -22;
+        if (petal.y < -60) petal.y = -20;
         if (petal.y > height + 28) {
           petals[i] = createPetal(width, height, false);
           continue;
@@ -396,6 +541,9 @@ export function NewYearCanvas({ enabled, intensity }: NewYearCanvasProps) {
     };
 
     window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    window.addEventListener("pointerleave", handlePointerLeave);
     document.addEventListener("visibilitychange", handleVisibility);
 
     startLoop();
@@ -405,6 +553,9 @@ export function NewYearCanvas({ enabled, intensity }: NewYearCanvasProps) {
         window.cancelAnimationFrame(rafId);
       }
       window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointerleave", handlePointerLeave);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [enabled, intensity]);

@@ -1,5 +1,5 @@
 import type { FestiveTrackId } from "./festive-preferences";
-import type { FestiveTheme } from "@/lib/festive-music";
+import { resolveFestiveTheme, type FestiveTheme } from "@/lib/festive-music";
 
 interface MelodyEvent {
   /** Scientific pitch like "E5", "F#4", or null for rest */
@@ -16,7 +16,7 @@ export interface ChristmasTrack {
   id: FestiveTrackId;
   title: string;
   subtitle: string;
-  theme: Exclude<FestiveTheme, "none">;
+  theme: "christmas" | "new-year";
   bpm: number;
   events: MelodyEvent[];
 }
@@ -587,7 +587,8 @@ function noteToFreq(note: string): number {
 export function getTracksForTheme(
   theme: FestiveTheme = "christmas",
 ): ChristmasTrack[] {
-  if (theme === "new-year") {
+  const resolved = resolveFestiveTheme(theme);
+  if (resolved === "new-year") {
     return CHRISTMAS_TRACKS.filter((track) => track.theme === "new-year");
   }
   return CHRISTMAS_TRACKS.filter((track) => track.theme === "christmas");

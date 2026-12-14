@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { playFestiveGiftChime } from "@/lib/client/festive-sfx";
 
 interface SantaSleighOverlayProps {
   enabled: boolean;
+  sfxVolume?: number;
 }
 
 interface SleighFlight {
@@ -42,7 +44,10 @@ const FIRST_FLIGHT_DELAY_MS = 5500;
 const MIN_GAP_MS = 26000;
 const MAX_GAP_MS = 44000;
 
-export function SantaSleighOverlay({ enabled }: SantaSleighOverlayProps) {
+export function SantaSleighOverlay({
+  enabled,
+  sfxVolume = 0.36,
+}: SantaSleighOverlayProps) {
   const [flight, setFlight] = useState<SleighFlight | null>(null);
   const [gifts, setGifts] = useState<DroppedGift[]>([]);
   const [activeWish, setActiveWish] = useState<{ id: number; text: string } | null>(null);
@@ -135,6 +140,7 @@ export function SantaSleighOverlay({ enabled }: SantaSleighOverlayProps) {
 
   const handleDropGift = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
+    playFestiveGiftChime(sfxVolume);
     const id = ++giftIdRef.current;
     const palette = GIFT_PALETTES[id % GIFT_PALETTES.length];
     const wish = CHRISTMAS_WISHES[Math.floor(Math.random() * CHRISTMAS_WISHES.length)];

@@ -21,6 +21,7 @@ import {
   normalizeFestiveTheme,
   parseYouTubeUrl,
   pickRandomTrackIndex,
+  resolveFestiveTheme,
 } from "./festive-music";
 
 test("provides valid Christmas and New Year tracks with playable beats and cycling navigation", () => {
@@ -99,8 +100,17 @@ test("parses YouTube video, short, music, and playlist URLs and rejects invalid 
 
 test("normalizes festive theme, albums, builds safe embed URLs, and resolves active album", () => {
   assert.equal(normalizeFestiveTheme("new-year"), "new-year");
+  assert.equal(normalizeFestiveTheme("auto"), "auto");
   assert.equal(normalizeFestiveTheme("none"), "none");
   assert.equal(normalizeFestiveTheme("invalid"), "christmas");
+
+  // Auto-seasonal resolution using Vietnam GMT+7 solar & lunar dates
+  assert.equal(resolveFestiveTheme("auto", new Date("2026-12-14T08:00:00+07:00")), "christmas");
+  assert.equal(resolveFestiveTheme("auto", new Date("2026-12-30T10:00:00+07:00")), "new-year");
+  assert.equal(resolveFestiveTheme("auto", new Date("2026-01-02T10:00:00+07:00")), "new-year");
+  assert.equal(resolveFestiveTheme("auto", new Date("2026-02-17T10:00:00+07:00")), "new-year");
+  assert.equal(resolveFestiveTheme("auto", new Date("2026-07-15T10:00:00+07:00")), "none");
+  assert.equal(resolveFestiveTheme("christmas", new Date("2026-07-15T10:00:00+07:00")), "christmas");
 
   const normalized = normalizeFestiveMusicConfig({
     theme: "new-year",

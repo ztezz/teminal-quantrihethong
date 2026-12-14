@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { playFestiveBell } from "@/lib/client/festive-sfx";
 
 interface ChristmasTreeOverlayProps {
   enabled: boolean;
   musicPlaying?: boolean;
+  sfxVolume?: number;
 }
 
 type TreeLightMode = "warm" | "chase" | "sparkle";
@@ -389,6 +391,7 @@ function ChristmasTreeFigure({
 export function ChristmasTreeOverlay({
   enabled,
   musicPlaying = false,
+  sfxVolume = 0.36,
 }: ChristmasTreeOverlayProps) {
   const [lightMode, setLightMode] = useState<TreeLightMode>("warm");
   const [leftBurstId, setLeftBurstId] = useState(0);
@@ -407,6 +410,7 @@ export function ChristmasTreeOverlay({
   if (!enabled) return null;
 
   const handleCycleMode = (side: "left" | "right") => {
+    playFestiveBell(sfxVolume);
     setLightMode((current) => {
       const nextIndex =
         (LIGHT_MODE_CYCLE.indexOf(current) + 1) % LIGHT_MODE_CYCLE.length;

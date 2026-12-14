@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowDown,
   ArrowUp,
+  CalendarDays,
   Check,
   Disc3,
   ExternalLink,
@@ -29,6 +30,7 @@ import {
   MAX_FESTIVE_ALBUMS,
   MAX_TRACKS_PER_ALBUM,
   parseYouTubeUrl,
+  resolveFestiveTheme,
   type FestiveMusicAlbum,
   type FestiveMusicConfig,
   type FestiveTheme,
@@ -42,12 +44,17 @@ const THEME_OPTIONS: Array<{
   {
     value: "christmas",
     label: "Giáng Sinh (Noel)",
-    description: "Tuyết rơi nhiều lớp, ánh băng & nhạc hộp Noel",
+    description: "Tuyết rơi tương tác, cực quang, 2 cây thông & nhạc Noel",
   },
   {
     value: "new-year",
     label: "Năm Mới (Tết & Giao Thừa)",
-    description: "Pháo hoa, hoa mai/hoa đào, sắc đỏ vàng & nhạc đón năm mới",
+    description: "Pháo hoa, cây mai/đào, lì xì bay ngang & nhạc xuân",
+  },
+  {
+    value: "auto",
+    label: "Tự động theo mùa",
+    description: "Tháng 12 bật Noel, dịp Giao thừa & Tết Âm lịch bật Năm Mới, ngày thường tắt",
   },
   {
     value: "none",
@@ -378,7 +385,7 @@ export function FestiveMusicSettingsCard() {
               Chủ Đề Lễ Hội &amp; Album Nhạc YouTube
             </h3>
             <p className="mt-1 text-xs text-slate-500">
-              Chọn chủ đề toàn trang web (Giáng Sinh / Năm Mới / Mặc định), tạo nhiều album từ link YouTube và chọn album phát chung cho web.
+              Chọn chủ đề toàn trang web (Giáng Sinh / Năm Mới / Tự động theo mùa / Mặc định), tạo nhiều album từ link YouTube và chọn album phát chung cho web.
             </p>
           </div>
         </div>
@@ -394,7 +401,9 @@ export function FestiveMusicSettingsCard() {
                 ? "border-rose-500/35 bg-gradient-to-r from-rose-500/15 to-amber-500/15 text-amber-200"
                 : config.theme === "christmas"
                   ? "border-sky-500/30 bg-sky-500/12 text-sky-200"
-                  : "border-white/15 bg-white/5 text-slate-400"
+                  : config.theme === "auto"
+                    ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-200"
+                    : "border-white/15 bg-white/5 text-slate-400"
             }`}
           >
             {loading
@@ -403,7 +412,15 @@ export function FestiveMusicSettingsCard() {
                 ? "Chủ đề: Năm Mới"
                 : config.theme === "christmas"
                   ? "Chủ đề: Giáng Sinh"
-                  : "Chủ đề: Mặc định"}
+                  : config.theme === "auto"
+                    ? `Tự động (${
+                        resolveFestiveTheme("auto") === "christmas"
+                          ? "Giáng Sinh"
+                          : resolveFestiveTheme("auto") === "new-year"
+                            ? "Năm Mới"
+                            : "Ngày thường"
+                      })`
+                    : "Chủ đề: Mặc định"}
           </span>
         </div>
       </div>
@@ -418,7 +435,7 @@ export function FestiveMusicSettingsCard() {
             Áp dụng cho trang đăng nhập, dashboard &amp; /share
           </span>
         </div>
-        <div className="grid gap-2.5 sm:grid-cols-3">
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           {THEME_OPTIONS.map((option) => {
             const selected = config.theme === option.value;
             return (
@@ -432,9 +449,11 @@ export function FestiveMusicSettingsCard() {
                     ? "border-amber-400/55 bg-gradient-to-br from-rose-500/18 via-amber-500/12 to-black/50 text-amber-100 shadow-[0_0_24px_rgba(245,158,11,0.12)]"
                     : selected && option.value === "christmas"
                       ? "border-sky-400/50 bg-sky-500/15 text-sky-100 shadow-[0_0_24px_rgba(56,189,248,0.12)]"
-                      : selected
-                        ? "border-white/30 bg-white/10 text-white"
-                        : "border-white/10 bg-black/30 text-slate-300 hover:border-white/20 hover:text-white"
+                      : selected && option.value === "auto"
+                        ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-100 shadow-[0_0_24px_rgba(16,185,129,0.12)]"
+                        : selected
+                          ? "border-white/30 bg-white/10 text-white"
+                          : "border-white/10 bg-black/30 text-slate-300 hover:border-white/20 hover:text-white"
                 }`}
               >
                 <div className="flex w-full items-center justify-between gap-2">
@@ -443,6 +462,8 @@ export function FestiveMusicSettingsCard() {
                       <Snowflake className="h-3.5 w-3.5 text-sky-300" />
                     ) : option.value === "new-year" ? (
                       <PartyPopper className="h-3.5 w-3.5 text-amber-300" />
+                    ) : option.value === "auto" ? (
+                      <CalendarDays className="h-3.5 w-3.5 text-emerald-300" />
                     ) : (
                       <Moon className="h-3.5 w-3.5 text-slate-400" />
                     )}
