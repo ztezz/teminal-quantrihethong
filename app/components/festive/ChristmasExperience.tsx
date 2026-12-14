@@ -43,6 +43,7 @@ import {
   getActiveFestiveAlbum,
   type FestiveMusicConfig,
 } from "@/lib/festive-music";
+import { ChristmasTreeOverlay } from "./ChristmasTreeOverlay";
 import { NewYearCanvas } from "./NewYearCanvas";
 import { SantaSleighOverlay } from "./SantaSleighOverlay";
 import { SnowfallCanvas } from "./SnowfallCanvas";
@@ -522,6 +523,7 @@ export function ChristmasExperience() {
         />
       ) : (
         <>
+          <ChristmasTreeOverlay enabled={prefs.snowEnabled} />
           <SnowfallCanvas
             enabled={prefs.snowEnabled}
             intensity={prefs.snowIntensity}
