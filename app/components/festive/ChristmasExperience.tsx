@@ -200,13 +200,16 @@ export function ChristmasExperience() {
     const root = document.documentElement;
     if (activeTheme === "none") {
       delete root.dataset.festiveTheme;
+      delete root.dataset.festiveSnow;
     } else {
       root.dataset.festiveTheme = activeTheme;
+      root.dataset.festiveSnow = prefs.snowEnabled ? "on" : "off";
     }
     return () => {
       delete root.dataset.festiveTheme;
+      delete root.dataset.festiveSnow;
     };
-  }, [mounted, configLoaded, activeTheme]);
+  }, [mounted, configLoaded, activeTheme, prefs.snowEnabled]);
 
   const updatePrefs = useCallback((changes: Partial<FestivePreferences>) => {
     return saveFestivePreferences(changes);

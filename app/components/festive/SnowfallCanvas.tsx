@@ -14,6 +14,8 @@ interface Snowflake {
   radius: number;
   speedY: number;
   speedX: number;
+  extraVx: number;
+  extraVy: number;
   swayAmp: number;
   swaySpeed: number;
   phase: number;
@@ -32,6 +34,20 @@ interface SnowSparkle {
   size: number;
 }
 
+interface InteractiveParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  life: number;
+  maxLife: number;
+  crystal: boolean;
+  rotation: number;
+  rotationSpeed: number;
+  tint: "white" | "ice" | "gold";
+}
+
 const FLAKE_COUNTS: Record<SnowIntensity, number> = {
   gentle: 44,
   normal: 88,
@@ -45,6 +61,7 @@ const MAX_BANK_HEIGHT: Record<SnowIntensity, number> = {
 };
 
 const BANK_STEP = 6;
+const MAX_INTERACTIVE_PARTICLES = 64;
 
 function createSnowflake(
   width: number,
@@ -81,6 +98,8 @@ function createSnowflake(
     radius,
     speedY,
     speedX: (Math.random() - 0.42) * (0.25 + depth * 0.18),
+    extraVx: 0,
+    extraVy: 0,
     swayAmp: 0.35 + Math.random() * (0.55 + depth * 0.35),
     swaySpeed: 0.45 + Math.random() * 0.9,
     phase: Math.random() * Math.PI * 2,
@@ -265,14 +284,21 @@ export function SnowfallCanvas({ enabled, intensity }: SnowfallCanvasProps) {
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let flakes: Snowflake[] = [];
+    let interactiveParticles: InteractiveParticle[] = [];
     let snowBank: Float32Array = new Float32Array(2);
     let sparkles: SnowSparkle[] = createSnowSparkles(26);
     let rafId: number | null = null;
     let lastTime = performance.now();
     let elapsed = 0;
     let relaxCounter = 0;
+
+    // Pointer tracking with smoothed velocity for wind wake & swirl
     let pointerX = -9999;
     let pointerY = -9999;
+    let pointerVx = 0;
+    let pointerVy = 0;
+    let pointerActive = false;
+    let lastTrailTime = 0;
 
     const getMaxBankHeight = () => {
       const base = MAX_BANK_HEIGHT[intensity];
@@ -287,6 +313,13 @@ export function SnowfallCanvas({ enabled, intensity }: SnowfallCanvasProps) {
       return Math.max(18, Math.round(base * viewportFactor * reduced));
     };
 
+    const pushInteractiveParticle = (particle: InteractiveParticle) => {
+      if (interactiveParticles.length >= MAX_INTERACTIVE_PARTICLES) {
+        interactiveParticles.shift();
+      }
+      interactiveParticles.push(particle);
+    };
+
     const depositSnow = (x: number, radius: number, maxH: number) => {
       const cols = snowBank.length;
       if (cols < 2) return;
@@ -298,17 +331,60 @@ export function SnowfallCanvas({ enabled, intensity }: SnowfallCanvasProps) {
         const idx = center + offset;
         if (idx < 0 || idx >= cols) continue;
         const weight = Math.exp(-(offset * offset) / 7.5);
-        // Slow down growth smoothly as snow approaches max height
         const headroom = Math.max(0.08, (maxH - snowBank[idx]) / maxH);
         const nextVal = snowBank[idx] + baseAmount * weight * headroom;
         snowBank[idx] = Math.min(maxH, nextVal);
       }
     };
 
+    const brushSnowBank = (x: number, vx: number, maxH: number) => {
+      const cols = snowBank.length;
+      if (cols < 5) return;
+      const center = Math.min(cols - 1, Math.max(0, Math.round(x / BANK_STEP)));
+      const pushDir = vx >= 0 ? 1 : -1;
+      const speedMag = Math.min(1.8, Math.abs(vx) * 0.08);
+      if (speedMag < 0.18) return;
+
+      let kickedSnow = 0;
+      for (let offset = -4; offset <= 4; offset += 1) {
+        const idx = center + offset;
+        if (idx < 0 || idx >= cols) continue;
+        const weight = Math.exp(-(offset * offset) / 5.5);
+        const carve = Math.min(snowBank[idx] - 2.2, speedMag * 1.45 * weight);
+        if (carve > 0) {
+          snowBank[idx] -= carve;
+          kickedSnow += carve;
+          // Push displaced snow slightly to the sides like a broom/breeze
+          const sideIdx = idx + pushDir * 5;
+          if (sideIdx >= 0 && sideIdx < cols) {
+            snowBank[sideIdx] = Math.min(maxH, snowBank[sideIdx] + carve * 0.42);
+          }
+        }
+      }
+
+      if (kickedSnow > 0.6) {
+        const puffCount = Math.min(3, Math.ceil(kickedSnow * 0.7));
+        for (let p = 0; p < puffCount; p += 1) {
+          pushInteractiveParticle({
+            x: x + (Math.random() - 0.5) * 18,
+            y: height - Math.max(4, snowBank[center]) - Math.random() * 4,
+            vx: vx * 0.14 + (Math.random() - 0.5) * 1.8,
+            vy: -(1.2 + Math.random() * 1.8),
+            radius: 1.5 + Math.random() * 1.8,
+            life: 0,
+            maxLife: 0.75 + Math.random() * 0.45,
+            crystal: Math.random() < 0.3,
+            rotation: Math.random() * Math.PI * 2,
+            rotationSpeed: (Math.random() - 0.5) * 0.08,
+            tint: Math.random() < 0.7 ? "white" : "ice",
+          });
+        }
+      }
+    };
+
     const relaxSnowBank = () => {
       const cols = snowBank.length;
       if (cols < 3) return;
-      // Gentle avalanche smoothing so piles form soft natural snowdrifts
       for (let i = 1; i < cols - 1; i += 1) {
         const avg = (snowBank[i - 1] + snowBank[i] * 2 + snowBank[i + 1]) * 0.25;
         snowBank[i] += (avg - snowBank[i]) * 0.14;
@@ -331,7 +407,6 @@ export function SnowfallCanvas({ enabled, intensity }: SnowfallCanvasProps) {
       const nextCols = Math.max(2, Math.ceil(width / BANK_STEP) + 1);
       const maxH = getMaxBankHeight();
       if (prevCols > 2) {
-        // Resample existing accumulated snow smoothly across the new width
         const resampled = new Float32Array(nextCols);
         for (let i = 0; i < nextCols; i += 1) {
           const srcPos = (i / (nextCols - 1)) * (prevCols - 1);
@@ -363,13 +438,107 @@ export function SnowfallCanvas({ enabled, intensity }: SnowfallCanvasProps) {
     resize();
 
     const handlePointerMove = (event: PointerEvent) => {
-      pointerX = event.clientX;
-      pointerY = event.clientY;
+      const nextX = event.clientX;
+      const nextY = event.clientY;
+
+      if (pointerActive) {
+        const dx = nextX - pointerX;
+        const dy = nextY - pointerY;
+        pointerVx = pointerVx * 0.45 + Math.max(-36, Math.min(36, dx)) * 0.55;
+        pointerVy = pointerVy * 0.45 + Math.max(-36, Math.min(36, dy)) * 0.55;
+
+        const reduced =
+          document.documentElement.dataset.reduceAnimation === "true";
+        if (!reduced) {
+          const speed = Math.hypot(dx, dy);
+          const now = performance.now();
+          if (speed > 4.5 && now - lastTrailTime > 26) {
+            lastTrailTime = now;
+            const spawnCount = speed > 22 ? 2 : 1;
+            for (let s = 0; s < spawnCount; s += 1) {
+              pushInteractiveParticle({
+                x: nextX + (Math.random() - 0.5) * 12,
+                y: nextY + (Math.random() - 0.5) * 12,
+                vx: pointerVx * 0.09 + (Math.random() - 0.5) * 0.9,
+                vy: pointerVy * 0.07 + 0.35 + Math.random() * 0.5,
+                radius: 1.3 + Math.random() * 1.9,
+                life: 0,
+                maxLife: 0.65 + Math.random() * 0.45,
+                crystal: Math.random() < 0.36,
+                rotation: Math.random() * Math.PI * 2,
+                rotationSpeed: (Math.random() - 0.5) * 0.08,
+                tint: Math.random() < 0.16 ? "gold" : Math.random() < 0.55 ? "ice" : "white",
+              });
+            }
+          }
+
+          const maxH = getMaxBankHeight();
+          if (nextY >= height - maxH - 26) {
+            brushSnowBank(nextX, dx, maxH);
+          }
+        }
+      }
+
+      pointerX = nextX;
+      pointerY = nextY;
+      pointerActive = true;
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const reduced =
+        document.documentElement.dataset.reduceAnimation === "true";
+      if (reduced) return;
+
+      const clickX = event.clientX;
+      const clickY = event.clientY;
+      pointerX = clickX;
+      pointerY = clickY;
+      pointerActive = true;
+
+      // Radial gust pushing nearby falling flakes outward like a gentle snow ripple
+      const burstRadius = 155;
+      const burstRadiusSq = burstRadius * burstRadius;
+      for (let i = 0; i < flakes.length; i += 1) {
+        const flake = flakes[i];
+        const dx = flake.x - clickX;
+        const dy = flake.y - clickY;
+        const distSq = dx * dx + dy * dy;
+        if (distSq > 1 && distSq < burstRadiusSq) {
+          const dist = Math.sqrt(distSq);
+          const falloff = 1 - dist / burstRadius;
+          const strength = falloff * (2.6 + flake.depth * 1.15);
+          flake.extraVx += (dx / dist) * strength;
+          flake.extraVy += (dy / dist) * strength - falloff * 0.65;
+        }
+      }
+
+      // Delicate burst of frost crystals & snow sparks on click
+      const count = 11;
+      for (let i = 0; i < count; i += 1) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const speed = 1.2 + Math.random() * 2.4;
+        pushInteractiveParticle({
+          x: clickX,
+          y: clickY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.55,
+          radius: 1.6 + Math.random() * 2.1,
+          life: 0,
+          maxLife: 0.72 + Math.random() * 0.45,
+          crystal: i % 3 === 0,
+          rotation: Math.random() * Math.PI * 2,
+          rotationSpeed: (Math.random() - 0.5) * 0.1,
+          tint: i % 4 === 0 ? "gold" : i % 2 === 0 ? "ice" : "white",
+        });
+      }
     };
 
     const handlePointerLeave = () => {
       pointerX = -9999;
       pointerY = -9999;
+      pointerVx = 0;
+      pointerVy = 0;
+      pointerActive = false;
     };
 
     const renderFrame = (now: number) => {
@@ -387,38 +556,71 @@ export function SnowfallCanvas({ enabled, intensity }: SnowfallCanvasProps) {
       const speedScale = reducedMotion ? 0.35 : 1;
       elapsed += 0.016 * dt * speedScale;
 
+      // Decay pointer wind velocity smoothly when cursor slows or stops
+      const velDecay = Math.pow(0.84, dt);
+      pointerVx *= velDecay;
+      pointerVy *= velDecay;
+
       ctx.clearRect(0, 0, width, height);
 
       // Gentle slowly shifting winter breeze
       const globalWind = Math.sin(elapsed * 0.32) * 0.28 + Math.cos(elapsed * 0.14) * 0.16;
       const maxH = getMaxBankHeight();
       const cols = snowBank.length;
+      const pointerSpeed = Math.hypot(pointerVx, pointerVy);
+      const interactRadius = 135;
+      const interactRadiusSq = interactRadius * interactRadius;
+      const flakeDrag = Math.pow(0.93, dt);
 
       for (let i = 0; i < flakes.length; i += 1) {
         const flake = flakes[i];
         const sway =
           Math.sin(elapsed * flake.swaySpeed + flake.phase) * flake.swayAmp;
 
-        flake.x += (flake.speedX + globalWind + sway * 0.45) * dt * speedScale;
-        flake.y += flake.speedY * dt * speedScale;
-        flake.rotation += flake.rotationSpeed * dt * speedScale;
-
-        // Subtle pointer breeze push
-        if (!reducedMotion && pointerX > -500) {
+        // Interactive cursor wind wake + radial parting + gentle swirl
+        if (!reducedMotion && pointerActive) {
           const dx = flake.x - pointerX;
           const dy = flake.y - pointerY;
           const distSq = dx * dx + dy * dy;
-          if (distSq < 9200 && distSq > 4) {
+          if (distSq < interactRadiusSq && distSq > 4) {
             const dist = Math.sqrt(distSq);
-            const force = ((96 - dist) / 96) * 0.55 * (0.5 + flake.depth * 0.35);
-            flake.x += (dx / dist) * force * dt;
-            flake.y += (dy / dist) * force * 0.35 * dt;
+            const falloff = 1 - dist / interactRadius;
+            const depthWeight = 0.45 + flake.depth * 0.35;
+
+            // Gentle repulsion around cursor core
+            const push = falloff * falloff * 0.48 * depthWeight * dt;
+            flake.extraVx += (dx / dist) * push;
+            flake.extraVy += (dy / dist) * push * 0.55;
+
+            // Carry snow along cursor swipe direction + slight vortex swirl
+            if (pointerSpeed > 0.4) {
+              const wake = falloff * 0.085 * depthWeight * dt;
+              flake.extraVx += pointerVx * wake;
+              flake.extraVy += pointerVy * wake * 0.72;
+
+              // Tangential swirl perpendicular to radius
+              const swirlSign = pointerVx >= 0 ? 1 : -1;
+              const swirl = falloff * Math.min(0.45, pointerSpeed * 0.014) * depthWeight * dt;
+              flake.extraVx += (-dy / dist) * swirl * swirlSign;
+              flake.extraVy += (dx / dist) * swirl * swirlSign;
+
+              flake.rotation += swirlSign * falloff * 0.05 * dt;
+            }
           }
         }
+
+        // Clamp and damp wind impulses so flakes glide naturally
+        flake.extraVx = Math.max(-7.5, Math.min(7.5, flake.extraVx * flakeDrag));
+        flake.extraVy = Math.max(-5.5, Math.min(6.5, flake.extraVy * flakeDrag));
+
+        flake.x += (flake.speedX + globalWind + sway * 0.45 + flake.extraVx) * dt * speedScale;
+        flake.y += (flake.speedY + flake.extraVy) * dt * speedScale;
+        flake.rotation += flake.rotationSpeed * dt * speedScale;
 
         // Wrap horizontally
         if (flake.x > width + 24) flake.x = -20;
         if (flake.x < -24) flake.x = width + 20;
+        if (flake.y < -60) flake.y = -20;
 
         // Check landing on the accumulated snowbank
         const col = Math.min(cols - 1, Math.max(0, Math.round(flake.x / BANK_STEP)));
@@ -458,6 +660,51 @@ export function SnowfallCanvas({ enabled, intensity }: SnowfallCanvasProps) {
         }
       }
 
+      // Render and update interactive frost trail & click-burst particles
+      if (interactiveParticles.length > 0) {
+        const dtSec = 0.016 * dt;
+        const pDrag = Math.pow(0.95, dt);
+        for (let i = interactiveParticles.length - 1; i >= 0; i -= 1) {
+          const p = interactiveParticles[i];
+          p.life += dtSec;
+          if (p.life >= p.maxLife) {
+            interactiveParticles.splice(i, 1);
+            continue;
+          }
+          p.vx *= pDrag;
+          p.vy = p.vy * pDrag + 0.045 * dt; // gentle gravity
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rotation += p.rotationSpeed * dt;
+
+          const progress = p.life / p.maxLife;
+          const alpha = Math.sin((1 - progress) * Math.PI * 0.5) * 0.82;
+          const r = p.radius * (1 - progress * 0.35);
+
+          if (p.crystal) {
+            drawCrystalFlake(ctx, p.x, p.y, r, p.rotation, alpha);
+          } else {
+            const coreColor =
+              p.tint === "gold"
+                ? `rgba(254, 240, 138, ${alpha})`
+                : p.tint === "ice"
+                  ? `rgba(186, 230, 253, ${alpha})`
+                  : `rgba(248, 252, 255, ${alpha})`;
+            const outerColor =
+              p.tint === "gold"
+                ? "rgba(251, 191, 36, 0)"
+                : "rgba(125, 211, 252, 0)";
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.1);
+            grad.addColorStop(0, coreColor);
+            grad.addColorStop(1, outerColor);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 2.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
       relaxCounter += 1;
       if (relaxCounter >= 4) {
         relaxCounter = 0;
@@ -489,6 +736,7 @@ export function SnowfallCanvas({ enabled, intensity }: SnowfallCanvasProps) {
 
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("pointerleave", handlePointerLeave);
     document.addEventListener("visibilitychange", handleVisibility);
 
@@ -500,6 +748,7 @@ export function SnowfallCanvas({ enabled, intensity }: SnowfallCanvasProps) {
       }
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerleave", handlePointerLeave);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
