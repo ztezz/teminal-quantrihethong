@@ -194,6 +194,13 @@ export function ChristmasExperience() {
     currentYtTrackRef.current = currentYtTrack;
   }, [activeAlbum, safeYtIndex, currentYtTrack]);
 
+  const isActivelyPlaying = isYouTubeMode
+    ? shouldPlayMusic && ytPlaying
+    : shouldPlayMusic && audioRunning;
+  const isWaitingForTap = isYouTubeMode
+    ? shouldPlayMusic && !ytPlaying && !ytError
+    : shouldPlayMusic && autoplayBlocked;
+
   // Apply site-wide data attribute for theme CSS styling
   useEffect(() => {
     if (!mounted || !configLoaded) return;
@@ -201,15 +208,18 @@ export function ChristmasExperience() {
     if (activeTheme === "none") {
       delete root.dataset.festiveTheme;
       delete root.dataset.festiveSnow;
+      delete root.dataset.festiveMusic;
     } else {
       root.dataset.festiveTheme = activeTheme;
       root.dataset.festiveSnow = prefs.snowEnabled ? "on" : "off";
+      root.dataset.festiveMusic = isActivelyPlaying ? "playing" : "paused";
     }
     return () => {
       delete root.dataset.festiveTheme;
       delete root.dataset.festiveSnow;
+      delete root.dataset.festiveMusic;
     };
-  }, [mounted, configLoaded, activeTheme, prefs.snowEnabled]);
+  }, [mounted, configLoaded, activeTheme, prefs.snowEnabled, isActivelyPlaying]);
 
   const updatePrefs = useCallback((changes: Partial<FestivePreferences>) => {
     return saveFestivePreferences(changes);
@@ -551,13 +561,6 @@ export function ChristmasExperience() {
     };
   }, [expanded]);
 
-  const isActivelyPlaying = isYouTubeMode
-    ? shouldPlayMusic && ytPlaying
-    : shouldPlayMusic && audioRunning;
-  const isWaitingForTap = isYouTubeMode
-    ? shouldPlayMusic && !ytPlaying && !ytError
-    : shouldPlayMusic && autoplayBlocked;
-
   const handleYouTubeIframeLoad = () => {
     const iframe = ytIframeRef.current;
     if (!iframe?.contentWindow) return;
@@ -707,7 +710,10 @@ export function ChristmasExperience() {
         />
       ) : (
         <>
-          <ChristmasTreeOverlay enabled={prefs.snowEnabled} />
+          <ChristmasTreeOverlay
+            enabled={prefs.snowEnabled}
+            musicPlaying={isActivelyPlaying}
+          />
           <SnowfallCanvas
             enabled={prefs.snowEnabled}
             intensity={prefs.snowIntensity}

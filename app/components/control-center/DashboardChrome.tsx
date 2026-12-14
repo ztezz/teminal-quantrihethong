@@ -56,8 +56,8 @@ export function Header({ socketStatus, activeTab, onToggleSidebar, onLogout }: H
           <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
           <div className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-30" />
         </div>
-        <h1 className="text-xs sm:text-sm font-bold tracking-tight text-white flex items-center gap-2 truncate">
-          <span className="hidden sm:inline">NodeShell</span> Control
+        <h1 className="text-xs sm:text-sm font-bold tracking-tight text-white flex items-center gap-2 truncate sm:overflow-visible">
+          <span className="hidden sm:inline festive-brand-title">NodeShell</span> Control
           <span className="sm:hidden text-sky-400 font-semibold">· {tabTitles[activeTab]}</span>
           <span className="hidden sm:inline rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[8px] text-slate-500 font-mono font-normal">v1.1</span>
         </h1>

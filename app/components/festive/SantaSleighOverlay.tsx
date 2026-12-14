@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 interface SantaSleighOverlayProps {
   enabled: boolean;
@@ -13,12 +13,42 @@ interface SleighFlight {
   durationSec: number;
 }
 
+interface DroppedGift {
+  id: number;
+  x: number;
+  y: number;
+  color: string;
+  ribbon: string;
+  wish: string;
+}
+
+const CHRISTMAS_WISHES = [
+  "Giáng Sinh an lành! Chúc server luôn xanh, uptime 99.99%!",
+  "Ho Ho Ho! Chúc bạn mùa Noel ấm áp, deploy mượt không một lỗi nhỏ!",
+  "Merry Christmas! Chúc năm mới thật nhiều sức khỏe & dự án thành công!",
+  "Quà từ ông già Noel: Chúc hệ thống luôn mát mẻ, backup luôn trọn vẹn!",
+  "Giáng Sinh vui vẻ! Chúc bạn tràn đầy niềm vui và thật nhiều may mắn!",
+  "Ho Ho Ho! Gửi bạn chút ấm áp giữa đêm đông tuyết rơi!",
+];
+
+const GIFT_PALETTES = [
+  { color: "#e11d48", ribbon: "#fde047" },
+  { color: "#0284c7", ribbon: "#fef08a" },
+  { color: "#059669", ribbon: "#fde68a" },
+  { color: "#d97706", ribbon: "#fef9c3" },
+];
+
 const FIRST_FLIGHT_DELAY_MS = 5500;
 const MIN_GAP_MS = 26000;
 const MAX_GAP_MS = 44000;
 
 export function SantaSleighOverlay({ enabled }: SantaSleighOverlayProps) {
   const [flight, setFlight] = useState<SleighFlight | null>(null);
+  const [gifts, setGifts] = useState<DroppedGift[]>([]);
+  const [activeWish, setActiveWish] = useState<{ id: number; text: string } | null>(null);
+  const giftIdRef = useRef(0);
+  const wishTimerRef = useRef<number | null>(null);
+  const giftTimersRef = useRef<number[]>([]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -90,24 +120,62 @@ export function SantaSleighOverlay({ enabled }: SantaSleighOverlayProps) {
       disposed = true;
       clearTimers();
       document.removeEventListener("visibilitychange", handleVisibility);
+      if (wishTimerRef.current !== null) {
+        window.clearTimeout(wishTimerRef.current);
+        wishTimerRef.current = null;
+      }
+      for (const id of giftTimersRef.current) {
+        window.clearTimeout(id);
+      }
+      giftTimersRef.current = [];
     };
   }, [enabled]);
 
-  if (!enabled || !flight) return null;
+  if (!enabled || (!flight && gifts.length === 0 && !activeWish)) return null;
+
+  const handleDropGift = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    const id = ++giftIdRef.current;
+    const palette = GIFT_PALETTES[id % GIFT_PALETTES.length];
+    const wish = CHRISTMAS_WISHES[Math.floor(Math.random() * CHRISTMAS_WISHES.length)];
+    const x = Math.min(window.innerWidth - 48, Math.max(48, event.clientX));
+    const y = Math.min(window.innerHeight - 140, Math.max(40, event.clientY));
+
+    setGifts((prev) => [...prev.slice(-3), { id, x, y, ...palette, wish }]);
+    setActiveWish({ id, text: wish });
+
+    const giftTimer = window.setTimeout(() => {
+      setGifts((prev) => prev.filter((item) => item.id !== id));
+    }, 2400);
+    giftTimersRef.current.push(giftTimer);
+
+    if (wishTimerRef.current !== null) {
+      window.clearTimeout(wishTimerRef.current);
+    }
+    wishTimerRef.current = window.setTimeout(() => {
+      setActiveWish(null);
+      wishTimerRef.current = null;
+    }, 4400);
+  };
 
   return (
-    <div aria-hidden="true" className="festive-santa-stage">
-      <div
-        key={flight.id}
-        className={`festive-santa-runner ${flight.direction === "rtl" ? "is-rtl" : "is-ltr"}`}
-        style={{
-          top: `${flight.topPercent}%`,
-          animationDuration: `${flight.durationSec}s`,
-        }}
-      >
+    <div className="festive-santa-stage">
+      {flight && (
         <div
-          className={`festive-santa-bob ${flight.direction === "rtl" ? "is-flipped" : ""}`}
+          key={flight.id}
+          className={`festive-santa-runner ${flight.direction === "rtl" ? "is-rtl" : "is-ltr"}`}
+          style={{
+            top: `${flight.topPercent}%`,
+            animationDuration: `${flight.durationSec}s`,
+          }}
         >
+          <button
+            type="button"
+            onClick={handleDropGift}
+            title="Nhấn vào ông già Noel để nhận hộp quà & lời chúc!"
+            aria-label="Nhận quà từ ông già Noel"
+            className={`festive-santa-bob festive-santa-btn ${flight.direction === "rtl" ? "is-flipped" : ""}`}
+          >
           {/* Shimmering magic stardust trail */}
           <span className="festive-santa-trail" />
           <span className="festive-santa-sparkle is-s1" />
@@ -245,8 +313,36 @@ export function SantaSleighOverlay({ enabled }: SantaSleighOverlayProps) {
               <circle cx="335" cy="48.2" r="1" fill="#ffe4e6" />
             </g>
           </svg>
+          </button>
         </div>
-      </div>
+      )}
+
+      {/* Dropped parachuting Christmas gifts */}
+      {gifts.map((gift) => (
+        <div
+          key={gift.id}
+          aria-hidden="true"
+          className="festive-gift-drop"
+          style={{ left: `${gift.x}px`, top: `${gift.y}px` }}
+        >
+          <svg viewBox="0 0 40 44" width="34" height="38" fill="none">
+            <path d="M8 14 C12 2, 28 2, 32 14" stroke="#fef08a" strokeWidth="1.6" fill="rgba(254, 240, 138, 0.16)" />
+            <path d="M10 14 L15 24 M30 14 L25 24" stroke="rgba(254, 240, 138, 0.75)" strokeWidth="1.1" />
+            <rect x="10" y="23" width="20" height="17" rx="3" fill={gift.color} />
+            <rect x="18.2" y="23" width="3.6" height="17" fill={gift.ribbon} />
+            <rect x="10" y="29.5" width="20" height="3.6" fill={gift.ribbon} />
+            <path d="M20 23 C17 19, 13 21, 16 23 M20 23 C23 19, 27 21, 24 23" stroke={gift.ribbon} strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        </div>
+      ))}
+
+      {/* Santa Christmas wish toast */}
+      {activeWish && (
+        <div key={activeWish.id} role="status" className="festive-wish-toast">
+          <span className="festive-wish-icon" aria-hidden="true">🎁</span>
+          <span>{activeWish.text}</span>
+        </div>
+      )}
     </div>
   );
 }
