@@ -99,85 +99,85 @@ html[data-ui-theme="dark"] {
 }
 
 html[data-ui-theme="light"] {
-  /* Global Canvas & Optional Wallpaper/Map Layer */
-  --glass-canvas-bg: #eef3fb;
+  /* Global Canvas & Optional Wallpaper/Map Layer (calm soft-daylight mist, zero glare) */
+  --glass-canvas-bg: #d2dce9;
   --glass-canvas-image: none;
   --glass-canvas-image-opacity: 1;
-  --glass-canvas-scrim: linear-gradient(180deg, rgba(246, 249, 255, 0.36), rgba(236, 243, 253, 0.52));
-  --glass-canvas-mesh-1: radial-gradient(circle at center, rgba(0, 122, 255, 0.30) 0%, rgba(56, 189, 248, 0.15) 42%, transparent 70%);
-  --glass-canvas-mesh-2: radial-gradient(circle at center, rgba(52, 211, 153, 0.22) 0%, rgba(94, 234, 212, 0.10) 46%, transparent 72%);
-  --glass-canvas-mesh-3: radial-gradient(circle at center, rgba(139, 92, 246, 0.28) 0%, rgba(236, 72, 153, 0.12) 45%, transparent 70%);
-  --glass-canvas-mesh-4: radial-gradient(circle at center, rgba(96, 165, 250, 0.26) 0%, rgba(196, 181, 253, 0.10) 48%, transparent 70%);
-  --glass-canvas-mesh-5: radial-gradient(circle at center, rgba(45, 212, 191, 0.26) 0%, rgba(56, 189, 248, 0.15) 42%, transparent 68%);
-  --glass-canvas-sheen: radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.65), transparent 46%), radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.72), transparent 58%);
+  --glass-canvas-scrim: linear-gradient(180deg, rgba(196, 210, 228, 0.24), rgba(186, 201, 222, 0.38));
+  --glass-canvas-mesh-1: radial-gradient(circle at center, rgba(37, 99, 235, 0.24) 0%, rgba(56, 189, 248, 0.12) 42%, transparent 70%);
+  --glass-canvas-mesh-2: radial-gradient(circle at center, rgba(16, 185, 129, 0.18) 0%, rgba(45, 212, 191, 0.09) 46%, transparent 72%);
+  --glass-canvas-mesh-3: radial-gradient(circle at center, rgba(124, 58, 237, 0.22) 0%, rgba(168, 85, 247, 0.10) 45%, transparent 70%);
+  --glass-canvas-mesh-4: radial-gradient(circle at center, rgba(59, 130, 246, 0.18) 0%, rgba(139, 92, 246, 0.08) 48%, transparent 70%);
+  --glass-canvas-mesh-5: radial-gradient(circle at center, rgba(20, 184, 166, 0.22) 0%, rgba(56, 189, 248, 0.12) 42%, transparent 68%);
+  --glass-canvas-sheen: radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.18), transparent 46%), radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.20), transparent 56%);
 
-  /* WCAG AA Typography Tokens (>= 4.5:1 contrast on light glass) */
+  /* WCAG AA Typography Tokens (>= 4.5:1 contrast on calm frosted glass) */
   --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #475569;
+  --text-secondary: #293548;
+  --text-muted: #425268;
 
   /* iOS System Accents & Semantic Tokens */
   --ios-accent: #007AFF;
   --ios-accent-hover: #0066D6;
-  --ios-accent-soft: rgba(0, 122, 255, 0.12);
-  --ios-accent-border: rgba(0, 122, 255, 0.34);
-  --ios-accent-text: #005FCC;
-  --ios-success: #15803D;
-  --ios-success-soft: rgba(22, 163, 74, 0.12);
-  --ios-warning: #B45309;
-  --ios-warning-soft: rgba(217, 119, 6, 0.13);
-  --ios-danger: #D92D20;
-  --ios-danger-soft: rgba(220, 38, 38, 0.11);
+  --ios-accent-soft: rgba(0, 122, 255, 0.13);
+  --ios-accent-border: rgba(0, 122, 255, 0.36);
+  --ios-accent-text: #0052B4;
+  --ios-success: #146C36;
+  --ios-success-soft: rgba(22, 163, 74, 0.13);
+  --ios-warning: #9A4407;
+  --ios-warning-soft: rgba(217, 119, 6, 0.14);
+  --ios-danger: #C4251A;
+  --ios-danger-soft: rgba(220, 38, 38, 0.12);
 
   /* Tier 1 Glass: Main Shell / Sidebar / Large Persistent Panels */
-  --glass-t1-bg: rgba(255, 255, 255, 0.70);
+  --glass-t1-bg: rgba(232, 238, 247, 0.70);
   --glass-t1-sheen: linear-gradient(
     155deg,
-    rgba(255, 255, 255, 0.56) 0%,
-    rgba(255, 255, 255, 0.16) 38%,
-    rgba(0, 122, 255, 0.05) 72%,
-    rgba(255, 255, 255, 0.34) 100%
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.06) 38%,
+    rgba(0, 122, 255, 0.04) 72%,
+    rgba(255, 255, 255, 0.14) 100%
   );
-  --glass-t1-border: rgba(255, 255, 255, 0.84);
-  --glass-t1-inset: rgba(255, 255, 255, 0.96);
-  --glass-t1-inset-side: rgba(255, 255, 255, 0.78);
-  --glass-t1-shadow: 0 22px 54px rgba(15, 23, 42, 0.10), 0 2px 8px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --glass-t1-border: rgba(255, 255, 255, 0.58);
+  --glass-t1-inset: rgba(255, 255, 255, 0.72);
+  --glass-t1-inset-side: rgba(255, 255, 255, 0.46);
+  --glass-t1-shadow: 0 22px 54px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.08);
 
   /* Tier 2 Glass: Cards / Tables / Forms */
-  --glass-t2-bg: rgba(255, 255, 255, 0.55);
-  --glass-t2-border: rgba(255, 255, 255, 0.72);
-  --glass-t2-inset: rgba(255, 255, 255, 0.88);
-  --glass-t2-shadow: 0 14px 36px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --glass-t2-bg: rgba(238, 243, 250, 0.55);
+  --glass-t2-border: rgba(255, 255, 255, 0.55);
+  --glass-t2-inset: rgba(255, 255, 255, 0.68);
+  --glass-t2-shadow: 0 14px 36px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.07);
 
   /* Tier 3 Glass: Floating Navbar / Modals / Popups / Command Palette */
-  --glass-t3-bg: rgba(255, 255, 255, 0.78);
-  --glass-t3-border: rgba(255, 255, 255, 0.86);
-  --glass-t3-inset: rgba(255, 255, 255, 0.96);
-  --glass-t3-shadow: 0 24px 64px rgba(15, 23, 42, 0.14), 0 4px 16px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.07);
+  --glass-t3-bg: rgba(236, 241, 249, 0.74);
+  --glass-t3-border: rgba(255, 255, 255, 0.65);
+  --glass-t3-inset: rgba(255, 255, 255, 0.76);
+  --glass-t3-shadow: 0 24px 64px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.08);
 
   /* Nested, Input, Table & Hairline Tokens */
-  --glass-hairline: rgba(15, 23, 42, 0.10);
-  --glass-hairline-strong: rgba(15, 23, 42, 0.18);
-  --glass-nested-bg: rgba(255, 255, 255, 0.50);
-  --glass-nested-hover: rgba(255, 255, 255, 0.78);
-  --glass-input-bg: rgba(226, 235, 248, 0.64);
-  --glass-input-bg-focus: rgba(255, 255, 255, 0.92);
-  --glass-input-border: rgba(15, 23, 42, 0.14);
-  --glass-table-head-bg: rgba(15, 23, 42, 0.045);
-  --glass-table-row-hover: rgba(0, 122, 255, 0.06);
-  --glass-code-bg: rgba(241, 245, 252, 0.88);
-  --glass-scrim-backdrop: rgba(15, 23, 42, 0.26);
-  --glass-scrollbar: rgba(15, 23, 42, 0.18);
-  --glass-scrollbar-hover: rgba(15, 23, 42, 0.34);
-  --glass-btn-sec-bg: rgba(255, 255, 255, 0.66);
-  --glass-btn-sec-hover: rgba(255, 255, 255, 0.92);
-  --glass-btn-sec-border: rgba(15, 23, 42, 0.12);
+  --glass-hairline: rgba(15, 23, 42, 0.12);
+  --glass-hairline-strong: rgba(15, 23, 42, 0.22);
+  --glass-nested-bg: rgba(205, 217, 234, 0.34);
+  --glass-nested-hover: rgba(215, 226, 242, 0.55);
+  --glass-input-bg: rgba(203, 216, 234, 0.52);
+  --glass-input-bg-focus: rgba(238, 243, 250, 0.84);
+  --glass-input-border: rgba(15, 23, 42, 0.16);
+  --glass-table-head-bg: rgba(15, 23, 42, 0.055);
+  --glass-table-row-hover: rgba(0, 122, 255, 0.07);
+  --glass-code-bg: rgba(214, 224, 238, 0.68);
+  --glass-scrim-backdrop: rgba(15, 23, 42, 0.32);
+  --glass-scrollbar: rgba(15, 23, 42, 0.20);
+  --glass-scrollbar-hover: rgba(15, 23, 42, 0.36);
+  --glass-btn-sec-bg: rgba(235, 241, 249, 0.58);
+  --glass-btn-sec-hover: rgba(242, 246, 252, 0.82);
+  --glass-btn-sec-border: rgba(15, 23, 42, 0.14);
 
-  /* Legacy --app-* Aliases Mapped to Light Liquid Glass Tokens */
+  /* Legacy --app-* Aliases Mapped to Calm Light Liquid Glass Tokens */
   --app-bg: var(--glass-canvas-bg);
-  --app-bg-raised: #f4f7fc;
+  --app-bg-raised: #dce4f0;
   --app-panel: var(--glass-t2-bg);
-  --app-panel-solid: #ffffff;
+  --app-panel-solid: #e8eef7;
   --app-border: var(--glass-hairline);
   --app-border-strong: var(--ios-accent-border);
   --app-text: var(--text-primary);
