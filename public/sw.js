@@ -1,6 +1,19 @@
-const CACHE_NAME = "nodeshell-static-v1";
+const CACHE_NAME = "nodeshell-static-v2";
 const CACHE_PREFIX = "nodeshell-static-";
 const STATIC_PATHS = new Set(["/icon.svg", "/manifest.webmanifest"]);
+
+function isValidStaticResponse(pathname, response) {
+  if (!response || !response.ok) return false;
+  const contentType = (response.headers.get("content-type") || "").toLowerCase();
+  if (contentType.includes("text/html")) return false;
+  if (pathname.endsWith(".js") || pathname.endsWith(".mjs")) {
+    return contentType.includes("javascript") || contentType.includes("ecmascript");
+  }
+  if (pathname.endsWith(".css")) {
+    return contentType.includes("text/css");
+  }
+  return true;
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll([...STATIC_PATHS])));
@@ -29,16 +42,30 @@ self.addEventListener("fetch", (event) => {
   const isStaticAsset = STATIC_PATHS.has(url.pathname) || url.pathname.startsWith("/_next/static/");
   if (!isStaticAsset) return;
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (response.ok && response.type === "basic") {
-          const copy = response.clone();
-          event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
-        }
-        return response;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+    if (cached) {
+      if (isValidStaticResponse(url.pathname, cached)) {
+        return cached;
+      }
+      await cache.delete(request);
+    }
+
+    const response = await fetch(request);
+    const contentType = (response.headers.get("content-type") || "").toLowerCase();
+    if (url.pathname.startsWith("/_next/static/") && contentType.includes("text/html")) {
+      return new Response("", {
+        status: 404,
+        statusText: "Chunk Not Found",
+        headers: { "Cache-Control": "no-store" },
       });
-    }),
-  );
+    }
+
+    if (response.type === "basic" && isValidStaticResponse(url.pathname, response)) {
+      const copy = response.clone();
+      await cache.put(request, copy).catch(() => undefined);
+    }
+    return response;
+  })());
 });
