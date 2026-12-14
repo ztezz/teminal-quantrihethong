@@ -1,4 +1,4 @@
-const CACHE_NAME = "nodeshell-share-76e4f3737e18";
+const CACHE_NAME = "nodeshell-share-df2c145b7901";
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {

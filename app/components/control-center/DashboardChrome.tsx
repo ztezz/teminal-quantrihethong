@@ -57,7 +57,7 @@ export function Header({ socketStatus, activeTab, onToggleSidebar, onLogout }: H
           : "text-[var(--text-secondary)]";
 
   return (
-    <header className="app-topbar glass-tier-3 h-14 sm:h-15 md:mx-3 md:mt-2.5 md:rounded-2xl border-b md:border border-[var(--glass-hairline)] flex items-center justify-between px-3 sm:px-5 shrink-0 z-50">
+    <header className="app-topbar glass-tier-3 h-14 sm:h-15 md:mx-3 md:mt-2.5 md:rounded-2xl border-b md:border flex items-center justify-between px-3 sm:px-5 shrink-0 z-50">
       <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
         <button
           onClick={onToggleSidebar}
@@ -158,81 +158,84 @@ export function Sidebar({ open, width, activeTab, role, metrics, logs, onSelectT
           initial={{ width: 0, opacity: 0 }}
           animate={{ width, opacity: 1 }}
           exit={{ width: 0, opacity: 0 }}
-          className="app-sidebar glass-tier-1 relative border-r border-[var(--glass-hairline)] md:ml-3 md:my-2.5 md:h-[calc(100%-1.25rem)] md:rounded-2xl md:border flex flex-col h-full shrink-0 overflow-y-auto overscroll-contain"
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="app-sidebar glass-tier-1 relative border-r md:ml-3 md:my-2.5 md:h-[calc(100%-1.25rem)] md:rounded-2xl md:border flex flex-col h-full shrink-0 overflow-hidden"
         >
-          <div className="p-3 border-b border-[var(--glass-hairline)]">
-            <h3 className="app-kicker mb-2.5 px-2.5">Workspace</h3>
-            <nav className="space-y-1">
-              {navigation.filter((item) => !item.restricted || privileged).map(({ tab, label, icon: Icon }) => {
-                const isActive = activeTab === tab;
-                const activeClasses =
-                  tab === "sqlite"
-                    ? "bg-[color-mix(in_srgb,var(--ios-success)_14%,transparent)] text-[var(--ios-success)] border-[color-mix(in_srgb,var(--ios-success)_32%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_14px_rgba(0,0,0,0.08)]"
-                    : "bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] border-[color-mix(in_srgb,var(--ios-accent)_32%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_14px_rgba(0,0,0,0.08)]";
-                return (
-                  <button
-                    key={tab}
-                    onClick={() => onSelectTab(tab)}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition cursor-pointer border ${
-                      isActive
-                        ? activeClasses
-                        : "text-[var(--text-secondary)] border-transparent hover:bg-[var(--glass-nested-hover)] hover:text-[var(--text-primary)]"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-          <div className="p-4 border-b border-[var(--glass-hairline)] space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="app-kicker">Tài nguyên</h3>
-              <span
-                className={`glass-badge px-2 py-0.5 text-[9px] font-mono font-semibold ${
-                  metrics.unavailable ? "text-[var(--ios-warning)]" : "text-[var(--ios-success)]"
-                }`}
-              >
-                {metrics.unavailable ? "STALE" : "LIVE"}
-              </span>
+          <div className="flex flex-col flex-1 min-h-0 overflow-y-auto overscroll-contain">
+            <div className="p-3 border-b border-[var(--glass-hairline)]">
+              <h3 className="app-kicker mb-2.5 px-2.5">Workspace</h3>
+              <nav className="space-y-1">
+                {navigation.filter((item) => !item.restricted || privileged).map(({ tab, label, icon: Icon }) => {
+                  const isActive = activeTab === tab;
+                  const activeClasses =
+                    tab === "sqlite"
+                      ? "bg-[color-mix(in_srgb,var(--ios-success)_16%,transparent)] text-[var(--ios-success)] border-[color-mix(in_srgb,var(--ios-success)_38%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_14px_rgba(0,0,0,0.08)]"
+                      : "bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] border-[color-mix(in_srgb,var(--ios-accent)_38%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_14px_rgba(0,0,0,0.08)]";
+                  return (
+                    <button
+                      key={tab}
+                      onClick={() => onSelectTab(tab)}
+                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition cursor-pointer border ${
+                        isActive
+                          ? activeClasses
+                          : "bg-transparent text-[var(--text-secondary)] border-transparent hover:bg-[var(--glass-nested-hover)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
             </div>
-            <Metric
-              label="Tải CPU"
-              value={metrics.cpuPercent === null ? "Chưa có dữ liệu" : `${metrics.cpuPercent}%`}
-              percent={metrics.cpuPercent ?? 0}
-              barClass="bg-gradient-to-r from-sky-500 to-cyan-400"
-            />
-            <Metric
-              label="Sử dụng Bộ nhớ"
-              value={metrics.memUsedMB === null ? "Chưa có dữ liệu" : `${metrics.memUsedMB}MB / ${metrics.memTotalMB}MB`}
-              percent={metrics.memPercent ?? 0}
-              barClass="bg-gradient-to-r from-violet-500 to-fuchsia-400"
-            />
-            <Metric
-              label="Dung lượng ổ đĩa"
-              value={metrics.diskUsedGB === null ? "Chưa có dữ liệu" : `${metrics.diskUsedGB}GB / ${metrics.diskTotalGB}GB`}
-              percent={metrics.diskPercent ?? 0}
-              barClass={(metrics.diskPercent ?? 0) >= 90 ? "bg-rose-500" : (metrics.diskPercent ?? 0) >= 75 ? "bg-amber-500" : "bg-emerald-500"}
-            />
-          </div>
-          <div className="p-4 pb-8 md:pb-4 mt-auto">
-            <h3 className="app-kicker mb-3">Hoạt động gần đây</h3>
-            <div className="space-y-2.5 font-mono text-[11px] leading-relaxed">
-              {logs.slice(0, 3).map((log) => (
-                <div key={log.id} className="border-b border-[var(--glass-hairline)] pb-2 last:border-0 last:pb-0">
-                  <p className="text-[var(--text-muted)] text-[10px]">{new Date(log.timestamp).toLocaleTimeString()}</p>
-                  <p className="text-[var(--text-secondary)] truncate">
-                    IP: <span className="text-[var(--ios-accent)]">{log.ip}</span> •{" "}
-                    {log.event.includes("fail") ? (
-                      <span className="text-[var(--ios-danger)] font-bold">LỖI</span>
-                    ) : (
-                      <span className="text-[var(--ios-success)] font-bold">OK</span>
-                    )}
-                  </p>
-                </div>
-              ))}
-              {logs.length === 0 && <p className="text-[var(--text-muted)] italic">Chưa ghi nhận lượt kết nối nào.</p>}
+            <div className="p-4 border-b border-[var(--glass-hairline)] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h3 className="app-kicker">Tài nguyên</h3>
+                <span
+                  className={`glass-badge px-2 py-0.5 text-[9px] font-mono font-semibold ${
+                    metrics.unavailable ? "text-[var(--ios-warning)]" : "text-[var(--ios-success)]"
+                  }`}
+                >
+                  {metrics.unavailable ? "STALE" : "LIVE"}
+                </span>
+              </div>
+              <Metric
+                label="Tải CPU"
+                value={metrics.cpuPercent === null ? "Chưa có dữ liệu" : `${metrics.cpuPercent}%`}
+                percent={metrics.cpuPercent ?? 0}
+                barClass="bg-gradient-to-r from-sky-500 to-cyan-400"
+              />
+              <Metric
+                label="Sử dụng Bộ nhớ"
+                value={metrics.memUsedMB === null ? "Chưa có dữ liệu" : `${metrics.memUsedMB}MB / ${metrics.memTotalMB}MB`}
+                percent={metrics.memPercent ?? 0}
+                barClass="bg-gradient-to-r from-violet-500 to-fuchsia-400"
+              />
+              <Metric
+                label="Dung lượng ổ đĩa"
+                value={metrics.diskUsedGB === null ? "Chưa có dữ liệu" : `${metrics.diskUsedGB}GB / ${metrics.diskTotalGB}GB`}
+                percent={metrics.diskPercent ?? 0}
+                barClass={(metrics.diskPercent ?? 0) >= 90 ? "bg-rose-500" : (metrics.diskPercent ?? 0) >= 75 ? "bg-amber-500" : "bg-emerald-500"}
+              />
+            </div>
+            <div className="p-4 pb-8 md:pb-4 mt-auto">
+              <h3 className="app-kicker mb-3">Hoạt động gần đây</h3>
+              <div className="space-y-2.5 font-mono text-[11px] leading-relaxed">
+                {logs.slice(0, 3).map((log) => (
+                  <div key={log.id} className="border-b border-[var(--glass-hairline)] pb-2 last:border-0 last:pb-0">
+                    <p className="text-[var(--text-muted)] text-[10px]">{new Date(log.timestamp).toLocaleTimeString()}</p>
+                    <p className="text-[var(--text-secondary)] truncate">
+                      IP: <span className="text-[var(--ios-accent)]">{log.ip}</span> •{" "}
+                      {log.event.includes("fail") ? (
+                        <span className="text-[var(--ios-danger)] font-bold">LỖI</span>
+                      ) : (
+                        <span className="text-[var(--ios-success)] font-bold">OK</span>
+                      )}
+                    </p>
+                  </div>
+                ))}
+                {logs.length === 0 && <p className="text-[var(--text-muted)] italic">Chưa ghi nhận lượt kết nối nào.</p>}
+              </div>
             </div>
           </div>
           <div
@@ -250,7 +253,7 @@ export function Sidebar({ open, width, activeTab, role, metrics, logs, onSelectT
 
 function Metric({ label, value, percent, barClass }: { label: string; value: string; percent: number; barClass: string }) {
   return (
-    <div className="glass-nested rounded-2xl border border-[var(--glass-hairline)] p-3">
+    <div className="glass-nested rounded-xl p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
       <div className="flex justify-between items-end mb-1.5 gap-2">
         <label className="text-[9px] uppercase font-bold text-[var(--text-muted)]">{label}</label>
         <span className="text-xs font-mono font-semibold text-[var(--text-primary)]">{value}</span>

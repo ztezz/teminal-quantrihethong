@@ -14,12 +14,13 @@ html[data-ui-theme="dark"] {
   --glass-canvas-bg: #070b14;
   --glass-canvas-image: none;
   --glass-canvas-image-opacity: 1;
-  --glass-canvas-scrim: linear-gradient(180deg, rgba(6, 10, 20, 0.42), rgba(7, 11, 20, 0.62));
-  --glass-canvas-mesh-1: radial-gradient(circle at center, rgba(10, 132, 255, 0.24) 0%, rgba(56, 189, 248, 0.08) 42%, transparent 72%);
-  --glass-canvas-mesh-2: radial-gradient(circle at center, rgba(48, 209, 88, 0.16) 0%, rgba(45, 212, 191, 0.07) 44%, transparent 72%);
-  --glass-canvas-mesh-3: radial-gradient(circle at center, rgba(124, 92, 255, 0.20) 0%, rgba(168, 85, 247, 0.06) 45%, transparent 72%);
-  --glass-canvas-mesh-4: radial-gradient(circle at center, rgba(14, 165, 233, 0.14) 0%, rgba(37, 99, 235, 0.05) 45%, transparent 70%);
-  --glass-canvas-sheen: radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.06), transparent 55%);
+  --glass-canvas-scrim: linear-gradient(180deg, rgba(6, 10, 20, 0.34), rgba(7, 11, 20, 0.54));
+  --glass-canvas-mesh-1: radial-gradient(circle at center, rgba(10, 132, 255, 0.40) 0%, rgba(56, 189, 248, 0.18) 40%, transparent 70%);
+  --glass-canvas-mesh-2: radial-gradient(circle at center, rgba(48, 209, 88, 0.24) 0%, rgba(45, 212, 191, 0.10) 44%, transparent 72%);
+  --glass-canvas-mesh-3: radial-gradient(circle at center, rgba(139, 92, 246, 0.36) 0%, rgba(168, 85, 247, 0.14) 44%, transparent 70%);
+  --glass-canvas-mesh-4: radial-gradient(circle at center, rgba(14, 165, 233, 0.22) 0%, rgba(37, 99, 235, 0.08) 45%, transparent 70%);
+  --glass-canvas-mesh-5: radial-gradient(circle at center, rgba(56, 189, 248, 0.30) 0%, rgba(45, 212, 191, 0.16) 42%, transparent 68%);
+  --glass-canvas-sheen: radial-gradient(circle at 12% 0%, rgba(125, 211, 252, 0.09), transparent 45%), radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.06), transparent 55%);
 
   /* WCAG AA Typography Tokens (>= 4.5:1 contrast on dark glass) */
   --text-primary: #f5f7fb;
@@ -41,9 +42,17 @@ html[data-ui-theme="dark"] {
 
   /* Tier 1 Glass: Main Shell / Sidebar / Large Persistent Panels */
   --glass-t1-bg: rgba(20, 20, 25, 0.65);
-  --glass-t1-border: rgba(255, 255, 255, 0.14);
-  --glass-t1-inset: rgba(255, 255, 255, 0.18);
-  --glass-t1-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  --glass-t1-sheen: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.03) 34%,
+    rgba(10, 132, 255, 0.05) 68%,
+    rgba(255, 255, 255, 0.07) 100%
+  );
+  --glass-t1-border: rgba(255, 255, 255, 0.24);
+  --glass-t1-inset: rgba(255, 255, 255, 0.36);
+  --glass-t1-inset-side: rgba(255, 255, 255, 0.16);
+  --glass-t1-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), 0 2px 10px rgba(0, 0, 0, 0.28);
 
   /* Tier 2 Glass: Cards / Tables / Forms */
   --glass-t2-bg: rgba(20, 20, 25, 0.45);
@@ -94,12 +103,13 @@ html[data-ui-theme="light"] {
   --glass-canvas-bg: #eef3fb;
   --glass-canvas-image: none;
   --glass-canvas-image-opacity: 1;
-  --glass-canvas-scrim: linear-gradient(180deg, rgba(246, 249, 255, 0.46), rgba(236, 243, 253, 0.62));
-  --glass-canvas-mesh-1: radial-gradient(circle at center, rgba(0, 122, 255, 0.18) 0%, rgba(56, 189, 248, 0.09) 44%, transparent 72%);
-  --glass-canvas-mesh-2: radial-gradient(circle at center, rgba(52, 211, 153, 0.16) 0%, rgba(94, 234, 212, 0.08) 46%, transparent 72%);
-  --glass-canvas-mesh-3: radial-gradient(circle at center, rgba(167, 139, 250, 0.18) 0%, rgba(244, 114, 182, 0.08) 46%, transparent 72%);
-  --glass-canvas-mesh-4: radial-gradient(circle at center, rgba(147, 197, 253, 0.22) 0%, rgba(196, 181, 253, 0.08) 48%, transparent 70%);
-  --glass-canvas-sheen: radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.72), transparent 58%);
+  --glass-canvas-scrim: linear-gradient(180deg, rgba(246, 249, 255, 0.36), rgba(236, 243, 253, 0.52));
+  --glass-canvas-mesh-1: radial-gradient(circle at center, rgba(0, 122, 255, 0.30) 0%, rgba(56, 189, 248, 0.15) 42%, transparent 70%);
+  --glass-canvas-mesh-2: radial-gradient(circle at center, rgba(52, 211, 153, 0.22) 0%, rgba(94, 234, 212, 0.10) 46%, transparent 72%);
+  --glass-canvas-mesh-3: radial-gradient(circle at center, rgba(139, 92, 246, 0.28) 0%, rgba(236, 72, 153, 0.12) 45%, transparent 70%);
+  --glass-canvas-mesh-4: radial-gradient(circle at center, rgba(96, 165, 250, 0.26) 0%, rgba(196, 181, 253, 0.10) 48%, transparent 70%);
+  --glass-canvas-mesh-5: radial-gradient(circle at center, rgba(45, 212, 191, 0.26) 0%, rgba(56, 189, 248, 0.15) 42%, transparent 68%);
+  --glass-canvas-sheen: radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.65), transparent 46%), radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.72), transparent 58%);
 
   /* WCAG AA Typography Tokens (>= 4.5:1 contrast on light glass) */
   --text-primary: #0f172a;
@@ -121,9 +131,17 @@ html[data-ui-theme="light"] {
 
   /* Tier 1 Glass: Main Shell / Sidebar / Large Persistent Panels */
   --glass-t1-bg: rgba(255, 255, 255, 0.70);
-  --glass-t1-border: rgba(255, 255, 255, 0.74);
-  --glass-t1-inset: rgba(255, 255, 255, 0.90);
-  --glass-t1-shadow: 0 20px 50px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  --glass-t1-sheen: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.16) 38%,
+    rgba(0, 122, 255, 0.05) 72%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+  --glass-t1-border: rgba(255, 255, 255, 0.84);
+  --glass-t1-inset: rgba(255, 255, 255, 0.96);
+  --glass-t1-inset-side: rgba(255, 255, 255, 0.78);
+  --glass-t1-shadow: 0 22px 54px rgba(15, 23, 42, 0.10), 0 2px 8px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.06);
 
   /* Tier 2 Glass: Cards / Tables / Forms */
   --glass-t2-bg: rgba(255, 255, 255, 0.55);
@@ -233,17 +251,17 @@ kbd,
 }
 
 .liquid-glass-orb-1 {
-  top: -8%;
-  left: -6%;
-  width: clamp(32rem, 54vw, 64rem);
-  height: clamp(32rem, 54vw, 64rem);
+  top: -10%;
+  left: -10%;
+  width: clamp(32rem, 52vw, 60rem);
+  height: clamp(32rem, 52vw, 60rem);
   background: var(--glass-canvas-mesh-1);
   animation: liquid-canvas-drift-a 26s ease-in-out infinite alternate;
 }
 
 .liquid-glass-orb-2 {
   right: -8%;
-  top: 10%;
+  top: 8%;
   width: clamp(30rem, 50vw, 60rem);
   height: clamp(30rem, 50vw, 60rem);
   background: var(--glass-canvas-mesh-2);
@@ -252,20 +270,29 @@ kbd,
 
 .liquid-glass-orb-3 {
   bottom: -14%;
-  left: 18%;
-  width: clamp(34rem, 56vw, 68rem);
-  height: clamp(34rem, 56vw, 68rem);
+  left: -8%;
+  width: clamp(32rem, 52vw, 62rem);
+  height: clamp(32rem, 52vw, 62rem);
   background: var(--glass-canvas-mesh-3);
   animation: liquid-canvas-drift-c 28s ease-in-out infinite alternate;
 }
 
 .liquid-glass-orb-4 {
-  right: 12%;
+  right: 10%;
   bottom: -10%;
   width: clamp(26rem, 42vw, 52rem);
   height: clamp(26rem, 42vw, 52rem);
   background: var(--glass-canvas-mesh-4);
   animation: liquid-canvas-drift-a 34s ease-in-out infinite alternate-reverse;
+}
+
+.liquid-glass-orb-5 {
+  top: 30%;
+  left: -12%;
+  width: clamp(26rem, 38vw, 46rem);
+  height: clamp(26rem, 38vw, 46rem);
+  background: var(--glass-canvas-mesh-5);
+  animation: liquid-canvas-drift-b 24s ease-in-out infinite alternate;
 }
 
 .liquid-glass-canvas-sheen {
@@ -309,10 +336,13 @@ kbd,
 @layer components {
   /* Tier 1: Main Shell / Sidebar / Large Persistent Panels */
   .glass-tier-1 {
-    background: var(--glass-t1-bg);
+    background-color: var(--glass-t1-bg);
+    background-image: var(--glass-t1-sheen);
     border: 1px solid var(--glass-t1-border);
     box-shadow:
       inset 0 1px 0 var(--glass-t1-inset),
+      inset 1px 0 0 var(--glass-t1-inset-side),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06),
       var(--glass-t1-shadow);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     backdrop-filter: blur(20px) saturate(180%);
@@ -1082,10 +1112,13 @@ table {
 }
 
 .app-sidebar {
-  background: var(--glass-t1-bg);
+  background-color: var(--glass-t1-bg);
+  background-image: var(--glass-t1-sheen);
   border-color: var(--glass-t1-border);
   box-shadow:
     inset 0 1px 0 var(--glass-t1-inset),
+    inset 1px 0 0 var(--glass-t1-inset-side),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
     var(--glass-t1-shadow);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
@@ -1746,6 +1779,11 @@ kbd {
     max-height: calc(100dvh - 56px - 3.75rem - env(safe-area-inset-bottom, 0px)) !important;
     z-index: 40;
     width: min(86vw, 300px) !important;
+    border-top-right-radius: 1rem;
+    border-bottom-right-radius: 1rem;
+    border-right: 1px solid var(--glass-t1-border);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
     -webkit-overflow-scrolling: touch;
   }
   .sqlite-layout {
