@@ -55,20 +55,28 @@ export function LogsWorkspace({
       exit={{ opacity: 0, y: -10 }}
       className="workspace-screen w-full h-full p-4 sm:p-8 overflow-y-auto"
     >
-      <div className="max-w-6xl mx-auto space-y-6">
+      <div className="max-w-6xl mx-auto space-y-5">
         <div className="workspace-heading flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-lg font-bold text-white uppercase tracking-wider mb-1">
+            <p className="app-kicker">Audit telemetry</p>
+            <h3 className="mt-1 text-lg font-bold text-[var(--text-primary)] uppercase tracking-wider mb-1">
               Nhật Ký Kiểm Toán
             </h3>
-            <p className="text-xs text-slate-500 font-mono">
+            <p className="text-xs text-[var(--text-muted)] font-mono">
               {total} sự kiện xác thực, terminal và filesystem
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
+              type="button"
               onClick={onCheckIntegrity}
-              className={`px-3 py-1.5 text-xs border rounded ${integrity?.valid === false ? "text-red-400 border-red-500/30" : integrity?.valid ? "text-emerald-400 border-emerald-500/30" : "border-white/10"}`}
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold ${
+                integrity?.valid === false
+                  ? "glass-btn-danger"
+                  : integrity?.valid
+                    ? "glass-btn-success"
+                    : "glass-btn-secondary"
+              }`}
             >
               {integrity
                 ? integrity.valid
@@ -77,21 +85,24 @@ export function LogsWorkspace({
                 : "Kiểm tra toàn vẹn"}
             </button>
             <button
+              type="button"
               onClick={() => onExport("json")}
-              className="px-3 py-1.5 text-xs bg-white/5 border border-white/10 rounded"
+              className="glass-btn-secondary rounded-xl px-3 py-1.5 text-xs font-semibold"
             >
               JSON
             </button>
             <button
+              type="button"
               onClick={() => onExport("csv")}
-              className="px-3 py-1.5 text-xs bg-white/5 border border-white/10 rounded"
+              className="glass-btn-secondary rounded-xl px-3 py-1.5 text-xs font-semibold"
             >
               CSV
             </button>
             <button
+              type="button"
               onClick={() => onLoad(offset)}
               disabled={loading}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#111116] text-xs border border-white/10 rounded"
+              className="glass-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               Tải lại
@@ -99,27 +110,31 @@ export function LogsWorkspace({
           </div>
         </div>
 
-        {error && <div role="alert" className="rounded border border-red-500/20 bg-red-500/5 p-3 text-xs text-red-400">{error}</div>}
+        {error && (
+          <div role="alert" className="glass-tier-2 rounded-2xl border-rose-500/25 bg-rose-500/10 p-3.5 text-xs font-medium text-[var(--ios-danger)]">
+            {error}
+          </div>
+        )}
 
         <form
           onSubmit={(event) => {
             event.preventDefault();
             onLoad(0);
           }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"
+          className="glass-tier-2 rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"
         >
           <input
             aria-label="Tìm kiếm nhật ký"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Tìm sự kiện, IP, lệnh..."
-            className="lg:col-span-2 bg-black border border-white/10 rounded px-3 py-2 text-xs"
+            className="glass-input lg:col-span-2 rounded-xl px-3.5 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
           />
           <select
             aria-label="Nhóm nhật ký"
             value={category}
             onChange={(event) => onCategoryChange(event.target.value)}
-            className="bg-black border border-white/10 rounded px-3 py-2 text-xs"
+            className="glass-input rounded-xl px-3 py-2 text-xs text-[var(--text-primary)]"
           >
             <option value="">Mọi nhóm</option>
             <option value="auth">Xác thực</option>
@@ -132,7 +147,7 @@ export function LogsWorkspace({
             aria-label="Mức nhật ký"
             value={level}
             onChange={(event) => onLevelChange(event.target.value)}
-            className="bg-black border border-white/10 rounded px-3 py-2 text-xs"
+            className="glass-input rounded-xl px-3 py-2 text-xs text-[var(--text-primary)]"
           >
             <option value="">Mọi mức</option>
             <option value="info">Info</option>
@@ -144,35 +159,35 @@ export function LogsWorkspace({
               aria-label="Kết quả nhật ký"
               value={result}
               onChange={(event) => onResultChange(event.target.value)}
-              className="min-w-0 flex-1 bg-black border border-white/10 rounded px-2 py-2 text-xs"
+              className="glass-input min-w-0 flex-1 rounded-xl px-2.5 py-2 text-xs text-[var(--text-primary)]"
             >
               <option value="">Mọi kết quả</option>
               <option value="success">Thành công</option>
               <option value="failure">Thất bại</option>
             </select>
-            <button type="submit" className="px-3 bg-blue-600 rounded text-xs">
+            <button type="submit" className="glass-btn-primary rounded-xl px-4 py-2 text-xs font-semibold">
               Lọc
             </button>
           </div>
         </form>
 
-        <div className="app-panel overflow-hidden">
+        <div className="glass-tier-2 rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="bg-[#111116]/80 border-b border-white/10 text-[10px] text-slate-500 font-mono uppercase tracking-widest">
+            <table className="glass-table w-full text-left border-collapse text-sm">
+              <thead className="bg-[var(--glass-table-head-bg)] border-b border-[var(--glass-hairline)] text-[10px] text-[var(--text-muted)] font-mono uppercase tracking-widest">
+                <tr>
                   <th className="py-3.5 px-4 font-semibold">Mức / Nhóm</th>
                   <th className="py-3.5 px-4 font-semibold">Mô tả sự kiện</th>
                   <th className="py-3.5 px-5 font-semibold hidden sm:table-cell">Địa chỉ IP</th>
                   <th className="py-3.5 px-5 font-semibold hidden md:table-cell">Thời gian</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 font-mono text-xs">
+              <tbody className="divide-y divide-[var(--glass-hairline)] font-mono text-xs">
                 {logs.length === 0 ? (
                   <tr>
                     <td
                       colSpan={4}
-                      className="py-12 text-center text-slate-600 font-mono italic"
+                      className="py-12 text-center text-[var(--text-muted)] font-mono italic"
                     >
                       Không có sự kiện phù hợp.
                     </td>
@@ -181,39 +196,49 @@ export function LogsWorkspace({
                   logs.map((log) => (
                     <tr
                       key={log.id}
-                      className="hover:bg-white/[0.02] transition align-top"
+                      className="hover:bg-[var(--glass-nested-hover)] transition-colors align-top"
                     >
                       <td className="py-3.5 px-4">
                         <span
-                          className={`block w-fit rounded px-1.5 py-0.5 text-[9px] uppercase ${log.level === "critical" ? "bg-red-500/15 text-red-400" : log.level === "warning" ? "bg-amber-500/15 text-amber-400" : "bg-blue-500/10 text-blue-400"}`}
+                          className={`glass-badge block w-fit rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                            log.level === "critical"
+                              ? "border-rose-500/25 bg-rose-500/12 text-[var(--ios-danger)]"
+                              : log.level === "warning"
+                                ? "border-amber-500/28 bg-amber-500/12 text-[var(--ios-warning)]"
+                                : "border-sky-500/25 bg-[var(--ios-accent-soft)] text-[var(--ios-accent)]"
+                          }`}
                         >
                           {log.level}
                         </span>
-                        <span className="block mt-1 text-[10px] text-slate-500">
+                        <span className="block mt-1.5 text-[10px] text-[var(--text-muted)]">
                           {log.category}/{log.action}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-slate-300">
-                        <div>{log.event}</div>
-                        <div className="mt-1 text-[10px] text-slate-500 md:hidden">
-                          <span className="text-blue-400 font-semibold sm:hidden">{log.ip} · </span>
+                      <td className="py-3.5 px-4 text-[var(--text-primary)]">
+                        <div className="font-medium">{log.event}</div>
+                        <div className="mt-1 text-[10px] text-[var(--text-muted)] md:hidden">
+                          <span className="text-[var(--ios-accent)] font-semibold sm:hidden">{log.ip} · </span>
                           <span>{new Date(log.timestamp).toLocaleString()}</span>
                         </div>
                         {log.metadata && (
-                          <code className="block mt-1 max-w-xl whitespace-pre-wrap break-all text-[10px] text-slate-500">
+                          <code className="glass-nested mt-1.5 block max-w-xl rounded-lg px-2.5 py-1.5 whitespace-pre-wrap break-all font-mono text-[10px] text-[var(--text-secondary)]">
                             {JSON.stringify(log.metadata)}
                           </code>
                         )}
                         <span
-                          className={`mt-1 inline-block text-[9px] ${log.result === "failure" ? "text-red-400" : "text-emerald-500"}`}
+                          className={`mt-1.5 inline-block text-[10px] font-semibold uppercase ${
+                            log.result === "failure"
+                              ? "text-[var(--ios-danger)]"
+                              : "text-[var(--ios-success)]"
+                          }`}
                         >
                           {log.result}
                         </span>
                       </td>
-                      <td className="py-3.5 px-5 text-blue-400 font-semibold hidden sm:table-cell">
+                      <td className="py-3.5 px-5 text-[var(--ios-accent)] font-semibold hidden sm:table-cell tabular-nums">
                         {log.ip}
                       </td>
-                      <td className="py-3.5 px-5 text-slate-500 hidden md:table-cell">
+                      <td className="py-3.5 px-5 text-[var(--text-muted)] hidden md:table-cell tabular-nums">
                         {new Date(log.timestamp).toLocaleString()}
                       </td>
                     </tr>
@@ -223,24 +248,26 @@ export function LogsWorkspace({
             </table>
           </div>
         </div>
-        <div className="flex items-center justify-between text-xs text-slate-500">
-          <span>
+        <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+          <span className="tabular-nums font-mono">
             {total
               ? `${offset + 1}-${Math.min(offset + logs.length, total)} / ${total}`
               : "0 kết quả"}
           </span>
           <div className="flex gap-2">
             <button
+              type="button"
               disabled={offset === 0}
               onClick={() => onLoad(Math.max(0, offset - 50))}
-              className="px-3 py-1.5 border border-white/10 rounded disabled:opacity-30"
+              className="glass-btn-secondary rounded-xl px-3.5 py-1.5 text-xs font-semibold disabled:opacity-35"
             >
               Trước
             </button>
             <button
+              type="button"
               disabled={offset + logs.length >= total}
               onClick={() => onLoad(offset + 50)}
-              className="px-3 py-1.5 border border-white/10 rounded disabled:opacity-30"
+              className="glass-btn-secondary rounded-xl px-3.5 py-1.5 text-xs font-semibold disabled:opacity-35"
             >
               Sau
             </button>

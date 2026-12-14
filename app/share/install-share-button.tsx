@@ -27,7 +27,7 @@ export function InstallShareButton() {
 
   if (!promptEvent) return null;
 
-  return <button type="button" className="quick-share-install" onClick={() => {
+  return <button type="button" className="quick-share-install glass-pill" onClick={() => {
     void promptEvent.prompt().then(() => promptEvent.userChoice).finally(() => setPromptEvent(null));
-  }}><Download /> Cài ứng dụng Share</button>;
+  }}><Download className="h-3.5 w-3.5" /> Cài ứng dụng Share</button>;
 }

@@ -1,9 +1,9 @@
 .editor {
   overflow: hidden;
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  border-radius: 12px;
-  background: #080c13;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--glass-hairline);
+  border-radius: 14px;
+  background: var(--glass-nested-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .toolbar {
@@ -12,35 +12,53 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.65rem;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.13);
-  background: #0d131e;
+  border-bottom: 1px solid var(--glass-hairline);
+  background: var(--glass-nested-bg);
 }
 
 .searchInput {
   min-width: 8rem;
   flex: 1 1 10rem;
-  padding: 0.45rem 0.65rem;
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  border-radius: 7px;
-  background: #070b11;
-  color: #dbe7f5;
-  font: 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--glass-hairline);
+  border-radius: 9px;
+  background: var(--glass-input-bg);
+  color: var(--text-primary);
+  font: 12px var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+}
+
+.searchInput::placeholder {
+  color: var(--text-muted);
+}
+
+.searchInput:focus {
+  border-color: var(--ios-accent);
+  box-shadow: 0 0 0 3px var(--ios-accent-soft);
+  outline: none;
 }
 
 .toolButton {
   min-height: 32px;
-  padding: 0.4rem 0.65rem;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.045);
-  color: #a8b6c8;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--glass-hairline);
+  border-radius: 9px;
+  background: var(--glass-nested-bg);
+  color: var(--text-secondary);
   font-size: 11px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .toolButton:hover:not(:disabled) {
-  border-color: rgba(56, 189, 248, 0.34);
-  color: #e6f4ff;
+  border-color: color-mix(in srgb, var(--ios-accent) 45%, transparent);
+  background: var(--glass-nested-hover);
+  color: var(--text-primary);
+}
+
+.toolButton[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--ios-accent) 45%, transparent);
+  background: var(--ios-accent-soft);
+  color: var(--ios-accent);
 }
 
 .toolButton:disabled {
@@ -49,8 +67,8 @@
 
 .matchCount {
   min-width: 3.75rem;
-  color: #64748b;
-  font: 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--text-muted);
+  font: 10px var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
   text-align: center;
 }
 
@@ -59,6 +77,7 @@
   height: min(58vh, 620px);
   min-height: 360px;
   overflow: hidden;
+  background: var(--glass-input-bg);
   --editor-font-size: 13px;
   --editor-line-height: 1.65;
   --editor-gutter: 56px;
@@ -71,15 +90,15 @@
   inset: 0 auto 0 0;
   width: var(--editor-gutter);
   overflow: hidden;
-  border-right: 1px solid rgba(148, 163, 184, 0.11);
-  background: #0b1019;
-  color: #46556a;
+  border-right: 1px solid var(--glass-hairline);
+  background: var(--glass-nested-bg);
+  color: var(--text-muted);
   user-select: none;
 }
 
 .gutterContent {
   padding: var(--editor-padding) 11px;
-  font: var(--editor-font-size) / var(--editor-line-height) ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font: var(--editor-font-size) / var(--editor-line-height) var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
   text-align: right;
   will-change: transform;
 }
@@ -99,8 +118,8 @@
   min-height: 100%;
   margin: 0;
   padding: var(--editor-padding);
-  color: #cbd5e1;
-  font: var(--editor-font-size) / var(--editor-line-height) ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--text-primary);
+  font: var(--editor-font-size) / var(--editor-line-height) var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
   font-variant-ligatures: none;
   letter-spacing: normal;
   tab-size: 2;
@@ -124,8 +143,8 @@
   background: transparent !important;
   box-shadow: none !important;
   color: transparent;
-  caret-color: #f8fafc;
-  font: var(--editor-font-size) / var(--editor-line-height) ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  caret-color: var(--text-primary);
+  font: var(--editor-font-size) / var(--editor-line-height) var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
   font-variant-ligatures: none;
   letter-spacing: normal;
   tab-size: 2;
@@ -136,7 +155,7 @@
 }
 
 .input::selection {
-  background: rgba(14, 165, 233, 0.38);
+  background: var(--ios-accent-soft);
 }
 
 .input:read-only {
@@ -149,15 +168,16 @@
   align-items: center;
   gap: 0.8rem;
   min-height: 32px;
-  padding: 0.4rem 0.75rem;
-  border-top: 1px solid rgba(148, 163, 184, 0.12);
-  background: #0d131e;
-  color: #66758a;
-  font: 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 0.4rem 0.85rem;
+  border-top: 1px solid var(--glass-hairline);
+  background: var(--glass-nested-bg);
+  color: var(--text-muted);
+  font: 10px var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
 }
 
 .language {
-  color: #67e8f9;
+  color: var(--ios-accent);
+  font-weight: 600;
   text-transform: uppercase;
 }
 
@@ -166,13 +186,14 @@
 }
 
 .warning {
-  color: #fbbf24;
+  color: var(--ios-warning);
 }
 
+/* Dark Mode Syntax Highlighting */
 .highlight :global(.token.comment),
 .highlight :global(.token.prolog),
 .highlight :global(.token.doctype),
-.highlight :global(.token.cdata) { color: #64748b; font-style: italic; }
+.highlight :global(.token.cdata) { color: #7c8da6; font-style: italic; }
 .highlight :global(.token.punctuation) { color: #94a3b8; }
 .highlight :global(.token.namespace) { opacity: 0.75; }
 .highlight :global(.token.property),
@@ -204,6 +225,39 @@
 .highlight :global(.token.bold),
 .highlight :global(.token.important) { font-weight: 700; }
 .highlight :global(.token.italic) { font-style: italic; }
+
+/* Light Mode Syntax Highlighting (WCAG AA contrast on frosted light canvas) */
+:global(html[data-ui-theme="light"]) .highlight :global(.token.comment),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.prolog),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.doctype),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.cdata) { color: #5b6b7c; font-style: italic; }
+:global(html[data-ui-theme="light"]) .highlight :global(.token.punctuation) { color: #475569; }
+:global(html[data-ui-theme="light"]) .highlight :global(.token.property),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.tag),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.constant),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.symbol),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.deleted) { color: #be123c; }
+:global(html[data-ui-theme="light"]) .highlight :global(.token.boolean),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.number) { color: #b45309; }
+:global(html[data-ui-theme="light"]) .highlight :global(.token.selector),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.attr-name),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.string),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.char),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.builtin),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.inserted) { color: #15803d; }
+:global(html[data-ui-theme="light"]) .highlight :global(.token.operator),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.entity),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.url),
+:global(html[data-ui-theme="light"]) .highlight :global(.language-css .token.string),
+:global(html[data-ui-theme="light"]) .highlight :global(.style .token.string) { color: #0369a1; }
+:global(html[data-ui-theme="light"]) .highlight :global(.token.atrule),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.attr-value),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.keyword) { color: #7e22ce; }
+:global(html[data-ui-theme="light"]) .highlight :global(.token.function),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.class-name) { color: #1d4ed8; }
+:global(html[data-ui-theme="light"]) .highlight :global(.token.regex),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.important),
+:global(html[data-ui-theme="light"]) .highlight :global(.token.variable) { color: #c2410c; }
 
 @media (max-width: 767px) {
   .viewport {

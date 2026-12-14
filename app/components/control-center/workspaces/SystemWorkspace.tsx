@@ -44,35 +44,47 @@ export function SystemWorkspace({
       className="workspace-screen w-full h-full p-4 sm:p-6 overflow-y-auto"
     >
       <div className="max-w-7xl mx-auto space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 border-b border-white/10 pb-4">
+        <div className="workspace-heading flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="mr-auto">
-            <h3 className="text-lg font-bold text-white uppercase tracking-wider">
+            <p className="app-kicker">System control</p>
+            <h3 className="mt-1 text-lg font-bold text-[var(--text-primary)] uppercase tracking-wider">
               Quản Trị Hệ Thống
             </h3>
-            <p className="text-xs text-slate-500 font-mono">
+            <p className="text-xs text-[var(--text-muted)] font-mono">
               systemd services và Linux processes
             </p>
           </div>
-          <div className="flex rounded border border-white/10 overflow-hidden">
+          <div className="glass-tier-3 inline-flex items-center rounded-full p-1 gap-1 w-fit">
             <button
+              type="button"
               onClick={() => onViewChange("services")}
-              className={`px-3 py-2 text-xs ${view === "services" ? "bg-blue-600 text-white" : "bg-black"}`}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                view === "services"
+                  ? "glass-btn-primary"
+                  : "glass-btn-ghost text-[var(--text-secondary)]"
+              }`}
             >
               Services
             </button>
             <button
+              type="button"
               onClick={() => onViewChange("processes")}
-              className={`px-3 py-2 text-xs ${view === "processes" ? "bg-blue-600 text-white" : "bg-black"}`}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                view === "processes"
+                  ? "glass-btn-primary"
+                  : "glass-btn-ghost text-[var(--text-secondary)]"
+              }`}
             >
               Processes
             </button>
           </div>
           <button
+            type="button"
             onClick={onReload}
-            className="px-3 py-2 text-xs border border-white/10 rounded"
+            className="glass-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold w-fit"
           >
             <RefreshCw
-              className={`inline w-3.5 h-3.5 mr-1 ${loading ? "animate-spin" : ""}`}
+              className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
             />
             Tải lại
           </button>
@@ -82,198 +94,215 @@ export function SystemWorkspace({
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Tìm service, PID, user hoặc command..."
-          className="w-full bg-black border border-white/10 rounded px-3 py-2 text-xs"
+          className="glass-input w-full rounded-xl px-3.5 py-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
         />
         {error && (
-          <div className="p-3 rounded border border-red-500/20 bg-red-500/5 text-red-400 text-xs">
+          <div role="alert" className="glass-tier-2 rounded-2xl border-rose-500/25 bg-rose-500/10 p-3.5 text-xs font-medium text-[var(--ios-danger)]">
             {error}
           </div>
         )}
-        <div className="rounded-xl border border-white/10 overflow-x-auto bg-[#0d0d12]/60">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#111116] text-[10px] uppercase text-slate-500">
-              <tr>
-                {view === "services" ? (
-                  <>
-                    <th className="p-3">Service</th>
-                    <th className="p-3">Trạng thái</th>
-                    <th className="p-3 hidden md:table-cell">Mô tả</th>
-                    <th className="p-3">Thao tác</th>
-                  </>
-                ) : (
-                  <>
-                    <th className="p-3">PID / User</th>
-                    <th className="p-3">CPU / RAM</th>
-                    <th className="p-3 hidden md:table-cell">Command</th>
-                    <th className="p-3">Signal</th>
-                  </>
-                )}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5 font-mono">
-              {loading &&
-              (view === "services"
-                ? services.length === 0
-                : processes.length === 0)
-                ? Array.from({ length: 6 }).map((_, index) => (
-                    <tr
-                      key={`system-skeleton-${index}`}
-                      className="skeleton-row"
-                    >
-                      <td colSpan={4}>
-                        <span />
-                      </td>
-                    </tr>
-                  ))
-                : view === "services"
-                  ? services
-                      .filter((service) =>
-                        `${service.unit} ${service.description}`
-                          .toLowerCase()
-                          .includes(query.toLowerCase()),
-                      )
-                      .map((service) => (
-                        <tr key={service.unit}>
-                          <td className="p-3 text-white">
-                            <span className="block break-all">{service.unit}</span>
-                            <span className="mt-0.5 block text-[10px] text-slate-500 md:hidden line-clamp-2">
+        <div className="glass-tier-2 rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="glass-table w-full text-left text-xs border-collapse">
+              <thead className="bg-[var(--glass-table-head-bg)] border-b border-[var(--glass-hairline)] text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
+                <tr>
+                  {view === "services" ? (
+                    <>
+                      <th className="p-3.5 font-semibold">Service</th>
+                      <th className="p-3.5 font-semibold">Trạng thái</th>
+                      <th className="p-3.5 font-semibold hidden md:table-cell">Mô tả</th>
+                      <th className="p-3.5 font-semibold">Thao tác</th>
+                    </>
+                  ) : (
+                    <>
+                      <th className="p-3.5 font-semibold">PID / User</th>
+                      <th className="p-3.5 font-semibold">CPU / RAM</th>
+                      <th className="p-3.5 font-semibold hidden md:table-cell">Command</th>
+                      <th className="p-3.5 font-semibold">Signal</th>
+                    </>
+                  )}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--glass-hairline)] font-mono">
+                {loading &&
+                (view === "services"
+                  ? services.length === 0
+                  : processes.length === 0)
+                  ? Array.from({ length: 6 }).map((_, index) => (
+                      <tr
+                        key={`system-skeleton-${index}`}
+                        className="skeleton-row"
+                      >
+                        <td colSpan={4}>
+                          <span />
+                        </td>
+                      </tr>
+                    ))
+                  : view === "services"
+                    ? services
+                        .filter((service) =>
+                          `${service.unit} ${service.description}`
+                            .toLowerCase()
+                            .includes(query.toLowerCase()),
+                        )
+                        .map((service) => (
+                          <tr
+                            key={service.unit}
+                            className="transition-colors hover:bg-[var(--glass-nested-hover)]"
+                          >
+                            <td className="p-3.5 text-[var(--text-primary)] font-medium">
+                              <span className="block break-all">{service.unit}</span>
+                              <span className="mt-0.5 block text-[10px] text-[var(--text-muted)] md:hidden line-clamp-2">
+                                {service.description}
+                              </span>
+                            </td>
+                            <td className="p-3.5">
+                              <span
+                                className={`glass-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                                  service.active === "active"
+                                    ? "border-emerald-500/25 bg-emerald-500/12 text-[var(--ios-success)]"
+                                    : service.active === "failed"
+                                      ? "border-rose-500/25 bg-rose-500/12 text-[var(--ios-danger)]"
+                                      : "border-amber-500/28 bg-amber-500/12 text-[var(--ios-warning)]"
+                                }`}
+                              >
+                                {service.active}/{service.sub}
+                              </span>
+                            </td>
+                            <td className="p-3.5 text-[var(--text-secondary)] max-w-md truncate hidden md:table-cell">
                               {service.description}
-                            </span>
-                          </td>
-                          <td className="p-3">
-                            <span
-                              className={
-                                service.active === "active"
-                                  ? "text-emerald-400"
-                                  : service.active === "failed"
-                                    ? "text-red-400"
-                                    : "text-amber-400"
-                              }
-                            >
-                              {service.active}/{service.sub}
-                            </span>
-                          </td>
-                          <td className="p-3 text-slate-400 max-w-md truncate hidden md:table-cell">
-                            {service.description}
-                          </td>
-                          <td className="p-3">
-                            <div className="flex flex-wrap gap-2">
-                              <button
-                                onClick={() => onOpenServiceLogs(service.unit)}
-                                className="text-blue-400"
-                              >
-                                Logs
-                              </button>
-                              <button
-                                onClick={() =>
-                                  onServiceAction(
-                                    service.unit,
-                                    service.active === "active"
-                                      ? "restart"
-                                      : "start",
-                                  )
-                                }
-                                className="text-emerald-400"
-                              >
-                                {service.active === "active"
-                                  ? "Restart"
-                                  : "Start"}
-                              </button>
-                              {role === "root" && (
-                                <>
-                                  {service.active === "active" && (
-                                    <button
-                                      onClick={() =>
-                                        onStopService(service.unit)
-                                      }
-                                      className="text-red-400"
-                                    >
-                                      Stop
-                                    </button>
-                                  )}
-                                  <button
-                                    onClick={() =>
-                                      onServiceAction(service.unit, "disable")
-                                    }
-                                    className="text-amber-400"
-                                  >
-                                    Disable
-                                  </button>
-                                </>
-                              )}
-                              <button
-                                onClick={() =>
-                                  onServiceAction(service.unit, "enable")
-                                }
-                                className="text-slate-400"
-                              >
-                                Enable
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))
-                  : processes
-                      .filter((process) =>
-                        `${process.pid} ${process.user} ${process.command}`
-                          .toLowerCase()
-                          .includes(query.toLowerCase()),
-                      )
-                      .map((process) => (
-                        <tr key={process.pid}>
-                          <td className="p-3">
-                            <span className="text-white">{process.pid}</span>
-                            <span className="block text-[10px] text-slate-500">
-                              {process.user} · PPID {process.ppid} ·{" "}
-                              {process.elapsed}
-                            </span>
-                            <span className="mt-1 block text-[10px] text-slate-400 md:hidden break-all line-clamp-2">
-                              {process.command}
-                            </span>
-                          </td>
-                          <td className="p-3">
-                            <span className="text-blue-400">
-                              {process.cpu}%
-                            </span>{" "}
-                            /{" "}
-                            <span className="text-purple-400">
-                              {process.memory}%
-                            </span>
-                            <span className="block text-[10px] text-slate-500">
-                              {(process.rssKB / 1024).toFixed(1)} MB
-                            </span>
-                          </td>
-                          <td className="p-3 text-slate-300 max-w-2xl break-all hidden md:table-cell">
-                            {process.command}
-                          </td>
-                          <td className="p-3">
-                            <div className="flex gap-2">
-                              <button
-                                disabled={process.pid <= 1}
-                                onClick={() =>
-                                  onSignalProcess(process.pid, "SIGTERM")
-                                }
-                                className="text-amber-400 disabled:opacity-20"
-                              >
-                                TERM
-                              </button>
-                              {role === "root" && (
+                            </td>
+                            <td className="p-3.5">
+                              <div className="flex flex-wrap gap-1.5">
                                 <button
+                                  type="button"
+                                  onClick={() => onOpenServiceLogs(service.unit)}
+                                  className="glass-btn-ghost rounded-lg px-2 py-1 text-[11px] font-semibold text-[var(--ios-accent)]"
+                                >
+                                  Logs
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onServiceAction(
+                                      service.unit,
+                                      service.active === "active"
+                                        ? "restart"
+                                        : "start",
+                                    )
+                                  }
+                                  className="glass-btn-success rounded-lg px-2 py-1 text-[11px] font-semibold"
+                                >
+                                  {service.active === "active"
+                                    ? "Restart"
+                                    : "Start"}
+                                </button>
+                                {role === "root" && (
+                                  <>
+                                    {service.active === "active" && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          onStopService(service.unit)
+                                        }
+                                        className="glass-btn-danger rounded-lg px-2 py-1 text-[11px] font-semibold"
+                                      >
+                                        Stop
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        onServiceAction(service.unit, "disable")
+                                      }
+                                      className="glass-btn-secondary rounded-lg px-2 py-1 text-[11px] font-semibold text-[var(--ios-warning)]"
+                                    >
+                                      Disable
+                                    </button>
+                                  </>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onServiceAction(service.unit, "enable")
+                                  }
+                                  className="glass-btn-secondary rounded-lg px-2 py-1 text-[11px] font-semibold"
+                                >
+                                  Enable
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                    : processes
+                        .filter((process) =>
+                          `${process.pid} ${process.user} ${process.command}`
+                            .toLowerCase()
+                            .includes(query.toLowerCase()),
+                        )
+                        .map((process) => (
+                          <tr
+                            key={process.pid}
+                            className="transition-colors hover:bg-[var(--glass-nested-hover)]"
+                          >
+                            <td className="p-3.5">
+                              <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                                {process.pid}
+                              </span>
+                              <span className="block text-[10px] text-[var(--text-muted)]">
+                                {process.user} · PPID {process.ppid} ·{" "}
+                                {process.elapsed}
+                              </span>
+                              <span className="mt-1 block text-[10px] text-[var(--text-secondary)] md:hidden break-all line-clamp-2">
+                                {process.command}
+                              </span>
+                            </td>
+                            <td className="p-3.5 tabular-nums">
+                              <span className="font-semibold text-[var(--ios-accent)]">
+                                {process.cpu}%
+                              </span>{" "}
+                              <span className="text-[var(--text-muted)]">/</span>{" "}
+                              <span className="font-semibold text-violet-500">
+                                {process.memory}%
+                              </span>
+                              <span className="block text-[10px] text-[var(--text-muted)]">
+                                {(process.rssKB / 1024).toFixed(1)} MB
+                              </span>
+                            </td>
+                            <td className="p-3.5 text-[var(--text-secondary)] max-w-2xl break-all hidden md:table-cell">
+                              {process.command}
+                            </td>
+                            <td className="p-3.5">
+                              <div className="flex gap-1.5">
+                                <button
+                                  type="button"
                                   disabled={process.pid <= 1}
                                   onClick={() =>
-                                    onSignalProcess(process.pid, "SIGKILL")
+                                    onSignalProcess(process.pid, "SIGTERM")
                                   }
-                                  className="text-red-400 disabled:opacity-20"
+                                  className="glass-btn-secondary rounded-lg px-2.5 py-1 text-[11px] font-semibold text-[var(--ios-warning)] disabled:opacity-30"
                                 >
-                                  KILL
+                                  TERM
                                 </button>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-            </tbody>
-          </table>
+                                {role === "root" && (
+                                  <button
+                                    type="button"
+                                    disabled={process.pid <= 1}
+                                    onClick={() =>
+                                      onSignalProcess(process.pid, "SIGKILL")
+                                    }
+                                    className="glass-btn-danger rounded-lg px-2.5 py-1 text-[11px] font-semibold disabled:opacity-30"
+                                  >
+                                    KILL
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </motion.div>

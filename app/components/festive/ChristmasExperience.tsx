@@ -723,7 +723,6 @@ export function ChristmasExperience() {
           <ChristmasTreeOverlay
             enabled={prefs.snowEnabled}
             musicPlaying={isActivelyPlaying}
-            sfxVolume={prefs.volume}
           />
           <SnowfallCanvas
             enabled={prefs.snowEnabled}

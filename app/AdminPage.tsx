@@ -3039,7 +3039,7 @@ export default function Home() {
   }
 
   return (
-    <div className="app-shell app-grid-bg flex flex-col min-h-screen text-slate-300 font-sans selection:bg-blue-500/30 selection:text-white">
+    <div className="app-shell bg-transparent flex flex-col min-h-screen text-[var(--text-primary)] font-sans selection:bg-[var(--ios-accent-soft)] selection:text-[var(--text-primary)]">
       <AnimatePresence mode="wait">
         {!isAuthenticated ? (
           <LoginScreen
@@ -3065,7 +3065,7 @@ export default function Home() {
             key="dashboard"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="app-shell flex flex-col w-full h-dvh overflow-hidden"
+            className="app-shell bg-transparent flex flex-col w-full h-dvh overflow-hidden"
           >
             <input
               id="file-upload-input"
@@ -3570,7 +3570,7 @@ export default function Home() {
       />
       {extractArchivePath !== null && (
         <div
-          className="fixed inset-0 z-[130] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[130] bg-black/40 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="extract-title"
@@ -3593,19 +3593,19 @@ export default function Home() {
             }
           }}
         >
-          <form onSubmit={(event) => { event.preventDefault(); void submitArchiveExtraction(); }} className="app-modal w-full max-w-md max-h-[85vh] overflow-y-auto p-6 space-y-5">
+          <form onSubmit={(event) => { event.preventDefault(); void submitArchiveExtraction(); }} className="glass-tier-3 app-modal w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl p-6 space-y-5">
             <div>
-              <h3 id="extract-title" className="font-bold text-white">Giải nén tệp</h3>
-              <p id="extract-message" className="mt-2 text-sm leading-6 text-slate-400 break-all">Chọn thư mục đích cho <span className="font-mono">{extractArchivePath}</span>.</p>
+              <h3 id="extract-title" className="font-bold text-[var(--text-primary)]">Giải nén tệp</h3>
+              <p id="extract-message" className="mt-2 text-sm leading-6 text-[var(--text-secondary)] break-all">Chọn thư mục đích cho <span className="font-mono text-[var(--text-primary)]">{extractArchivePath}</span>.</p>
             </div>
-            <label htmlFor="extract-destination" className="block text-xs text-slate-400">
+            <label htmlFor="extract-destination" className="block text-xs font-medium text-[var(--text-secondary)]">
               Giải nén vào
-              <input id="extract-destination" autoFocus required value={extractDestination} onChange={(event) => setExtractDestination(event.target.value)} disabled={extractPending} autoComplete="off" spellCheck={false} className="mt-2 w-full bg-black border border-white/10 rounded px-3 py-2 text-sm text-white font-mono disabled:opacity-40" />
+              <input id="extract-destination" autoFocus required value={extractDestination} onChange={(event) => setExtractDestination(event.target.value)} disabled={extractPending} autoComplete="off" spellCheck={false} className="glass-input mt-2 w-full rounded-xl px-3 py-2 text-sm text-[var(--text-primary)] font-mono disabled:opacity-40" />
             </label>
-            {extractError && <p role="alert" className="text-sm text-rose-400 break-words">{extractError}</p>}
+            {extractError && <p role="alert" className="text-sm text-[var(--ios-danger)] break-words">{extractError}</p>}
             <div className="flex justify-end gap-2">
-              <button type="button" disabled={extractPending} onClick={() => { if (!extractingPathsRef.current.has(extractArchivePath)) setExtractArchivePath(null); }} className="px-4 py-2 text-xs border border-white/10 rounded disabled:opacity-30">Hủy</button>
-              <button type="submit" disabled={extractPending || !extractDestination.trim()} className="px-4 py-2 text-xs font-bold rounded bg-sky-500 text-black disabled:opacity-30">{extractPending ? "Đang giải nén..." : "Giải nén"}</button>
+              <button type="button" disabled={extractPending} onClick={() => { if (!extractingPathsRef.current.has(extractArchivePath)) setExtractArchivePath(null); }} className="glass-btn-secondary px-4 py-2 text-xs rounded-xl disabled:opacity-30">Hủy</button>
+              <button type="submit" disabled={extractPending || !extractDestination.trim()} className="glass-btn-primary px-4 py-2 text-xs font-semibold rounded-xl disabled:opacity-30">{extractPending ? "Đang giải nén..." : "Giải nén"}</button>
             </div>
           </form>
         </div>

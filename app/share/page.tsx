@@ -3,6 +3,7 @@
 import { ChangeEvent, DragEvent, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, Clipboard, Download, FileText, FileUp, Globe, KeyRound, LockKeyhole, RotateCcw, Send, ShieldCheck, Sparkles, Timer, Trash2, Upload } from "lucide-react";
 import { ApiError, apiClient } from "@/lib/client/api";
+import { UiThemeToggle } from "@/app/components/UiThemeToggle";
 import { InstallShareButton } from "./install-share-button";
 
 type UploadSession = { code: string; uploadToken: string; name: string; size: number };
@@ -489,6 +490,7 @@ export default function QuickSharePage() {
         <b><Timer />Công khai 60p · Mã 24h</b>
         <b><ShieldCheck />Tối đa 2 GB</b>
         <InstallShareButton />
+        <UiThemeToggle compact className="[&_svg]:!w-3.5 [&_svg]:!text-current" />
       </div>
     </header>
 

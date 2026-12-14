@@ -1,5 +1,6 @@
 import { useEffect, useState, type PointerEvent } from "react";
 import { getVietnamClock } from "@/lib/vietnam-clock";
+import { UiThemeToggle } from "@/app/components/UiThemeToggle";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Database,
@@ -46,43 +47,67 @@ export function Header({ socketStatus, activeTab, onToggleSidebar, onLogout }: H
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
   }, []);
+  const socketTone =
+    socketStatus === "connected"
+      ? "text-[var(--ios-success)]"
+      : socketStatus === "connecting"
+        ? "text-[var(--ios-warning)]"
+        : socketStatus === "error"
+          ? "text-[var(--ios-danger)]"
+          : "text-[var(--text-secondary)]";
+
   return (
-    <header className="app-topbar h-14 sm:h-16 border-b flex items-center justify-between px-3 sm:px-6 shrink-0 z-50">
-      <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-        <button onClick={onToggleSidebar} aria-label="Mở hoặc đóng thanh điều hướng" className="p-2 text-slate-400 hover:text-white rounded-lg border border-transparent hover:border-white/10 hover:bg-white/5 transition">
+    <header className="app-topbar glass-tier-3 h-14 sm:h-15 md:mx-3 md:mt-2.5 md:rounded-2xl border-b md:border border-[var(--glass-hairline)] flex items-center justify-between px-3 sm:px-5 shrink-0 z-50">
+      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+        <button
+          onClick={onToggleSidebar}
+          aria-label="Mở hoặc đóng thanh điều hướng"
+          className="glass-btn-ghost p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-xl transition cursor-pointer"
+        >
           <Menu className="w-4 h-4" />
         </button>
         <div className="relative hidden sm:block">
-          <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-          <div className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-30" />
+          <div className="w-2.5 h-2.5 rounded-full bg-[var(--ios-success)]" />
+          <div className="absolute inset-0 rounded-full bg-[var(--ios-success)] animate-ping opacity-30" />
         </div>
-        <h1 className="text-xs sm:text-sm font-bold tracking-tight text-white flex items-center gap-2 truncate sm:overflow-visible">
+        <h1 className="text-xs sm:text-sm font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2 truncate sm:overflow-visible">
           <span className="hidden sm:inline festive-brand-title">NodeShell</span> Control
-          <span className="sm:hidden text-sky-400 font-semibold">· {tabTitles[activeTab]}</span>
-          <span className="hidden sm:inline rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[8px] text-slate-500 font-mono font-normal">v1.1</span>
+          <span className="sm:hidden text-[var(--ios-accent)] font-semibold">· {tabTitles[activeTab]}</span>
+          <span className="hidden sm:inline glass-badge px-2 py-0.5 text-[9px] text-[var(--text-muted)] font-mono font-normal">v1.1</span>
         </h1>
       </div>
-      <div className="flex items-center gap-2 sm:gap-4 xl:gap-8 min-w-0">
-        <div className="text-right leading-tight font-mono whitespace-nowrap" aria-label={clock ? `Giờ Việt Nam ${clock.time}, ngày ${clock.solar}, âm lịch ${clock.lunar}` : "Giờ Việt Nam"}>
-          <p className="text-[10px] sm:text-xs font-semibold text-sky-300">{clock ? `${clock.time} · ${clock.solar}` : "--:--:-- · --/--/----"} <span className="hidden sm:inline text-slate-500">GMT+7</span></p>
-          <p className="text-[9px] sm:text-[10px] text-slate-400">Âm lịch: {clock?.lunar ?? "--/--/----"}</p>
+      <div className="flex items-center gap-2 sm:gap-3.5 xl:gap-6 min-w-0">
+        <div
+          className="text-right leading-tight font-mono whitespace-nowrap"
+          aria-label={clock ? `Giờ Việt Nam ${clock.time}, ngày ${clock.solar}, âm lịch ${clock.lunar}` : "Giờ Việt Nam"}
+        >
+          <p className="text-[10px] sm:text-xs font-semibold text-[var(--text-primary)]">
+            {clock ? `${clock.time} · ${clock.solar}` : "--:--:-- · --/--/----"}{" "}
+            <span className="hidden sm:inline text-[var(--text-muted)]">GMT+7</span>
+          </p>
+          <p className="text-[9px] sm:text-[10px] text-[var(--text-secondary)]">Âm lịch: {clock?.lunar ?? "--/--/----"}</p>
         </div>
-        <div className="hidden xl:flex items-center gap-6">
+        <div className="hidden xl:flex items-center gap-5">
           <div className="text-right">
-            <p className="text-[9px] uppercase text-slate-500 leading-none mb-1">Cơ sở dữ liệu</p>
-            <p className="text-xs font-mono text-blue-400 font-semibold uppercase">SQLite Đang Hoạt Động</p>
+            <p className="text-[9px] uppercase text-[var(--text-muted)] leading-none mb-1">Cơ sở dữ liệu</p>
+            <p className="text-xs font-mono text-[var(--ios-accent)] font-semibold uppercase">SQLite Đang Hoạt Động</p>
           </div>
-          <div className="h-8 w-[1px] bg-white/10" />
+          <div className="h-8 w-[1px] bg-[var(--glass-hairline)]" />
           <div className="text-right">
-            <p className="text-[9px] uppercase text-slate-500 leading-none mb-1">Trạng thái kết nối</p>
-            <p className="text-xs font-mono text-emerald-400 font-semibold uppercase flex items-center gap-1">
+            <p className="text-[9px] uppercase text-[var(--text-muted)] leading-none mb-1">Trạng thái kết nối</p>
+            <p className={`text-xs font-mono font-semibold uppercase flex items-center gap-1.5 ${socketTone}`}>
               <StatusDot status={socketStatus} />
               {socketStatus === "connected" ? "ĐÃ KẾT NỐI" : socketStatus === "connecting" ? "ĐANG KẾT NỐI" : socketStatus === "error" ? "LỖI KẾT NỐI" : "SẴN SÀNG"}
             </p>
           </div>
         </div>
-        <button onClick={onLogout} className="px-3 sm:px-4 py-2 bg-rose-500/8 hover:bg-rose-500/15 text-rose-300 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-rose-500/20 transition-colors cursor-pointer">
-          <span className="hidden sm:inline">Chấm dứt phiên</span><span className="sm:hidden">Thoát</span>
+        <UiThemeToggle compact />
+        <button
+          onClick={onLogout}
+          className="glass-btn-danger px-3 sm:px-4 py-1.5 sm:py-2 text-[10px] font-bold uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
+        >
+          <span className="hidden sm:inline">Chấm dứt phiên</span>
+          <span className="sm:hidden">Thoát</span>
         </button>
       </div>
     </header>
@@ -129,31 +154,94 @@ export function Sidebar({ open, width, activeTab, role, metrics, logs, onSelectT
   return (
     <AnimatePresence initial={false}>
       {open && (
-        <motion.aside initial={{ width: 0, opacity: 0 }} animate={{ width, opacity: 1 }} exit={{ width: 0, opacity: 0 }} className="app-sidebar relative border-r flex flex-col h-full shrink-0 overflow-y-auto overscroll-contain">
-          <div className="p-3 border-b border-white/10">
-            <h3 className="app-kicker mb-3 px-2">Workspace</h3>
-            <nav className="space-y-1.5">
-              {navigation.filter((item) => !item.restricted || privileged).map(({ tab, label, icon: Icon }) => (
-                <button key={tab} onClick={() => onSelectTab(tab)} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs font-semibold uppercase tracking-wider transition cursor-pointer border ${activeTab === tab ? tab === "sqlite" ? "bg-emerald-500/10 text-emerald-300 border-emerald-400/20 shadow-[inset_3px_0_0_#34d399]" : "bg-sky-500/10 text-sky-300 border-sky-400/20 shadow-[inset_3px_0_0_#38bdf8]" : "text-slate-400 border-transparent hover:bg-white/5 hover:text-white"}`}>
-                  <Icon className="w-4 h-4 shrink-0" /><span>{label}</span>
-                </button>
-              ))}
+        <motion.aside
+          initial={{ width: 0, opacity: 0 }}
+          animate={{ width, opacity: 1 }}
+          exit={{ width: 0, opacity: 0 }}
+          className="app-sidebar glass-tier-1 relative border-r border-[var(--glass-hairline)] md:ml-3 md:my-2.5 md:h-[calc(100%-1.25rem)] md:rounded-2xl md:border flex flex-col h-full shrink-0 overflow-y-auto overscroll-contain"
+        >
+          <div className="p-3 border-b border-[var(--glass-hairline)]">
+            <h3 className="app-kicker mb-2.5 px-2.5">Workspace</h3>
+            <nav className="space-y-1">
+              {navigation.filter((item) => !item.restricted || privileged).map(({ tab, label, icon: Icon }) => {
+                const isActive = activeTab === tab;
+                const activeClasses =
+                  tab === "sqlite"
+                    ? "bg-[color-mix(in_srgb,var(--ios-success)_14%,transparent)] text-[var(--ios-success)] border-[color-mix(in_srgb,var(--ios-success)_32%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_14px_rgba(0,0,0,0.08)]"
+                    : "bg-[var(--ios-accent-soft)] text-[var(--ios-accent)] border-[color-mix(in_srgb,var(--ios-accent)_32%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_14px_rgba(0,0,0,0.08)]";
+                return (
+                  <button
+                    key={tab}
+                    onClick={() => onSelectTab(tab)}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition cursor-pointer border ${
+                      isActive
+                        ? activeClasses
+                        : "text-[var(--text-secondary)] border-transparent hover:bg-[var(--glass-nested-hover)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </button>
+                );
+              })}
             </nav>
           </div>
-          <div className="p-4 border-b border-white/10 space-y-3">
-            <div className="flex items-center justify-between"><h3 className="app-kicker">Tài nguyên</h3><span className={`text-[9px] font-mono ${metrics.unavailable ? "text-amber-400" : "text-emerald-400"}`}>{metrics.unavailable ? "STALE" : "LIVE"}</span></div>
-            <Metric label="Tải CPU" value={metrics.cpuPercent === null ? "Chưa có dữ liệu" : `${metrics.cpuPercent}%`} percent={metrics.cpuPercent ?? 0} barClass="bg-gradient-to-r from-sky-500 to-cyan-300" />
-            <Metric label="Sử dụng Bộ nhớ" value={metrics.memUsedMB === null ? "Chưa có dữ liệu" : `${metrics.memUsedMB}MB / ${metrics.memTotalMB}MB`} percent={metrics.memPercent ?? 0} barClass="bg-gradient-to-r from-violet-500 to-fuchsia-400" />
-            <Metric label="Dung lượng ổ đĩa" value={metrics.diskUsedGB === null ? "Chưa có dữ liệu" : `${metrics.diskUsedGB}GB / ${metrics.diskTotalGB}GB`} percent={metrics.diskPercent ?? 0} barClass={(metrics.diskPercent ?? 0) >= 90 ? "bg-red-500" : (metrics.diskPercent ?? 0) >= 75 ? "bg-amber-500" : "bg-emerald-500"} />
+          <div className="p-4 border-b border-[var(--glass-hairline)] space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="app-kicker">Tài nguyên</h3>
+              <span
+                className={`glass-badge px-2 py-0.5 text-[9px] font-mono font-semibold ${
+                  metrics.unavailable ? "text-[var(--ios-warning)]" : "text-[var(--ios-success)]"
+                }`}
+              >
+                {metrics.unavailable ? "STALE" : "LIVE"}
+              </span>
+            </div>
+            <Metric
+              label="Tải CPU"
+              value={metrics.cpuPercent === null ? "Chưa có dữ liệu" : `${metrics.cpuPercent}%`}
+              percent={metrics.cpuPercent ?? 0}
+              barClass="bg-gradient-to-r from-sky-500 to-cyan-400"
+            />
+            <Metric
+              label="Sử dụng Bộ nhớ"
+              value={metrics.memUsedMB === null ? "Chưa có dữ liệu" : `${metrics.memUsedMB}MB / ${metrics.memTotalMB}MB`}
+              percent={metrics.memPercent ?? 0}
+              barClass="bg-gradient-to-r from-violet-500 to-fuchsia-400"
+            />
+            <Metric
+              label="Dung lượng ổ đĩa"
+              value={metrics.diskUsedGB === null ? "Chưa có dữ liệu" : `${metrics.diskUsedGB}GB / ${metrics.diskTotalGB}GB`}
+              percent={metrics.diskPercent ?? 0}
+              barClass={(metrics.diskPercent ?? 0) >= 90 ? "bg-rose-500" : (metrics.diskPercent ?? 0) >= 75 ? "bg-amber-500" : "bg-emerald-500"}
+            />
           </div>
           <div className="p-4 pb-8 md:pb-4 mt-auto">
             <h3 className="app-kicker mb-3">Hoạt động gần đây</h3>
-            <div className="space-y-3 font-mono text-[11px] leading-relaxed">
-              {logs.slice(0, 3).map((log) => <div key={log.id} className="border-b border-white/5 pb-2 last:border-0 last:pb-0"><p className="text-slate-400 text-[10px]">{new Date(log.timestamp).toLocaleTimeString()}</p><p className="text-slate-500 truncate">IP: <span className="text-blue-400">{log.ip}</span> • {log.event.includes("fail") ? <span className="text-red-400 font-bold">LỖI</span> : <span className="text-emerald-400 font-bold">OK</span>}</p></div>)}
-              {logs.length === 0 && <p className="text-slate-600 italic">Chưa ghi nhận lượt kết nối nào.</p>}
+            <div className="space-y-2.5 font-mono text-[11px] leading-relaxed">
+              {logs.slice(0, 3).map((log) => (
+                <div key={log.id} className="border-b border-[var(--glass-hairline)] pb-2 last:border-0 last:pb-0">
+                  <p className="text-[var(--text-muted)] text-[10px]">{new Date(log.timestamp).toLocaleTimeString()}</p>
+                  <p className="text-[var(--text-secondary)] truncate">
+                    IP: <span className="text-[var(--ios-accent)]">{log.ip}</span> •{" "}
+                    {log.event.includes("fail") ? (
+                      <span className="text-[var(--ios-danger)] font-bold">LỖI</span>
+                    ) : (
+                      <span className="text-[var(--ios-success)] font-bold">OK</span>
+                    )}
+                  </p>
+                </div>
+              ))}
+              {logs.length === 0 && <p className="text-[var(--text-muted)] italic">Chưa ghi nhận lượt kết nối nào.</p>}
             </div>
           </div>
-          <div role="separator" aria-label="Thay đổi chiều rộng thanh điều hướng" aria-orientation="vertical" onPointerDown={onStartResize} className="sidebar-resizer right-0" />
+          <div
+            role="separator"
+            aria-label="Thay đổi chiều rộng thanh điều hướng"
+            aria-orientation="vertical"
+            onPointerDown={onStartResize}
+            className="sidebar-resizer right-0"
+          />
         </motion.aside>
       )}
     </AnimatePresence>
@@ -161,11 +249,27 @@ export function Sidebar({ open, width, activeTab, role, metrics, logs, onSelectT
 }
 
 function Metric({ label, value, percent, barClass }: { label: string; value: string; percent: number; barClass: string }) {
-  return <div className="rounded-xl border border-white/8 bg-white/[0.025] p-3"><div className="flex justify-between items-end mb-1.5"><label className="text-[9px] uppercase font-bold text-slate-500">{label}</label><span className="text-xs font-mono text-white">{value}</span></div><div className="metric-track h-1.5 w-full rounded-full overflow-hidden"><div className={`h-full transition-all duration-500 ${barClass}`} style={{ width: `${percent}%` }} /></div></div>;
+  return (
+    <div className="glass-nested rounded-2xl border border-[var(--glass-hairline)] p-3">
+      <div className="flex justify-between items-end mb-1.5 gap-2">
+        <label className="text-[9px] uppercase font-bold text-[var(--text-muted)]">{label}</label>
+        <span className="text-xs font-mono font-semibold text-[var(--text-primary)]">{value}</span>
+      </div>
+      <div className="metric-track h-1.5 w-full rounded-full overflow-hidden">
+        <div className={`h-full rounded-full transition-all duration-500 ${barClass}`} style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  );
 }
 
 export function MobileBackdrop({ open, onClose }: { open: boolean; onClose: () => void }) {
-  return open ? <button aria-label="Đóng thanh điều hướng" onClick={onClose} className="fixed inset-x-0 top-14 bottom-[calc(3.75rem+env(safe-area-inset-bottom,0px))] z-30 bg-black/60 backdrop-blur-sm md:hidden" /> : null;
+  return open ? (
+    <button
+      aria-label="Đóng thanh điều hướng"
+      onClick={onClose}
+      className="fixed inset-x-0 top-14 bottom-[calc(3.75rem+env(safe-area-inset-bottom,0px))] z-30 bg-black/35 md:hidden"
+    />
+  ) : null;
 }
 
 interface MobileBottomNavProps {
@@ -194,7 +298,7 @@ export function MobileBottomNav({ activeTab, role, sidebarOpen, onSelectTab, onT
   const inMore = !items.some((item) => item.tab === activeTab);
 
   return (
-    <nav aria-label="Điều hướng di động" className="mobile-bottom-nav md:hidden">
+    <nav aria-label="Điều hướng di động" className="mobile-bottom-nav glass-tier-3 md:hidden">
       {items.map(({ tab, label, icon: Icon }) => {
         const active = activeTab === tab && !sidebarOpen;
         return (
@@ -223,9 +327,37 @@ export function MobileBottomNav({ activeTab, role, sidebarOpen, onSelectTab, onT
 }
 
 export function Footer({ socketStatus }: { socketStatus: SocketStatus }) {
-  return <footer className="status-footer hidden md:flex h-8 border-t items-center justify-between px-3 sm:px-6 shrink-0 text-[9px] sm:text-[10px] font-mono text-slate-500 uppercase tracking-widest z-50 select-none"><div className="flex gap-6"><span className="flex items-center gap-1.5"><StatusDot status={socketStatus} />Socket.io: {socketStatus === "connected" ? "Kết nối" : socketStatus === "connecting" ? "Đang nối" : socketStatus === "error" ? "Lỗi" : "Sẵn sàng"}</span><span className="hidden sm:inline">Bộ nhớ đệm: 1024kb</span><span className="hidden md:inline text-slate-400">Node-PTY: Hoạt động</span></div><div className="flex gap-6"><span>Cổng: 3000</span><span className="hidden sm:inline">Máy chủ: 127.0.0.1</span><span className="text-slate-400">UTF-8</span></div></footer>;
+  return (
+    <footer className="status-footer glass-nested hidden md:flex h-8 border-t border-[var(--glass-hairline)] items-center justify-between px-3 sm:px-6 shrink-0 text-[9px] sm:text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest z-40 select-none">
+      <div className="flex gap-6">
+        <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+          <StatusDot status={socketStatus} />
+          Socket.io: {socketStatus === "connected" ? "Kết nối" : socketStatus === "connecting" ? "Đang nối" : socketStatus === "error" ? "Lỗi" : "Sẵn sàng"}
+        </span>
+        <span className="hidden sm:inline">Bộ nhớ đệm: 1024kb</span>
+        <span className="hidden md:inline text-[var(--text-secondary)]">Node-PTY: Hoạt động</span>
+      </div>
+      <div className="flex gap-6">
+        <span>Cổng: 3000</span>
+        <span className="hidden sm:inline">Máy chủ: 127.0.0.1</span>
+        <span className="text-[var(--text-secondary)]">UTF-8</span>
+      </div>
+    </footer>
+  );
 }
 
 function StatusDot({ status }: { status: SocketStatus }) {
-  return <span className={`w-1.5 h-1.5 rounded-full inline-block ${status === "connected" ? "bg-emerald-400" : status === "connecting" ? "bg-amber-400 animate-pulse" : status === "error" ? "bg-rose-400" : "bg-slate-500"}`} />;
+  return (
+    <span
+      className={`w-1.5 h-1.5 rounded-full inline-block ${
+        status === "connected"
+          ? "bg-[var(--ios-success)]"
+          : status === "connecting"
+            ? "bg-[var(--ios-warning)] animate-pulse"
+            : status === "error"
+              ? "bg-[var(--ios-danger)]"
+              : "bg-[var(--text-muted)]"
+      }`}
+    />
+  );
 }

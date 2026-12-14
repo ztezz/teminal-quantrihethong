@@ -130,19 +130,19 @@ export function SqlConsoleTabs({ database, sql, setSql, objects, loading, onRun 
   };
 
   return <>
-    <div className="flex items-center overflow-x-auto border-b border-white/10 bg-black/20 px-2 pt-2">
-      {tabs.map((tab) => <div key={tab.id} className={`group flex shrink-0 items-center rounded-t border border-b-0 px-2 py-1.5 text-[10px] ${tab.id === activeId ? "border-emerald-500/30 bg-[#070908] text-emerald-200" : "border-transparent text-slate-500"}`}>
+    <div className="flex items-center gap-1 overflow-x-auto border-b border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] px-2 pt-2">
+      {tabs.map((tab) => <div key={tab.id} className={`glass-nested group flex shrink-0 items-center rounded-t-xl border border-b-0 px-2.5 py-1.5 text-[11px] transition-colors ${tab.id === activeId ? "border-[var(--ios-accent)]/35 bg-[var(--ios-accent-soft)] font-semibold text-[var(--ios-accent)]" : "border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--glass-nested-hover)] hover:text-[var(--text-primary)]"}`}>
         <button type="button" onClick={() => activate(tab)} onDoubleClick={() => rename(tab)} title="Nhấp đúp để đổi tên" className="max-w-32 truncate">{tab.name}{tab.sql !== tab.savedSql ? " *" : ""}</button>
-        <button type="button" onClick={() => close(tab)} aria-label={`Đóng ${tab.name}`} className="ml-2 text-slate-600 hover:text-red-400"><X className="h-3 w-3" /></button>
+        <button type="button" onClick={() => close(tab)} aria-label={`Đóng ${tab.name}`} className="ml-2 text-[var(--text-muted)] transition-colors hover:text-[var(--ios-danger)]"><X className="h-3 w-3" /></button>
       </div>)}
-      <button type="button" onClick={add} disabled={tabs.length >= 10} title="Tab SQL mới" className="mb-1 ml-1 p-1.5 text-slate-500 hover:text-emerald-300 disabled:opacity-30"><Plus className="h-3.5 w-3.5" /></button>
+      <button type="button" onClick={add} disabled={tabs.length >= 10} title="Tab SQL mới" className="mb-1 ml-1 rounded-lg p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--glass-nested-hover)] hover:text-[var(--ios-accent)] disabled:opacity-30"><Plus className="h-3.5 w-3.5" /></button>
     </div>
-    <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-3 py-2">
-      <input list="sqlite-object-suggestions" value={suggestion} onChange={(event) => setSuggestion(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); insertSuggestion(); } }} placeholder="Chèn table / object..." className="min-w-44 flex-1 rounded border border-white/10 bg-black px-2 py-1.5 text-[10px]" />
+    <div className="flex flex-wrap items-center gap-2 border-b border-[var(--glass-hairline)] px-3 py-2">
+      <input list="sqlite-object-suggestions" value={suggestion} onChange={(event) => setSuggestion(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); insertSuggestion(); } }} placeholder="Chèn table / object..." className="glass-input min-w-44 flex-1 px-2.5 py-1.5 text-xs" />
       <datalist id="sqlite-object-suggestions">{objects.map((object) => <option key={`${object.type}:${object.name}`} value={object.name}>{object.type}</option>)}</datalist>
-      <button type="button" onClick={insertSuggestion} disabled={!suggestion} className="rounded border border-white/10 px-2 py-1.5 text-[10px] disabled:opacity-30">Chèn</button>
-      <button type="button" onClick={() => updateSql(formatSql(sql))} disabled={!sql.trim()} className="rounded border border-white/10 px-2 py-1.5 text-[10px] disabled:opacity-30"><Braces className="mr-1 inline h-3 w-3" />Format SQL</button>
+      <button type="button" onClick={insertSuggestion} disabled={!suggestion} className="glass-btn-secondary px-2.5 py-1.5 text-xs disabled:opacity-30">Chèn</button>
+      <button type="button" onClick={() => updateSql(formatSql(sql))} disabled={!sql.trim()} className="glass-btn-secondary px-2.5 py-1.5 text-xs disabled:opacity-30"><Braces className="mr-1 inline h-3 w-3" />Format SQL</button>
     </div>
-    <textarea value={sql} onChange={(event) => updateSql(event.target.value)} onKeyDown={(event) => { if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); run(); } }} spellCheck={false} aria-keyshortcuts="Control+Enter Meta+Enter" className="w-full min-h-52 p-4 resize-y bg-[#070908] text-emerald-200 font-mono text-xs outline-none" />
+    <textarea value={sql} onChange={(event) => updateSql(event.target.value)} onKeyDown={(event) => { if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); run(); } }} spellCheck={false} aria-keyshortcuts="Control+Enter Meta+Enter" className="glass-input w-full min-h-52 p-4 resize-y !rounded-none !border-0 font-mono text-xs text-[var(--text-primary)] outline-none" />
   </>;
 }

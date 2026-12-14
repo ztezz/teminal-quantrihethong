@@ -46,5 +46,18 @@ export function OnlyOfficeEditor({ filePath }: OnlyOfficeEditorProps) {
     return () => { cancelled = true; editor?.destroyEditor(); script?.remove(); };
   }, [containerId, filePath]);
 
-  return <div className="relative h-full min-h-[65vh] bg-slate-950"><div id={containerId} className="h-full w-full" />{(status || error) && <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-slate-500">{error || status}</div>}</div>;
+  return (
+    <div className="relative h-full min-h-[65vh] bg-[var(--glass-nested-bg)]">
+      <div id={containerId} className="h-full w-full" />
+      {(status || error) && (
+        <div
+          className={`absolute inset-0 grid place-items-center p-6 text-center text-sm ${
+            error ? "text-[var(--ios-danger)]" : "text-[var(--text-secondary)]"
+          }`}
+        >
+          {error || status}
+        </div>
+      )}
+    </div>
+  );
 }

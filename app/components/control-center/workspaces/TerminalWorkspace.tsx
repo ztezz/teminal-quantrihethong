@@ -91,14 +91,16 @@ export function TerminalWorkspace({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className={`w-full h-full min-h-0 flex flex-col bg-[#030609] fullscreen:p-2 fullscreen:sm:p-4 ${minimal ? "p-2" : "p-3 sm:p-6"}`}
+      className={`workspace-screen w-full h-full min-h-0 flex flex-col fullscreen:bg-[var(--app-bg)] fullscreen:p-2 fullscreen:sm:p-4 ${minimal ? "p-2" : "p-3 sm:p-6"}`}
     >
-      <div role="toolbar" aria-label="Chế độ hiển thị terminal" className="flex flex-wrap items-center justify-end gap-2 pb-2 shrink-0">
+      <div role="toolbar" aria-label="Chế độ hiển thị terminal" className="flex flex-wrap items-center justify-end gap-2 pb-2.5 shrink-0">
         <button
           type="button"
           onClick={() => setMinimal((previous) => !previous)}
           aria-pressed={minimal}
-          className="flex min-h-11 items-center gap-2 rounded-lg border border-white/10 bg-[#111116] px-3 text-xs text-slate-300 hover:bg-[#1c1c24] focus-visible:outline-2 focus-visible:outline-blue-500 cursor-pointer"
+          className={`flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-xs font-semibold cursor-pointer ${
+            minimal ? "glass-btn-primary" : "glass-btn-secondary"
+          }`}
           title={minimal ? "Khôi phục giao diện đầy đủ" : "Ẩn lệnh nhanh, hướng dẫn và điều khiển phụ"}
         >
           {minimal ? <PanelTopOpen aria-hidden="true" className="h-4 w-4" /> : <PanelTopClose aria-hidden="true" className="h-4 w-4" />}
@@ -109,125 +111,102 @@ export function TerminalWorkspace({
           onClick={toggleFullscreen}
           aria-pressed={fullscreen}
           disabled={fullscreenPending}
-          className="flex min-h-11 items-center gap-2 rounded-lg border border-white/10 bg-[#111116] px-3 text-xs text-slate-300 hover:bg-[#1c1c24] focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50 disabled:cursor-wait cursor-pointer"
+          className={`flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-xs font-semibold disabled:opacity-50 disabled:cursor-wait cursor-pointer ${
+            fullscreen ? "glass-btn-primary" : "glass-btn-secondary"
+          }`}
           title={fullscreen ? "Thoát toàn màn hình (Esc)" : "Mở toàn màn hình terminal"}
         >
           {fullscreen ? <Minimize aria-hidden="true" className="h-4 w-4" /> : <Maximize aria-hidden="true" className="h-4 w-4" />}
           {fullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
         </button>
       </div>
-      {displayError && <p role="alert" className="mb-2 shrink-0 text-xs text-amber-400">{displayError}</p>}
-      {/* Quick Commands & Info Header Bar */}
-      <div className={`app-panel ${minimal ? "hidden" : "flex"} flex-col sm:flex-row items-start sm:items-center justify-between border-b-0 rounded-b-none px-4 py-3 gap-3 shrink-0`}>
-        <div className="flex items-center gap-2 font-mono text-xs text-white">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Phiên dòng lệnh chuẩn (tty)</span>
-        </div>
+      {displayError && (
+        <p role="alert" className="glass-tier-2 mb-2.5 shrink-0 rounded-xl border-amber-500/28 bg-amber-500/12 px-3 py-2 text-xs font-medium text-[var(--ios-warning)]">
+          {displayError}
+        </p>
+      )}
 
-        {/* Quick Commands Selector */}
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <span className="text-[10px] uppercase font-bold text-slate-500 font-mono whitespace-nowrap">
-            Lệnh nhanh:
-          </span>
-          <select
-            onChange={(event) => {
-              const value = event.target.value;
-              if (value) {
-                onInsertCommand(value);
-                event.target.value = "";
-              }
-            }}
-            className="w-full sm:w-64 bg-black hover:bg-[#111116] border border-white/10 hover:border-white/20 text-xs font-mono text-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-blue-500 transition cursor-pointer"
-            defaultValue=""
-            id="select-quick-commands"
-          >
-            <option value="" disabled>
-              -- Chọn lệnh nhanh --
-            </option>
-            <optgroup
-              label="Hệ Thống & Tài Nguyên"
-              className="text-slate-400 bg-[#0d0d12]"
-            >
-              <option value="top" className="text-white">
-                top (Giám sát quy trình)
-              </option>
-              <option value="nano" className="text-white">
-                nano (Mở trình chỉnh sửa)
-              </option>
-              <option value="df -h" className="text-white">
-                df -h (Xem dung lượng đĩa)
-              </option>
-              <option value="free -m" className="text-white">
-                free -m (Xem RAM trống)
-              </option>
-              <option value="uname -a" className="text-white">
-                uname -a (Thông tin kernel)
-              </option>
-              <option value="uptime" className="text-white">
-                uptime (Thời gian hoạt động)
-              </option>
-            </optgroup>
-            <optgroup
-              label="Tệp Tin & Thư Mục"
-              className="text-slate-400 bg-[#0d0d12]"
-            >
-              <option value="ls -la" className="text-white">
-                ls -la (Liệt kê tệp chi tiết)
-              </option>
-              <option value="pwd" className="text-white">
-                pwd (Đường dẫn hiện tại)
-              </option>
-            </optgroup>
-            <optgroup
-              label="Mạng & Kết Nối"
-              className="text-slate-400 bg-[#0d0d12]"
-            >
-              <option value="ping -c 4 google.com" className="text-white">
-                ping -c 4 google.com (Kiểm tra mạng)
-              </option>
-              <option value="ifconfig" className="text-white">
-                ifconfig (Cấu hình mạng)
-              </option>
-              <option value="netstat -tuln" className="text-white">
-                netstat -tuln (Cổng đang mở)
-              </option>
-            </optgroup>
-            <optgroup
-              label="Phát Triển & Quản Lý"
-              className="text-slate-400 bg-[#0d0d12]"
-            >
-              <option value="node -v" className="text-white">
-                node -v (Phiên bản Node.js)
-              </option>
-              <option value="npm -v" className="text-white">
-                npm -v (Phiên bản NPM)
-              </option>
-              <option value="git status" className="text-white">
-                git status (Trạng thái Git)
-              </option>
-            </optgroup>
-          </select>
-        </div>
-      </div>
-
-      {/* Terminal wrapper */}
-      <div className={`flex-1 min-h-0 rounded-b-2xl bg-[#030609] border border-white/10 overflow-hidden relative p-2 sm:p-4 shadow-[0_24px_70px_rgba(0,0,0,0.35)] ${minimal ? "rounded-t-2xl" : ""}`}>
+      {/* Liquid Glass Terminal Window Frame */}
+      <div className="glass-tier-2 flex-1 min-h-0 flex flex-col rounded-2xl overflow-hidden shadow-2xl">
+        {/* macOS / iOS Refined Titlebar & Quick Commands */}
         <div
-          ref={terminalRef}
-          className="w-full h-full [&_.xterm-viewport]:!overflow-y-auto"
-          title="Chuột phải: sao chép vùng chọn hoặc dán | Ctrl+Shift+C / Ctrl+Shift+V"
-        />
+          className={`${minimal ? "hidden" : "flex"} flex-col sm:flex-row items-start sm:items-center justify-between border-b border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] px-4 py-3 gap-3 shrink-0`}
+        >
+          <div className="flex items-center gap-3 font-mono text-xs text-[var(--text-primary)]">
+            <span aria-hidden="true" className="hidden sm:inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57] shadow-inner" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e] shadow-inner" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#28c840] shadow-inner" />
+            </span>
+            <span className="h-2 w-2 rounded-full bg-[var(--ios-success)] animate-pulse" />
+            <span className="font-semibold">Phiên dòng lệnh chuẩn (tty)</span>
+          </div>
+
+          {/* Quick Commands Selector */}
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <span className="text-[10px] uppercase font-bold text-[var(--text-muted)] font-mono whitespace-nowrap">
+              Lệnh nhanh:
+            </span>
+            <select
+              onChange={(event) => {
+                const value = event.target.value;
+                if (value) {
+                  onInsertCommand(value);
+                  event.target.value = "";
+                }
+              }}
+              className="glass-input w-full sm:w-64 rounded-xl px-2.5 py-1.5 text-xs font-mono text-[var(--text-primary)] cursor-pointer"
+              defaultValue=""
+              id="select-quick-commands"
+            >
+              <option value="" disabled>
+                -- Chọn lệnh nhanh --
+              </option>
+              <optgroup label="Hệ Thống & Tài Nguyên">
+                <option value="top">top (Giám sát quy trình)</option>
+                <option value="nano">nano (Mở trình chỉnh sửa)</option>
+                <option value="df -h">df -h (Xem dung lượng đĩa)</option>
+                <option value="free -m">free -m (Xem RAM trống)</option>
+                <option value="uname -a">uname -a (Thông tin kernel)</option>
+                <option value="uptime">uptime (Thời gian hoạt động)</option>
+              </optgroup>
+              <optgroup label="Tệp Tin & Thư Mục">
+                <option value="ls -la">ls -la (Liệt kê tệp chi tiết)</option>
+                <option value="pwd">pwd (Đường dẫn hiện tại)</option>
+              </optgroup>
+              <optgroup label="Mạng & Kết Nối">
+                <option value="ping -c 4 google.com">ping -c 4 google.com (Kiểm tra mạng)</option>
+                <option value="ifconfig">ifconfig (Cấu hình mạng)</option>
+                <option value="netstat -tuln">netstat -tuln (Cổng đang mở)</option>
+              </optgroup>
+              <optgroup label="Phát Triển & Quản Lý">
+                <option value="node -v">node -v (Phiên bản Node.js)</option>
+                <option value="npm -v">npm -v (Phiên bản NPM)</option>
+                <option value="git status">git status (Trạng thái Git)</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        {/* xterm.js Viewport (preserves configured terminal theme & ANSI legibility) */}
+        <div className="flex-1 min-h-0 bg-[#070b12] overflow-hidden relative p-2 sm:p-4">
+          <div
+            ref={terminalRef}
+            className="w-full h-full [&_.xterm-viewport]:!overflow-y-auto"
+            title="Chuột phải: sao chép vùng chọn hoặc dán | Ctrl+Shift+C / Ctrl+Shift+V"
+          />
+        </div>
       </div>
 
       {/* Mobile Virtual Shortcut Key Bar */}
       {onSendInput && (
-        <div role="toolbar" aria-label="Phím tắt terminal trên điện thoại" className="mt-2 flex md:hidden items-center gap-1.5 overflow-x-auto pb-1 shrink-0 select-none">
+        <div role="toolbar" aria-label="Phím tắt terminal trên điện thoại" className="mt-2.5 flex md:hidden items-center gap-1.5 overflow-x-auto pb-1 shrink-0 select-none">
           {mobileKeys.map((key) => (
             <button
               key={key.label}
               type="button"
               onClick={() => onSendInput(key.seq)}
-              className="shrink-0 rounded-lg border border-white/12 bg-[#0d1420] active:bg-sky-500/20 px-2.5 py-2 font-mono text-[11px] font-bold text-slate-200 shadow-sm"
+              className="glass-btn-secondary shrink-0 rounded-xl px-2.5 py-2 font-mono text-[11px] font-bold"
             >
               {key.label}
             </button>
@@ -235,29 +214,30 @@ export function TerminalWorkspace({
         </div>
       )}
 
-      <div className={`mt-3 sm:mt-4 ${minimal ? "hidden" : "flex"} flex-col sm:flex-row items-start sm:items-center justify-between text-[11px] text-slate-500 font-mono px-1 gap-2`}>
-        <span className="hidden sm:inline text-emerald-500/80 font-semibold">
+      <div className={`glass-tier-2 mt-3 rounded-2xl px-4 py-2.5 ${minimal ? "hidden" : "flex"} flex-col sm:flex-row items-start sm:items-center justify-between text-[11px] text-[var(--text-secondary)] font-mono gap-2.5 shrink-0`}>
+        <span className="hidden sm:inline text-[var(--ios-success)] font-semibold">
           [TTY TƯƠNG TÁC] top: P CPU, M RAM, q thoát | nano: Ctrl+O lưu,
           Ctrl+X thoát | Clipboard: Ctrl+Shift+C / Ctrl+Shift+V
         </span>
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <label
-            className="flex items-center gap-1.5 select-none cursor-pointer text-slate-400 hover:text-slate-300 transition-colors"
+            className="flex items-center gap-1.5 select-none cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             id="label-autoscroll"
           >
             <input
               type="checkbox"
               checked={autoScroll}
               onChange={(event) => onAutoScrollChange(event.target.checked)}
-              className="w-3.5 h-3.5 rounded border-white/10 bg-[#111116] text-blue-500 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-blue-500"
+              className="w-3.5 h-3.5 rounded cursor-pointer accent-[var(--ios-accent)]"
               id="toggle-autoscroll"
             />
             <span>Tự động cuộn</span>
           </label>
-          <span className="text-slate-700">|</span>
+          <span className="text-[var(--glass-hairline)]">|</span>
           <button
+            type="button"
             onClick={onExportHistory}
-            className="flex items-center gap-1.5 px-2 py-1 rounded bg-blue-600/10 text-blue-400 border border-blue-500/20 hover:bg-blue-600/20 hover:text-blue-300 cursor-pointer transition-colors"
+            className="glass-btn-secondary flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[var(--ios-accent)] font-semibold cursor-pointer"
             title="Xuất lịch sử terminal"
             id="btn-export-terminal"
           >
@@ -265,31 +245,36 @@ export function TerminalWorkspace({
             <span>Xuất log</span>
           </button>
           <button
+            type="button"
             onClick={onClear}
-            className="flex items-center gap-1.5 px-2 py-1 rounded bg-rose-600/10 text-rose-400 border border-rose-500/20 hover:bg-rose-600/20 hover:text-rose-300 cursor-pointer transition-colors"
+            className="glass-btn-danger flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-semibold cursor-pointer"
             title="Xóa sạch màn hình terminal"
             id="btn-clear-terminal"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Xóa màn hình</span>
           </button>
-          <span className="text-slate-700">|</span>
+          <span className="text-[var(--glass-hairline)]">|</span>
           <button
+            type="button"
             onClick={onDecreaseFontSize}
-            className="p-1 rounded bg-[#111116] hover:bg-[#1c1c24] border border-white/10 cursor-pointer transition-colors"
+            className="glass-btn-secondary p-1.5 rounded-lg cursor-pointer"
             title="Giảm cỡ chữ"
             id="btn-decrease-font"
           >
-            <Minus className="w-3 h-3 text-slate-400" />
+            <Minus className="w-3 h-3" />
           </button>
-          <span>Cỡ chữ: {fontSize}px</span>
+          <span className="tabular-nums text-[var(--text-primary)] font-medium">
+            Cỡ chữ: {fontSize}px
+          </span>
           <button
+            type="button"
             onClick={onIncreaseFontSize}
-            className="p-1 rounded bg-[#111116] hover:bg-[#1c1c24] border border-white/10 cursor-pointer transition-colors"
+            className="glass-btn-secondary p-1.5 rounded-lg cursor-pointer"
             title="Tăng cỡ chữ"
             id="btn-increase-font"
           >
-            <Plus className="w-3 h-3 text-slate-400" />
+            <Plus className="w-3 h-3" />
           </button>
         </div>
       </div>

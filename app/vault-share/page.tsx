@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Clipboard, Hourglass, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { ApiError, apiClient } from '@/lib/client/api';
+import { UiThemeToggle } from '@/app/components/UiThemeToggle';
 import styles from './page.module.css';
 
 type SharedCode = { title: string; account: string; code: string; period: number; expiresAt: number; serverTime: number; receivedAt: number };
@@ -81,7 +82,8 @@ export default function VaultSharePage() {
       <div className={styles.cardGlow} aria-hidden="true" />
       <div className={styles.header}>
         <div className={styles.mark}><ShieldCheck size={27} strokeWidth={1.8} /></div>
-        <div><p className={styles.eyebrow}>SECURE ACCESS · 2FA</p><h1 id="share-title">Mã 2FA được chia sẻ</h1><p className={styles.subtitle}>Truy cập an toàn trong thời gian được cấp.</p></div>
+        <div className={styles.headerText}><p className={styles.eyebrow}>SECURE ACCESS · 2FA</p><h1 id="share-title">Mã 2FA được chia sẻ</h1><p className={styles.subtitle}>Truy cập an toàn trong thời gian được cấp.</p></div>
+        <div className={styles.headerToggle}><UiThemeToggle compact /></div>
       </div>
       {error ? <div role="alert" className={styles.error}>{error}</div> : expired || (data && remaining <= 0) ? <div className={styles.expiredState} role="status"><div className={styles.expiredHalo}><Hourglass size={30} strokeWidth={1.6} /></div><p className={styles.expiredEyebrow}>PHIÊN CHIA SẺ ĐÃ KẾT THÚC</p><h2>Link không còn hiệu lực</h2><p>Mã 2FA này đã hết thời gian chia sẻ hoặc link đã được thu hồi.</p><div className={styles.expiredAdvice}>Hãy liên hệ người chia sẻ để xin link mới.</div></div> : data && remaining > 0 ? <>
         <div className={styles.account}><span className={styles.accountIcon}><LockKeyhole size={18} /></span><div><span className={styles.microLabel}>TÀI KHOẢN</span><h2>{data.title}</h2><p>{data.account}</p></div><span className={styles.live}><span />ĐANG HOẠT ĐỘNG</span></div>

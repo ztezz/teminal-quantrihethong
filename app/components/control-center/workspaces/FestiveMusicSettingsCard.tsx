@@ -44,7 +44,7 @@ const THEME_OPTIONS: Array<{
   {
     value: "christmas",
     label: "Giáng Sinh (Noel)",
-    description: "Tuyết rơi tương tác, cực quang, 2 cây thông & nhạc Noel",
+    description: "Tuyết rơi tương tác, cực quang & nhạc Noel",
   },
   {
     value: "new-year",
