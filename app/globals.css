@@ -1772,6 +1772,21 @@ html[data-festive-theme="christmas"] .quick-share-shell {
     radial-gradient(circle at 50% 0%, #0d1d26 0%, #070d16 68%);
 }
 
+html[data-festive-theme="christmas"] .app-topbar {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(224, 242, 254, 0.15) 0%,
+      rgba(14, 28, 44, 0.9) 34%,
+      rgba(9, 17, 29, 0.92) 100%
+    );
+  border-bottom-color: rgba(186, 230, 253, 0.36);
+  box-shadow:
+    inset 0 2px 0 rgba(240, 249, 255, 0.32),
+    inset 0 -10px 22px rgba(125, 211, 252, 0.1),
+    0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
 .festive-christmas-backdrop {
   position: fixed;
   inset: 0;
@@ -1780,13 +1795,18 @@ html[data-festive-theme="christmas"] .quick-share-shell {
   pointer-events: none;
 }
 
-.festive-garland-svg {
+.festive-topbar-frost-svg {
   position: absolute;
-  top: 0;
+  top: calc(4rem - 11px);
   left: 0;
   width: 100%;
-  height: clamp(34px, 4.4vw, 54px);
-  opacity: 0.85;
+  height: 36px;
+  opacity: 0.9;
+  filter: drop-shadow(0 4px 10px rgba(125, 211, 252, 0.25));
+}
+
+.festive-frost-glint {
+  animation: festive-frost-sparkle 2.8s ease-in-out infinite;
 }
 
 .festive-ambient-lights {
@@ -1804,11 +1824,22 @@ html[data-festive-theme="christmas"] .quick-share-shell {
 
 .festive-tree-stage {
   position: absolute;
-  left: 0.75rem;
-  bottom: 0.5rem;
-  width: clamp(118px, 12.5vw, 186px);
-  opacity: 0.82;
-  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.48));
+  bottom: 2.1rem;
+  width: clamp(148px, 13.5vw, 228px);
+  opacity: 0.76;
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.52));
+}
+
+.festive-tree-stage.is-left {
+  left: clamp(238px, 18.5vw, 336px);
+}
+
+.festive-tree-stage.is-right {
+  right: clamp(185px, 12.2vw, 236px);
+}
+
+.festive-tree-stage.is-right .festive-tree-svg {
+  transform: scaleX(-1);
 }
 
 .festive-tree-aura {
@@ -1849,6 +1880,16 @@ html[data-festive-theme="christmas"] .quick-share-shell {
 
 .festive-tree-star {
   filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.75));
+}
+
+@keyframes festive-frost-sparkle {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.95;
+  }
 }
 
 @keyframes festive-bg-twinkle {
@@ -1903,16 +1944,51 @@ html[data-festive-theme="christmas"] .quick-share-shell {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1279px) {
   .festive-tree-stage {
+    width: clamp(118px, 12vw, 154px);
+    opacity: 0.62;
+  }
+
+  .festive-tree-stage.is-left {
+    left: clamp(220px, 22vw, 270px);
+  }
+
+  .festive-tree-stage.is-right {
+    right: 1.5rem;
+    bottom: 5.5rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .festive-tree-stage.is-right {
+    display: none;
+  }
+
+  .festive-tree-stage.is-left {
+    left: 0.5rem;
+    bottom: 2rem;
+    width: 112px;
+    opacity: 0.58;
+  }
+}
+
+@media (max-width: 639px) {
+  .festive-topbar-frost-svg {
+    top: calc(3.5rem - 10px);
+    height: 28px;
+  }
+
+  .festive-tree-stage.is-left {
     left: 0.35rem;
     bottom: calc(4.2rem + env(safe-area-inset-bottom, 0px));
-    width: 96px;
-    opacity: 0.64;
+    width: 88px;
+    opacity: 0.52;
   }
 }
 
 html[data-reduce-animation="true"] .festive-ambient-dot,
+html[data-reduce-animation="true"] .festive-frost-glint,
 html[data-reduce-animation="true"] .festive-bulb-halo,
 html[data-reduce-animation="true"] .festive-bulb-core,
 html[data-reduce-animation="true"] .festive-tree-aura,
