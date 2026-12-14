@@ -24,14 +24,6 @@ interface TreeBulb {
   duration: string;
 }
 
-interface FrostGlint {
-  id: string;
-  cx: number;
-  cy: number;
-  r: number;
-  delay: string;
-}
-
 const AMBIENT_LIGHTS: TwinkleLight[] = [
   { id: "a1", left: "6%", top: "14%", size: 5, color: "#fde047", delay: "0s", duration: "2.8s" },
   { id: "a2", left: "15%", top: "28%", size: 4, color: "#38bdf8", delay: "0.7s", duration: "3.4s" },
@@ -49,16 +41,6 @@ const AMBIENT_LIGHTS: TwinkleLight[] = [
   { id: "a14", left: "22%", top: "74%", size: 4, color: "#fb7185", delay: "1.4s", duration: "2.8s" },
   { id: "a15", left: "66%", top: "78%", size: 4, color: "#34d399", delay: "0.3s", duration: "3.6s" },
   { id: "a16", left: "86%", top: "76%", size: 5, color: "#fde047", delay: "1.8s", duration: "2.6s" },
-];
-
-const FROST_GLINTS: FrostGlint[] = [
-  { id: "f1", cx: 88, cy: 13, r: 2.2, delay: "0.2s" },
-  { id: "f2", cx: 248, cy: 11, r: 1.8, delay: "1.1s" },
-  { id: "f3", cx: 412, cy: 15, r: 2.1, delay: "0.6s" },
-  { id: "f4", cx: 590, cy: 12, r: 2.4, delay: "1.7s" },
-  { id: "f5", cx: 764, cy: 14, r: 1.9, delay: "0.9s" },
-  { id: "f6", cx: 938, cy: 11, r: 2.3, delay: "1.4s" },
-  { id: "f7", cx: 1118, cy: 15, r: 2.0, delay: "0.4s" },
 ];
 
 const TREE_BULBS: TreeBulb[] = [
@@ -287,53 +269,6 @@ export function ChristmasTreeOverlay({ enabled }: ChristmasTreeOverlayProps) {
 
   return (
     <div aria-hidden="true" className="festive-christmas-backdrop">
-      {/* Frosted snow drift & hanging icicles clinging to the top menu bar */}
-      <svg
-        viewBox="0 0 1200 44"
-        preserveAspectRatio="none"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="festive-topbar-frost-svg"
-      >
-        <defs>
-          <linearGradient id="festive-snow-crust" x1="0" y1="0" x2="0" y2="18" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#f8fafc" stopOpacity="0.88" />
-            <stop offset="0.55" stopColor="#e0f2fe" stopOpacity="0.72" />
-            <stop offset="1" stopColor="#bae6fd" stopOpacity="0.22" />
-          </linearGradient>
-          <linearGradient id="festive-icicle-grad" x1="0" y1="10" x2="0" y2="42" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#e0f2fe" stopOpacity="0.8" />
-            <stop offset="0.55" stopColor="#7dd3fc" stopOpacity="0.46" />
-            <stop offset="1" stopColor="#38bdf8" stopOpacity="0.06" />
-          </linearGradient>
-        </defs>
-
-        {/* Accumulated snow drift along the top menu seam */}
-        <path
-          d="M0 9 Q45 2 92 10 Q145 17 204 8 Q265 1 325 11 Q385 18 446 9 Q512 2 574 11 Q635 17 696 8 Q760 1 826 11 Q890 17 954 9 Q1016 2 1078 10 Q1140 16 1200 8 L1200 15 Q1138 22 1076 15 Q1014 11 952 16 Q888 22 824 16 Q758 11 694 15 Q632 22 572 16 Q510 11 444 16 Q382 22 322 16 Q262 11 202 15 Q142 22 90 15 Q42 11 0 15 Z"
-          fill="url(#festive-snow-crust)"
-        />
-
-        {/* Delicate translucent hanging icicles */}
-        <path
-          d="M52 13 L58 31 L63 14 Z M136 15 L140 27 L144 15 Z M222 13 L228 36 L234 14 Z M294 14 L298 25 L302 14 Z M372 15 L379 38 L385 15 Z M478 14 L483 28 L488 14 Z M548 15 L555 34 L561 15 Z M646 15 L651 29 L656 15 Z M734 13 L741 39 L747 14 Z M842 15 L847 26 L852 15 Z M916 14 L923 35 L929 14 Z M1024 13 L1029 28 L1034 13 Z M1098 15 L1105 37 L1111 15 Z M1164 13 L1169 25 L1174 13 Z"
-          fill="url(#festive-icicle-grad)"
-        />
-
-        {/* Subtle icy crystal sparkles */}
-        {FROST_GLINTS.map((glint) => (
-          <circle
-            key={glint.id}
-            cx={glint.cx}
-            cy={glint.cy}
-            r={glint.r}
-            fill="#ffffff"
-            className="festive-frost-glint"
-            style={{ animationDelay: glint.delay }}
-          />
-        ))}
-      </svg>
-
       {/* Soft ambient twinkling bokeh lights across the background */}
       <div className="festive-ambient-lights">
         {AMBIENT_LIGHTS.map((light) => (

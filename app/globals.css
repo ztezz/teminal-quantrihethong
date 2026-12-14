@@ -1795,20 +1795,6 @@ html[data-festive-theme="christmas"] .app-topbar {
   pointer-events: none;
 }
 
-.festive-topbar-frost-svg {
-  position: absolute;
-  top: calc(4rem - 11px);
-  left: 0;
-  width: 100%;
-  height: 36px;
-  opacity: 0.9;
-  filter: drop-shadow(0 4px 10px rgba(125, 211, 252, 0.25));
-}
-
-.festive-frost-glint {
-  animation: festive-frost-sparkle 2.8s ease-in-out infinite;
-}
-
 .festive-ambient-lights {
   position: absolute;
   inset: 0;
@@ -1824,7 +1810,7 @@ html[data-festive-theme="christmas"] .app-topbar {
 
 .festive-tree-stage {
   position: absolute;
-  bottom: 2.1rem;
+  bottom: 1.25rem;
   width: clamp(148px, 13.5vw, 228px);
   opacity: 0.76;
   filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.52));
@@ -1880,16 +1866,6 @@ html[data-festive-theme="christmas"] .app-topbar {
 
 .festive-tree-star {
   filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.75));
-}
-
-@keyframes festive-frost-sparkle {
-  0%,
-  100% {
-    opacity: 0.22;
-  }
-  50% {
-    opacity: 0.95;
-  }
 }
 
 @keyframes festive-bg-twinkle {
@@ -1974,11 +1950,6 @@ html[data-festive-theme="christmas"] .app-topbar {
 }
 
 @media (max-width: 639px) {
-  .festive-topbar-frost-svg {
-    top: calc(3.5rem - 10px);
-    height: 28px;
-  }
-
   .festive-tree-stage.is-left {
     left: 0.35rem;
     bottom: calc(4.2rem + env(safe-area-inset-bottom, 0px));
@@ -1988,7 +1959,6 @@ html[data-festive-theme="christmas"] .app-topbar {
 }
 
 html[data-reduce-animation="true"] .festive-ambient-dot,
-html[data-reduce-animation="true"] .festive-frost-glint,
 html[data-reduce-animation="true"] .festive-bulb-halo,
 html[data-reduce-animation="true"] .festive-bulb-core,
 html[data-reduce-animation="true"] .festive-tree-aura,
