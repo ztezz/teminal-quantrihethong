@@ -620,6 +620,23 @@ export function getPrevTrackId(
   return pool[prevIndex].id;
 }
 
+export function getRandomTrackId(
+  excludeId?: FestiveTrackId,
+  theme?: FestiveTheme,
+  randomFn: () => number = Math.random,
+): FestiveTrackId {
+  const pool = theme ? getTracksForTheme(theme) : CHRISTMAS_TRACKS;
+  if (pool.length <= 1) {
+    return pool[0].id;
+  }
+  const candidates = excludeId
+    ? pool.filter((track) => track.id !== excludeId)
+    : pool;
+  const list = candidates.length > 0 ? candidates : pool;
+  const idx = Math.min(list.length - 1, Math.floor(randomFn() * list.length));
+  return list[idx].id;
+}
+
 type AudioContextConstructor = typeof AudioContext;
 
 function resolveAudioContext(): AudioContextConstructor | null {
@@ -643,6 +660,7 @@ export class ChristmasAudioEngine {
   private schedulerId: number | null = null;
   private theme: FestiveTheme = "christmas";
   private trackId: FestiveTrackId = "jingle-bells";
+  private shuffle = true;
   private volume = 0.36;
   private isPlaying = false;
   private eventIndex = 0;
@@ -723,6 +741,10 @@ export class ChristmasAudioEngine {
 
   public setTheme(theme: FestiveTheme): void {
     this.theme = theme;
+  }
+
+  public setShuffle(enabled: boolean): void {
+    this.shuffle = enabled;
   }
 
   public setTrack(trackId: FestiveTrackId, restart = true): void {
@@ -825,7 +847,9 @@ export class ChristmasAudioEngine {
     while (this.nextNoteTime < this.ctx.currentTime + lookaheadSec) {
       const event = track.events[this.eventIndex];
       if (!event) {
-        const nextId = getNextTrackId(this.trackId, this.theme);
+        const nextId = this.shuffle
+          ? getRandomTrackId(this.trackId, this.theme)
+          : getNextTrackId(this.trackId, this.theme);
         this.trackId = nextId;
         this.eventIndex = 0;
         this.nextNoteTime += 0.65;

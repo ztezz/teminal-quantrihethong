@@ -124,10 +124,29 @@ export function parseYouTubeUrl(rawUrl: string): ParsedYouTubeLink | null {
   };
 }
 
+export function pickRandomTrackIndex(
+  total: number,
+  excludeIndex?: number,
+  randomFn: () => number = Math.random,
+): number {
+  if (total <= 1) return 0;
+  if (
+    typeof excludeIndex === "number" &&
+    excludeIndex >= 0 &&
+    excludeIndex < total
+  ) {
+    const offset = Math.min(total - 2, Math.floor(randomFn() * (total - 1)));
+    return offset >= excludeIndex ? offset + 1 : offset;
+  }
+  return Math.min(total - 1, Math.floor(randomFn() * total));
+}
+
 export function buildYouTubeEmbedUrl(
   track: Pick<FestiveMusicTrack, "videoId" | "playlistId">,
   origin?: string,
+  options?: { loopSingle?: boolean },
 ): string | null {
+  const loopSingle = options?.loopSingle ?? true;
   const params = new URLSearchParams({
     enablejsapi: "1",
     autoplay: "1",
@@ -144,8 +163,10 @@ export function buildYouTubeEmbedUrl(
   if (track.videoId && VIDEO_ID_RE.test(track.videoId)) {
     if (track.playlistId && PLAYLIST_ID_RE.test(track.playlistId)) {
       params.set("list", track.playlistId);
-      params.set("loop", "1");
-    } else {
+      if (loopSingle) {
+        params.set("loop", "1");
+      }
+    } else if (loopSingle) {
       params.set("loop", "1");
       params.set("playlist", track.videoId);
     }
@@ -155,7 +176,9 @@ export function buildYouTubeEmbedUrl(
   if (track.playlistId && PLAYLIST_ID_RE.test(track.playlistId)) {
     params.set("listType", "playlist");
     params.set("list", track.playlistId);
-    params.set("loop", "1");
+    if (loopSingle) {
+      params.set("loop", "1");
+    }
     return `https://www.youtube.com/embed/videoseries?${params.toString()}`;
   }
 

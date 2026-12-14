@@ -5,6 +5,7 @@ import {
   getChristmasTrack,
   getNextTrackId,
   getPrevTrackId,
+  getRandomTrackId,
   getTracksForTheme,
 } from "./client/christmas-audio";
 import {
@@ -19,6 +20,7 @@ import {
   normalizeFestiveMusicConfig,
   normalizeFestiveTheme,
   parseYouTubeUrl,
+  pickRandomTrackIndex,
 } from "./festive-music";
 
 test("provides valid Christmas and New Year tracks with playable beats and cycling navigation", () => {
@@ -144,7 +146,26 @@ test("normalizes festive theme, albums, builds safe embed URLs, and resolves act
   const embed = buildYouTubeEmbedUrl(active.tracks[0], "https://nodeshell.example");
   assert.ok(embed?.startsWith("https://www.youtube.com/embed/dQw4w9WgXcQ?"));
   assert.ok(embed?.includes("enablejsapi=1"));
+  assert.ok(embed?.includes("loop=1"));
   assert.ok(embed?.includes("origin=https%3A%2F%2Fnodeshell.example"));
+
+  const multiTrackEmbed = buildYouTubeEmbedUrl(
+    active.tracks[0],
+    "https://nodeshell.example",
+    { loopSingle: false },
+  );
+  assert.ok(multiTrackEmbed?.startsWith("https://www.youtube.com/embed/dQw4w9WgXcQ?"));
+  assert.ok(!multiTrackEmbed?.includes("loop=1"));
+  assert.ok(!multiTrackEmbed?.includes("playlist=dQw4w9WgXcQ"));
+
+  assert.equal(pickRandomTrackIndex(1, 0), 0);
+  assert.notEqual(pickRandomTrackIndex(4, 1, () => 0.35), 1);
+  assert.notEqual(
+    getRandomTrackId("jingle-bells", "christmas", () => 0),
+    "jingle-bells",
+  );
+  assert.equal(DEFAULT_FESTIVE_PREFERENCES.shuffleEnabled, true);
+  assert.equal(saveFestivePreferences({ shuffleEnabled: false }).shuffleEnabled, false);
 
   assert.equal(
     getActiveFestiveAlbum({ ...normalized, activeAlbumId: "album-empty" }),

@@ -12,6 +12,7 @@ export interface FestivePreferences {
   snowEnabled: boolean;
   snowIntensity: SnowIntensity;
   musicEnabled: boolean;
+  shuffleEnabled: boolean;
   volume: number;
   trackId: FestiveTrackId;
 }
@@ -33,6 +34,7 @@ export const DEFAULT_FESTIVE_PREFERENCES: FestivePreferences = Object.freeze({
   snowEnabled: true,
   snowIntensity: "normal",
   musicEnabled: true,
+  shuffleEnabled: true,
   volume: 0.36,
   trackId: "jingle-bells",
 });
@@ -63,6 +65,10 @@ function parsePreferences(raw: string | null): FestivePreferences {
         typeof parsed.musicEnabled === "boolean"
           ? parsed.musicEnabled
           : DEFAULT_FESTIVE_PREFERENCES.musicEnabled,
+      shuffleEnabled:
+        typeof parsed.shuffleEnabled === "boolean"
+          ? parsed.shuffleEnabled
+          : DEFAULT_FESTIVE_PREFERENCES.shuffleEnabled,
       volume: clampVolume(parsed.volume),
       trackId: VALID_TRACKS.has(parsed.trackId as FestiveTrackId)
         ? (parsed.trackId as FestiveTrackId)
@@ -111,6 +117,10 @@ export function saveFestivePreferences(
       typeof changes.musicEnabled === "boolean"
         ? changes.musicEnabled
         : current.musicEnabled,
+    shuffleEnabled:
+      typeof changes.shuffleEnabled === "boolean"
+        ? changes.shuffleEnabled
+        : current.shuffleEnabled,
     volume:
       changes.volume !== undefined ? clampVolume(changes.volume) : current.volume,
     trackId: VALID_TRACKS.has(changes.trackId as FestiveTrackId)

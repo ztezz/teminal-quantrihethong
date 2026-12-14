@@ -11,6 +11,7 @@ import {
   PartyPopper,
   Pause,
   Play,
+  Shuffle,
   SkipBack,
   SkipForward,
   Snowflake,
@@ -23,6 +24,7 @@ import {
   ChristmasAudioEngine,
   getNextTrackId,
   getPrevTrackId,
+  getRandomTrackId,
   getTracksForTheme,
 } from "@/lib/client/christmas-audio";
 import {
@@ -41,7 +43,9 @@ import {
 import {
   buildYouTubeEmbedUrl,
   getActiveFestiveAlbum,
+  pickRandomTrackIndex,
   type FestiveMusicConfig,
+  type FestiveMusicTrack,
 } from "@/lib/festive-music";
 import { ChristmasTreeOverlay } from "./ChristmasTreeOverlay";
 import { NewYearCanvas } from "./NewYearCanvas";
@@ -72,6 +76,31 @@ function postYouTubeCommand(
   }
 }
 
+function loadYouTubeTrackInIframe(
+  iframe: HTMLIFrameElement | null,
+  track: Pick<FestiveMusicTrack, "videoId" | "playlistId">,
+  volumePct: number,
+  shuffleEnabled: boolean,
+  isSingleTrackAlbum: boolean,
+): void {
+  if (!iframe?.contentWindow) return;
+  if (track.videoId && (!track.playlistId || !isSingleTrackAlbum)) {
+    postYouTubeCommand(iframe, "loadVideoById", [track.videoId]);
+  } else if (track.playlistId) {
+    postYouTubeCommand(iframe, "loadPlaylist", [
+      {
+        list: track.playlistId,
+        listType: "playlist",
+        index: 0,
+      },
+    ]);
+    postYouTubeCommand(iframe, "setShuffle", [shuffleEnabled]);
+  }
+  postYouTubeCommand(iframe, "setVolume", [volumePct]);
+  postYouTubeCommand(iframe, volumePct === 0 ? "mute" : "unMute");
+  postYouTubeCommand(iframe, "playVideo");
+}
+
 export function ChristmasExperience() {
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -99,6 +128,7 @@ export function ChristmasExperience() {
 
   // YouTube album playback state
   const [ytTrackIndex, setYtTrackIndex] = useState(0);
+  const [ytBootstrapTrackId, setYtBootstrapTrackId] = useState<string | null>(null);
   const [ytPlaying, setYtPlaying] = useState(false);
   const [ytError, setYtError] = useState<string | null>(null);
   const [showYouTubeVideo, setShowYouTubeVideo] = useState(false);
@@ -108,6 +138,13 @@ export function ChristmasExperience() {
   const dockRef = useRef<HTMLDivElement | null>(null);
   const ytIframeRef = useRef<HTMLIFrameElement | null>(null);
   const activeAlbumRef = useRef<ReturnType<typeof getActiveFestiveAlbum>>(null);
+  const safeYtIndexRef = useRef(0);
+  const currentYtTrackRef = useRef<FestiveMusicTrack | null>(null);
+  const ytPlayerReadyRef = useRef(false);
+  const ytLoadedTrackIdRef = useRef<string | null>(null);
+  const pendingYtTrackRef = useRef<FestiveMusicTrack | null>(null);
+  const lastEndedTrackIdRef = useRef<string | null>(null);
+  const didInitBuiltInShuffleRef = useRef(false);
 
   const activeTheme = serverMusicConfig.theme;
   const isThemeActive = configLoaded && activeTheme !== "none";
@@ -127,9 +164,20 @@ export function ChristmasExperience() {
         activeAlbum.tracks.length
       : 0;
   const currentYtTrack = activeAlbum ? activeAlbum.tracks[safeYtIndex] ?? null : null;
+  const ytBootstrapTrack =
+    activeAlbum && ytBootstrapTrackId
+      ? activeAlbum.tracks.find((track) => track.id === ytBootstrapTrackId) ??
+        currentYtTrack
+      : currentYtTrack;
   const ytEmbedUrl =
-    mounted && isThemeActive && isYouTubeMode && shouldPlayMusic && currentYtTrack
-      ? buildYouTubeEmbedUrl(currentYtTrack, window.location.origin)
+    mounted &&
+    isThemeActive &&
+    isYouTubeMode &&
+    shouldPlayMusic &&
+    ytBootstrapTrack
+      ? buildYouTubeEmbedUrl(ytBootstrapTrack, window.location.origin, {
+          loopSingle: activeAlbum.tracks.length <= 1,
+        })
       : null;
 
   const builtInTracks = getTracksForTheme(activeTheme);
@@ -142,7 +190,9 @@ export function ChristmasExperience() {
 
   useEffect(() => {
     activeAlbumRef.current = activeAlbum;
-  }, [activeAlbum]);
+    safeYtIndexRef.current = safeYtIndex;
+    currentYtTrackRef.current = currentYtTrack;
+  }, [activeAlbum, safeYtIndex, currentYtTrack]);
 
   // Apply site-wide data attribute for theme CSS styling
   useEffect(() => {
@@ -166,16 +216,39 @@ export function ChristmasExperience() {
   useEffect(() => {
     if (!mounted) return;
     let active = true;
-    void fetchPublicFestiveMusicConfig().then((loaded) => {
-      if (!active) return;
+    const applyLoadedConfig = (loaded: FestiveMusicConfig, resetOnChange: boolean) => {
+      const nextAlbum =
+        loaded.theme !== "none" ? getActiveFestiveAlbum(loaded) : null;
+      if (nextAlbum && nextAlbum.tracks.length > 0) {
+        const startIndex = prefsRef.current.shuffleEnabled
+          ? pickRandomTrackIndex(nextAlbum.tracks.length)
+          : 0;
+        setYtTrackIndex(startIndex);
+        setYtBootstrapTrackId(nextAlbum.tracks[startIndex]?.id ?? null);
+      } else {
+        setYtTrackIndex(0);
+        setYtBootstrapTrackId(null);
+        if (
+          loaded.theme !== "none" &&
+          prefsRef.current.shuffleEnabled &&
+          (!didInitBuiltInShuffleRef.current || resetOnChange)
+        ) {
+          didInitBuiltInShuffleRef.current = true;
+          const randomTrackId = getRandomTrackId(undefined, loaded.theme);
+          saveFestivePreferences({ trackId: randomTrackId });
+        }
+      }
       setServerMusicConfig(loaded);
       setConfigLoaded(true);
+      setYtError(null);
+    };
+
+    void fetchPublicFestiveMusicConfig().then((loaded) => {
+      if (!active) return;
+      applyLoadedConfig(loaded, false);
     });
     const unsubscribe = subscribeFestiveMusicConfig((nextConfig) => {
-      setServerMusicConfig(nextConfig);
-      setConfigLoaded(true);
-      setYtTrackIndex(0);
-      setYtError(null);
+      applyLoadedConfig(nextConfig, true);
       if (nextConfig.autoPlay) {
         setHintDismissed(false);
       }
@@ -207,6 +280,7 @@ export function ChristmasExperience() {
     if (!engine) return;
 
     engine.setTheme(activeTheme);
+    engine.setShuffle(prefs.shuffleEnabled);
 
     if (!isThemeActive || isYouTubeMode || !shouldPlayMusic) {
       engine.pause();
@@ -234,7 +308,47 @@ export function ChristmasExperience() {
     shouldPlayMusic,
     builtInTrack.id,
     prefs.volume,
+    prefs.shuffleEnabled,
   ]);
+
+  // Reset YouTube iframe tracking when album changes or playback stops
+  useEffect(() => {
+    if (!shouldPlayMusic || !isYouTubeMode) {
+      ytPlayerReadyRef.current = false;
+      ytLoadedTrackIdRef.current = null;
+      pendingYtTrackRef.current = null;
+      lastEndedTrackIdRef.current = null;
+    }
+  }, [shouldPlayMusic, isYouTubeMode, activeAlbum?.id]);
+
+  // Switch YouTube tracks inside the existing unlocked iframe so autoplay keeps working
+  useEffect(() => {
+    if (!mounted || !isThemeActive || !isYouTubeMode || !shouldPlayMusic || !currentYtTrack) {
+      return;
+    }
+    if (ytLoadedTrackIdRef.current === null) {
+      ytLoadedTrackIdRef.current = currentYtTrack.id;
+      return;
+    }
+    if (ytLoadedTrackIdRef.current === currentYtTrack.id) {
+      return;
+    }
+    ytLoadedTrackIdRef.current = currentYtTrack.id;
+    lastEndedTrackIdRef.current = null;
+    const isSingleTrackAlbum = (activeAlbumRef.current?.tracks.length ?? 0) <= 1;
+    const pct = Math.round(prefsRef.current.volume * 100);
+    if (ytPlayerReadyRef.current && ytIframeRef.current) {
+      loadYouTubeTrackInIframe(
+        ytIframeRef.current,
+        currentYtTrack,
+        pct,
+        prefsRef.current.shuffleEnabled,
+        isSingleTrackAlbum,
+      );
+    } else {
+      pendingYtTrackRef.current = currentYtTrack;
+    }
+  }, [mounted, isThemeActive, isYouTubeMode, shouldPlayMusic, currentYtTrack]);
 
   // Sync YouTube volume when slider changes
   useEffect(() => {
@@ -270,6 +384,34 @@ export function ChristmasExperience() {
       }
       if (!payload) return;
 
+      if (payload.event === "onReady") {
+        ytPlayerReadyRef.current = true;
+        const pct = Math.round(prefsRef.current.volume * 100);
+        const pending = pendingYtTrackRef.current;
+        const album = activeAlbumRef.current;
+        const isSingleTrackAlbum = (album?.tracks.length ?? 0) <= 1;
+        if (pending) {
+          pendingYtTrackRef.current = null;
+          loadYouTubeTrackInIframe(
+            ytIframeRef.current,
+            pending,
+            pct,
+            prefsRef.current.shuffleEnabled,
+            isSingleTrackAlbum,
+          );
+        } else {
+          if (isSingleTrackAlbum && currentYtTrackRef.current?.playlistId) {
+            postYouTubeCommand(ytIframeRef.current, "setShuffle", [
+              prefsRef.current.shuffleEnabled,
+            ]);
+          }
+          postYouTubeCommand(ytIframeRef.current, "setVolume", [pct]);
+          postYouTubeCommand(ytIframeRef.current, pct === 0 ? "mute" : "unMute");
+          postYouTubeCommand(ytIframeRef.current, "playVideo");
+        }
+        return;
+      }
+
       const info =
         payload.info && typeof payload.info === "object"
           ? (payload.info as Record<string, unknown>)
@@ -281,6 +423,8 @@ export function ChristmasExperience() {
 
       if (typeof stateValue === "number") {
         if (stateValue === 1) {
+          ytPlayerReadyRef.current = true;
+          lastEndedTrackIdRef.current = null;
           setYtPlaying(true);
           setYtError(null);
           const pct = Math.round(prefsRef.current.volume * 100);
@@ -288,10 +432,30 @@ export function ChristmasExperience() {
           postYouTubeCommand(ytIframeRef.current, pct === 0 ? "mute" : "unMute");
         } else if (stateValue === 2) {
           setYtPlaying(false);
+        } else if (stateValue === 5) {
+          // Video cued after track switch — ensure playback starts automatically
+          ytPlayerReadyRef.current = true;
+          if (prefsRef.current.musicEnabled) {
+            const pct = Math.round(prefsRef.current.volume * 100);
+            postYouTubeCommand(ytIframeRef.current, "setVolume", [pct]);
+            postYouTubeCommand(ytIframeRef.current, pct === 0 ? "mute" : "unMute");
+            postYouTubeCommand(ytIframeRef.current, "playVideo");
+          }
         } else if (stateValue === 0) {
           const album = activeAlbumRef.current;
-          if (album && album.tracks.length > 1) {
-            setYtTrackIndex((idx) => (idx + 1) % album.tracks.length);
+          const endedId = currentYtTrackRef.current?.id ?? null;
+          if (
+            album &&
+            album.tracks.length > 1 &&
+            endedId !== null &&
+            lastEndedTrackIdRef.current !== endedId
+          ) {
+            lastEndedTrackIdRef.current = endedId;
+            const currentIdx = safeYtIndexRef.current;
+            const nextIdx = prefsRef.current.shuffleEnabled
+              ? pickRandomTrackIndex(album.tracks.length, currentIdx)
+              : (currentIdx + 1) % album.tracks.length;
+            setYtTrackIndex(nextIdx);
           }
         }
       }
@@ -412,6 +576,7 @@ export function ChristmasExperience() {
     if (isYouTubeMode) {
       if (!shouldPlayMusic) {
         setYtError(null);
+        setYtBootstrapTrackId(currentYtTrack?.id ?? null);
         setManualSessionPlay(true);
         updatePrefs({ musicEnabled: true });
         return;
@@ -470,10 +635,22 @@ export function ChristmasExperience() {
 
   const handleSelectYouTubeTrack = (index: number) => {
     setYtError(null);
+    lastEndedTrackIdRef.current = null;
+    if (!shouldPlayMusic && activeAlbum) {
+      setYtBootstrapTrackId(activeAlbum.tracks[index]?.id ?? null);
+    }
     setYtTrackIndex(index);
     setManualSessionPlay(true);
     if (!prefs.musicEnabled) {
       updatePrefs({ musicEnabled: true });
+    }
+  };
+
+  const handleToggleShuffle = () => {
+    const nextShuffle = !prefs.shuffleEnabled;
+    updatePrefs({ shuffleEnabled: nextShuffle });
+    if (isYouTubeMode && activeAlbum && activeAlbum.tracks.length <= 1) {
+      postYouTubeCommand(ytIframeRef.current, "setShuffle", [nextShuffle]);
     }
   };
 
@@ -488,17 +665,21 @@ export function ChristmasExperience() {
         return;
       }
       const nextIndex =
-        direction === "next"
-          ? (safeYtIndex + 1) % total
-          : (safeYtIndex - 1 + total) % total;
+        prefs.shuffleEnabled
+          ? pickRandomTrackIndex(total, safeYtIndex)
+          : direction === "next"
+            ? (safeYtIndex + 1) % total
+            : (safeYtIndex - 1 + total) % total;
       handleSelectYouTubeTrack(nextIndex);
       return;
     }
 
     const nextId =
-      direction === "next"
-        ? getNextTrackId(builtInTrack.id, activeTheme)
-        : getPrevTrackId(builtInTrack.id, activeTheme);
+      prefs.shuffleEnabled
+        ? getRandomTrackId(builtInTrack.id, activeTheme)
+        : direction === "next"
+          ? getNextTrackId(builtInTrack.id, activeTheme)
+          : getPrevTrackId(builtInTrack.id, activeTheme);
     void handleSelectBuiltInTrack(nextId);
   };
 
@@ -542,7 +723,7 @@ export function ChristmasExperience() {
           data-festive-control="true"
         >
           <iframe
-            key={ytEmbedUrl}
+            key={activeAlbum?.id ?? "yt-festive"}
             ref={ytIframeRef}
             src={ytEmbedUrl}
             title={currentTitle}
@@ -676,6 +857,28 @@ export function ChristmasExperience() {
                   </p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleToggleShuffle}
+                    title={
+                      prefs.shuffleEnabled
+                        ? "Đang bật phát ngẫu nhiên (Nhấn để tắt)"
+                        : "Bật phát ngẫu nhiên"
+                    }
+                    aria-label={
+                      prefs.shuffleEnabled
+                        ? "Tắt phát ngẫu nhiên"
+                        : "Bật phát ngẫu nhiên"
+                    }
+                    aria-pressed={prefs.shuffleEnabled}
+                    className={`festive-icon-btn ${
+                      prefs.shuffleEnabled
+                        ? "!border-amber-400/45 !bg-amber-400/15 !text-amber-300"
+                        : ""
+                    }`}
+                  >
+                    <Shuffle className="h-3.5 w-3.5" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleSwitchTrack("prev")}
