@@ -51,7 +51,7 @@ import {
 import { ChristmasTreeOverlay } from "./ChristmasTreeOverlay";
 import { NewYearCanvas } from "./NewYearCanvas";
 import { NewYearDecorOverlay } from "./NewYearDecorOverlay";
-import { SantaSleighOverlay } from "./SantaSleighOverlay";
+import { SantaSleighOverlay, SUMMON_SANTA_EVENT } from "./SantaSleighOverlay";
 import { SnowfallCanvas } from "./SnowfallCanvas";
 
 const INTENSITY_OPTIONS: Array<{ value: SnowIntensity; label: string }> = [
@@ -1063,6 +1063,26 @@ export function ChristmasExperience() {
                   </button>
                 ))}
               </div>
+              {!isNewYear && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!prefs.snowEnabled) {
+                      updatePrefs({ snowEnabled: true });
+                      window.setTimeout(() => {
+                        window.dispatchEvent(new CustomEvent(SUMMON_SANTA_EVENT));
+                      }, 80);
+                    } else {
+                      window.dispatchEvent(new CustomEvent(SUMMON_SANTA_EVENT));
+                    }
+                    setExpanded(false);
+                  }}
+                  className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-400/12 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200 transition hover:border-amber-300/55 hover:bg-amber-400/20 hover:text-amber-100 cursor-pointer"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                  <span>Gọi ông già Noel bay qua</span>
+                </button>
+              )}
             </div>
           </section>
         )}
