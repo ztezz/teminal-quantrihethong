@@ -45,7 +45,8 @@ export default function VaultSharePage() {
           setDust(true);
           if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
           setCopyStatus(null);
-          dustTimerRef.current = window.setTimeout(() => { if (active) setDust(false); }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 580);
+          const reduceMotion = document.documentElement.dataset.reduceAnimation === 'true' || (document.documentElement.dataset.reduceAnimation !== 'false' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          dustTimerRef.current = window.setTimeout(() => { if (active) setDust(false); }, reduceMotion ? 0 : 580);
         }
         lastStepRef.current = step;
         lastServerTimeRef.current = result.serverTime;

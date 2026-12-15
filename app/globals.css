@@ -2226,19 +2226,19 @@ html[data-ui-theme="light"] :where(.app-shell, .app-modal, .app-panel, .glass-ti
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"]) *,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"]) *::before,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"]) *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
-  .skeleton-card,
-  .skeleton-line,
-  .skeleton-row span,
-  .liquid-glass-orb,
-  .liquid-glass-canvas-sheen {
+  html:not([data-reduce-animation="false"]) .skeleton-card,
+  html:not([data-reduce-animation="false"]) .skeleton-line,
+  html:not([data-reduce-animation="false"]) .skeleton-row span,
+  html:not([data-reduce-animation="false"]) .liquid-glass-orb,
+  html:not([data-reduce-animation="false"]) .liquid-glass-canvas-sheen {
     animation: none !important;
   }
 }
@@ -4915,13 +4915,13 @@ html[data-reduce-animation="true"] .noel-tree-star-aura {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-festive-theme="christmas"] .noel-sprite-strip,
-  html[data-festive-theme="christmas"] .noel-anim-tree,
-  html[data-festive-theme="christmas"] .noel-anim-gifts-tree,
-  html[data-festive-theme="christmas"] .noel-reindeer-body-wrap,
-  html[data-festive-theme="christmas"] .noel-snowman-body-wrap,
-  html[data-festive-theme="christmas"] .noel-rig-part,
-  html[data-festive-theme="christmas"] .noel-tree-star-aura {
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-sprite-strip,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-anim-tree,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-anim-gifts-tree,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-reindeer-body-wrap,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-snowman-body-wrap,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-rig-part,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-tree-star-aura {
     animation: none !important;
   }
 }
@@ -6068,13 +6068,13 @@ html[data-reduce-animation="true"] .festive-tet-flyer-lantern {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-festive-theme="new-year"] .tet-sprite-strip,
-  html[data-festive-theme="new-year"] .tet-anim-dao-tree,
-  html[data-festive-theme="new-year"] .tet-anim-mai-tree,
-  html[data-festive-theme="new-year"] .tet-lion-body-wrap,
-  html[data-festive-theme="new-year"] .tet-rig-part,
-  html[data-festive-theme="new-year"] .tet-blossom-aura,
-  html[data-festive-theme="new-year"] .festive-tet-flyer-lantern {
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-sprite-strip,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-anim-dao-tree,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-anim-mai-tree,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-lion-body-wrap,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-rig-part,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-blossom-aura,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .festive-tet-flyer-lantern {
     animation: none !important;
   }
 }

@@ -617,9 +617,24 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grid, .orb, .rings span, .live span, .codePanel::before, .card, .codeReveal, .codeReveal::after, .dustCloud::before, .dustCloud i, .cardExpired .cardGlow, .copyFeedback, .expiredState, .expiredHalo::after { animation: none; }
-  .dustCloud { display: none; }
-  .copyButton, .progressTrack span, .countdownProgress { transition: none; }
+  :global(html:not([data-reduce-animation="false"])) .grid,
+  :global(html:not([data-reduce-animation="false"])) .orb,
+  :global(html:not([data-reduce-animation="false"])) .rings span,
+  :global(html:not([data-reduce-animation="false"])) .live span,
+  :global(html:not([data-reduce-animation="false"])) .codePanel::before,
+  :global(html:not([data-reduce-animation="false"])) .card,
+  :global(html:not([data-reduce-animation="false"])) .codeReveal,
+  :global(html:not([data-reduce-animation="false"])) .codeReveal::after,
+  :global(html:not([data-reduce-animation="false"])) .dustCloud::before,
+  :global(html:not([data-reduce-animation="false"])) .dustCloud i,
+  :global(html:not([data-reduce-animation="false"])) .cardExpired .cardGlow,
+  :global(html:not([data-reduce-animation="false"])) .copyFeedback,
+  :global(html:not([data-reduce-animation="false"])) .expiredState,
+  :global(html:not([data-reduce-animation="false"])) .expiredHalo::after { animation: none; }
+  :global(html:not([data-reduce-animation="false"])) .dustCloud { display: none; }
+  :global(html:not([data-reduce-animation="false"])) .copyButton,
+  :global(html:not([data-reduce-animation="false"])) .progressTrack span,
+  :global(html:not([data-reduce-animation="false"])) .countdownProgress { transition: none; }
 }
 
 /* ============================================================================
