@@ -20,6 +20,7 @@ html[data-ui-theme="dark"] {
   --glass-canvas-mesh-3: radial-gradient(circle at center, rgba(139, 92, 246, 0.36) 0%, rgba(168, 85, 247, 0.14) 44%, transparent 70%);
   --glass-canvas-mesh-4: radial-gradient(circle at center, rgba(14, 165, 233, 0.22) 0%, rgba(37, 99, 235, 0.08) 45%, transparent 70%);
   --glass-canvas-mesh-5: radial-gradient(circle at center, rgba(56, 189, 248, 0.30) 0%, rgba(45, 212, 191, 0.16) 42%, transparent 68%);
+  --glass-canvas-mesh-6: none;
   --glass-canvas-sheen: radial-gradient(circle at 12% 0%, rgba(125, 211, 252, 0.09), transparent 45%), radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.06), transparent 55%);
 
   /* WCAG AA Typography Tokens (>= 4.5:1 contrast on dark glass) */
@@ -99,17 +100,33 @@ html[data-ui-theme="dark"] {
 }
 
 html[data-ui-theme="light"] {
-  /* Global Canvas & Optional Wallpaper/Map Layer (calm soft-daylight mist, zero glare) */
-  --glass-canvas-bg: #d2dce9;
+  /* Global Canvas & Optional Wallpaper/Map Layer (soft pastel watercolor mist, zero glare) */
+  --glass-canvas-bg: #e2dad3;
   --glass-canvas-image: none;
   --glass-canvas-image-opacity: 1;
-  --glass-canvas-scrim: linear-gradient(180deg, rgba(196, 210, 228, 0.24), rgba(186, 201, 222, 0.38));
-  --glass-canvas-mesh-1: radial-gradient(circle at center, rgba(37, 99, 235, 0.24) 0%, rgba(56, 189, 248, 0.12) 42%, transparent 70%);
-  --glass-canvas-mesh-2: radial-gradient(circle at center, rgba(16, 185, 129, 0.18) 0%, rgba(45, 212, 191, 0.09) 46%, transparent 72%);
-  --glass-canvas-mesh-3: radial-gradient(circle at center, rgba(124, 58, 237, 0.22) 0%, rgba(168, 85, 247, 0.10) 45%, transparent 70%);
-  --glass-canvas-mesh-4: radial-gradient(circle at center, rgba(59, 130, 246, 0.18) 0%, rgba(139, 92, 246, 0.08) 48%, transparent 70%);
-  --glass-canvas-mesh-5: radial-gradient(circle at center, rgba(20, 184, 166, 0.22) 0%, rgba(56, 189, 248, 0.12) 42%, transparent 68%);
-  --glass-canvas-sheen: radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.18), transparent 46%), radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.20), transparent 56%);
+  --glass-canvas-scrim:
+    radial-gradient(ellipse 75% 65% at 14% 10%, rgba(246, 227, 166, 0.72) 0%, rgba(242, 206, 158, 0.28) 46%, transparent 74%),
+    radial-gradient(ellipse 72% 68% at 92% 16%, rgba(114, 198, 192, 0.72) 0%, rgba(162, 214, 202, 0.34) 48%, transparent 76%),
+    radial-gradient(ellipse 76% 68% at 10% 92%, rgba(214, 128, 174, 0.64) 0%, rgba(235, 148, 168, 0.36) 44%, transparent 74%),
+    radial-gradient(ellipse 68% 60% at 86% 88%, rgba(224, 218, 202, 0.65) 0%, transparent 72%),
+    linear-gradient(128deg, #ece0be 0%, #eac3b0 32%, #e6b8c4 52%, #e8dfd0 74%, #b5d9d2 100%);
+  --glass-canvas-mesh-1: radial-gradient(ellipse 64% 56% at 50% 50%, rgba(248, 232, 168, 0.74) 0%, rgba(245, 204, 152, 0.42) 38%, rgba(242, 186, 156, 0.14) 64%, transparent 78%);
+  --glass-canvas-mesh-2: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(102, 196, 190, 0.74) 0%, rgba(138, 210, 198, 0.44) 40%, rgba(182, 222, 208, 0.16) 66%, transparent 78%);
+  --glass-canvas-mesh-3: radial-gradient(ellipse 66% 54% at 50% 50%, rgba(208, 118, 168, 0.68) 0%, rgba(236, 134, 158, 0.46) 38%, rgba(240, 166, 172, 0.16) 65%, transparent 78%);
+  --glass-canvas-mesh-4: radial-gradient(ellipse 64% 52% at 50% 50%, rgba(154, 204, 192, 0.50) 0%, rgba(226, 216, 194, 0.38) 44%, rgba(234, 222, 204, 0.14) 68%, transparent 80%);
+  --glass-canvas-mesh-5: radial-gradient(ellipse 68% 48% at 50% 50%, rgba(240, 152, 136, 0.64) 0%, rgba(244, 184, 148, 0.36) 42%, rgba(244, 208, 168, 0.12) 66%, transparent 78%);
+  --glass-canvas-mesh-6: radial-gradient(ellipse 58% 52% at 50% 50%, rgba(250, 240, 212, 0.76) 0%, rgba(244, 228, 196, 0.42) 40%, rgba(238, 216, 196, 0.12) 66%, transparent 78%);
+  --glass-canvas-sheen:
+    linear-gradient(
+      122deg,
+      rgba(255, 250, 236, 0.16) 0%,
+      rgba(255, 246, 238, 0.04) 28%,
+      rgba(255, 252, 244, 0.22) 48%,
+      rgba(220, 238, 234, 0.06) 68%,
+      rgba(255, 250, 244, 0.14) 100%
+    ),
+    radial-gradient(ellipse 70% 42% at 52% 46%, rgba(252, 245, 228, 0.26), transparent 64%),
+    linear-gradient(180deg, rgba(214, 206, 202, 0.10), rgba(202, 194, 192, 0.16));
 
   /* WCAG AA Typography Tokens (>= 4.5:1 contrast on calm frosted glass) */
   --text-primary: #0f172a;
@@ -130,54 +147,54 @@ html[data-ui-theme="light"] {
   --ios-danger-soft: rgba(220, 38, 38, 0.12);
 
   /* Tier 1 Glass: Main Shell / Sidebar / Large Persistent Panels */
-  --glass-t1-bg: rgba(232, 238, 247, 0.70);
+  --glass-t1-bg: rgba(246, 242, 239, 0.62);
   --glass-t1-sheen: linear-gradient(
     155deg,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(255, 255, 255, 0.06) 38%,
-    rgba(0, 122, 255, 0.04) 72%,
-    rgba(255, 255, 255, 0.14) 100%
+    rgba(255, 252, 248, 0.30) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(244, 192, 184, 0.05) 72%,
+    rgba(164, 218, 210, 0.12) 100%
   );
   --glass-t1-border: rgba(255, 255, 255, 0.58);
   --glass-t1-inset: rgba(255, 255, 255, 0.72);
   --glass-t1-inset-side: rgba(255, 255, 255, 0.46);
-  --glass-t1-shadow: 0 22px 54px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.08);
+  --glass-t1-shadow: 0 22px 54px rgba(15, 23, 42, 0.11), 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.07);
 
   /* Tier 2 Glass: Cards / Tables / Forms */
-  --glass-t2-bg: rgba(238, 243, 250, 0.55);
-  --glass-t2-border: rgba(255, 255, 255, 0.55);
+  --glass-t2-bg: rgba(248, 244, 241, 0.50);
+  --glass-t2-border: rgba(255, 255, 255, 0.56);
   --glass-t2-inset: rgba(255, 255, 255, 0.68);
-  --glass-t2-shadow: 0 14px 36px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.07);
+  --glass-t2-shadow: 0 14px 36px rgba(15, 23, 42, 0.09), 0 1px 2px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.06);
 
   /* Tier 3 Glass: Floating Navbar / Modals / Popups / Command Palette */
-  --glass-t3-bg: rgba(236, 241, 249, 0.74);
-  --glass-t3-border: rgba(255, 255, 255, 0.65);
+  --glass-t3-bg: rgba(247, 243, 240, 0.72);
+  --glass-t3-border: rgba(255, 255, 255, 0.66);
   --glass-t3-inset: rgba(255, 255, 255, 0.76);
-  --glass-t3-shadow: 0 24px 64px rgba(15, 23, 42, 0.16), 0 4px 16px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.08);
+  --glass-t3-shadow: 0 24px 64px rgba(15, 23, 42, 0.14), 0 4px 16px rgba(15, 23, 42, 0.07), 0 0 0 1px rgba(15, 23, 42, 0.07);
 
   /* Nested, Input, Table & Hairline Tokens */
   --glass-hairline: rgba(15, 23, 42, 0.12);
   --glass-hairline-strong: rgba(15, 23, 42, 0.22);
-  --glass-nested-bg: rgba(205, 217, 234, 0.34);
-  --glass-nested-hover: rgba(215, 226, 242, 0.55);
-  --glass-input-bg: rgba(203, 216, 234, 0.52);
-  --glass-input-bg-focus: rgba(238, 243, 250, 0.84);
+  --glass-nested-bg: rgba(226, 219, 215, 0.36);
+  --glass-nested-hover: rgba(234, 228, 224, 0.56);
+  --glass-input-bg: rgba(224, 217, 213, 0.48);
+  --glass-input-bg-focus: rgba(250, 247, 244, 0.84);
   --glass-input-border: rgba(15, 23, 42, 0.16);
   --glass-table-head-bg: rgba(15, 23, 42, 0.055);
   --glass-table-row-hover: rgba(0, 122, 255, 0.07);
-  --glass-code-bg: rgba(214, 224, 238, 0.68);
+  --glass-code-bg: rgba(230, 224, 220, 0.68);
   --glass-scrim-backdrop: rgba(15, 23, 42, 0.32);
   --glass-scrollbar: rgba(15, 23, 42, 0.20);
   --glass-scrollbar-hover: rgba(15, 23, 42, 0.36);
-  --glass-btn-sec-bg: rgba(235, 241, 249, 0.58);
-  --glass-btn-sec-hover: rgba(242, 246, 252, 0.82);
+  --glass-btn-sec-bg: rgba(246, 242, 239, 0.56);
+  --glass-btn-sec-hover: rgba(251, 248, 245, 0.82);
   --glass-btn-sec-border: rgba(15, 23, 42, 0.14);
 
   /* Legacy --app-* Aliases Mapped to Calm Light Liquid Glass Tokens */
   --app-bg: var(--glass-canvas-bg);
-  --app-bg-raised: #dce4f0;
+  --app-bg-raised: #e8e1db;
   --app-panel: var(--glass-t2-bg);
-  --app-panel-solid: #e8eef7;
+  --app-panel-solid: #efe9e4;
   --app-border: var(--glass-hairline);
   --app-border-strong: var(--ios-accent-border);
   --app-text: var(--text-primary);
@@ -295,10 +312,82 @@ kbd,
   animation: liquid-canvas-drift-b 24s ease-in-out infinite alternate;
 }
 
+.liquid-glass-orb-6 {
+  top: 18%;
+  left: 24%;
+  width: clamp(28rem, 48vw, 56rem);
+  height: clamp(26rem, 44vw, 50rem);
+  background: var(--glass-canvas-mesh-6);
+  animation: liquid-canvas-drift-c 22s ease-in-out infinite alternate;
+}
+
 .liquid-glass-canvas-sheen {
   position: absolute;
   inset: 0;
   background: var(--glass-canvas-sheen);
+}
+
+/* Light theme: lush, silky pastel watercolor aurora motion */
+html[data-ui-theme="light"] .liquid-glass-mesh-layer {
+  inset: -18%;
+}
+
+html[data-ui-theme="light"] .liquid-glass-orb {
+  will-change: transform, opacity;
+}
+
+html[data-ui-theme="light"] .liquid-glass-orb-1 {
+  top: -14%;
+  left: -12%;
+  width: clamp(36rem, 64vw, 76rem);
+  height: clamp(32rem, 58vw, 68rem);
+  animation: liquid-light-flow-1 16s ease-in-out infinite;
+}
+
+html[data-ui-theme="light"] .liquid-glass-orb-2 {
+  top: -12%;
+  right: -14%;
+  width: clamp(36rem, 64vw, 76rem);
+  height: clamp(34rem, 62vw, 72rem);
+  animation: liquid-light-flow-2 19s ease-in-out infinite;
+}
+
+html[data-ui-theme="light"] .liquid-glass-orb-3 {
+  bottom: -18%;
+  left: -14%;
+  width: clamp(38rem, 66vw, 78rem);
+  height: clamp(34rem, 60vw, 70rem);
+  animation: liquid-light-flow-3 17s ease-in-out infinite;
+}
+
+html[data-ui-theme="light"] .liquid-glass-orb-4 {
+  right: -10%;
+  bottom: -16%;
+  width: clamp(34rem, 58vw, 68rem);
+  height: clamp(30rem, 52vw, 62rem);
+  animation: liquid-light-flow-4 21s ease-in-out infinite;
+}
+
+html[data-ui-theme="light"] .liquid-glass-orb-5 {
+  top: 22%;
+  left: -8%;
+  width: clamp(34rem, 58vw, 68rem);
+  height: clamp(28rem, 48vw, 56rem);
+  animation: liquid-light-flow-5 15s ease-in-out infinite;
+}
+
+html[data-ui-theme="light"] .liquid-glass-orb-6 {
+  top: 16%;
+  left: 22%;
+  width: clamp(32rem, 54vw, 64rem);
+  height: clamp(28rem, 48vw, 56rem);
+  animation: liquid-light-flow-6 18s ease-in-out infinite;
+}
+
+html[data-ui-theme="light"] .liquid-glass-canvas-sheen {
+  inset: -8%;
+  will-change: transform, opacity;
+  animation: liquid-light-sheen-sway 20s ease-in-out infinite alternate;
 }
 
 @keyframes liquid-canvas-drift-a {
@@ -325,6 +414,109 @@ kbd,
   }
   100% {
     transform: translate3d(2.5%, -3%, 0) scale(1.05);
+  }
+}
+
+@keyframes liquid-light-flow-1 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(-4deg);
+    opacity: 0.94;
+  }
+  33% {
+    transform: translate3d(9%, 6%, 0) scale(1.1) rotate(5deg);
+    opacity: 1;
+  }
+  66% {
+    transform: translate3d(4%, 11%, 0) scale(0.96) rotate(-2deg);
+    opacity: 0.88;
+  }
+}
+
+@keyframes liquid-light-flow-2 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.02) rotate(5deg);
+    opacity: 0.92;
+  }
+  35% {
+    transform: translate3d(-10%, 7%, 0) scale(1.12) rotate(-6deg);
+    opacity: 1;
+  }
+  70% {
+    transform: translate3d(-5%, -5%, 0) scale(0.95) rotate(2deg);
+    opacity: 0.86;
+  }
+}
+
+@keyframes liquid-light-flow-3 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(3deg);
+    opacity: 0.9;
+  }
+  40% {
+    transform: translate3d(11%, -8%, 0) scale(1.12) rotate(-7deg);
+    opacity: 1;
+  }
+  72% {
+    transform: translate3d(5%, -3%, 0) scale(0.96) rotate(4deg);
+    opacity: 0.85;
+  }
+}
+
+@keyframes liquid-light-flow-4 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(-3deg);
+    opacity: 0.88;
+  }
+  45% {
+    transform: translate3d(-9%, -8%, 0) scale(1.1) rotate(6deg);
+    opacity: 0.98;
+  }
+  78% {
+    transform: translate3d(-3%, 4%, 0) scale(0.94) rotate(-5deg);
+    opacity: 0.84;
+  }
+}
+
+@keyframes liquid-light-flow-5 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.98) rotate(-6deg);
+    opacity: 0.86;
+  }
+  38% {
+    transform: translate3d(12%, -6%, 0) scale(1.1) rotate(5deg);
+    opacity: 0.98;
+  }
+  72% {
+    transform: translate3d(7%, 8%, 0) scale(1.03) rotate(-3deg);
+    opacity: 0.9;
+  }
+}
+
+@keyframes liquid-light-flow-6 {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.96) rotate(0deg);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(-6%, 5%, 0) scale(1.12) rotate(8deg);
+    opacity: 0.96;
+  }
+}
+
+@keyframes liquid-light-sheen-sway {
+  0% {
+    transform: translate3d(-2%, -1.5%, 0) scale(1.02) rotate(-1.5deg);
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate3d(2.5%, 2%, 0) scale(1.06) rotate(1.5deg);
+    opacity: 1;
   }
 }
 
@@ -1870,7 +2062,8 @@ html[data-ui-theme="light"] :where(.app-shell, .app-modal, .app-panel, .glass-ti
   .skeleton-card,
   .skeleton-line,
   .skeleton-row span,
-  .liquid-glass-orb {
+  .liquid-glass-orb,
+  .liquid-glass-canvas-sheen {
     animation: none !important;
   }
 }

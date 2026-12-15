@@ -8,7 +8,7 @@ export type ResolvedUiTheme = "light" | "dark";
 const STORAGE_KEY = "nodeshell-ui-theme";
 const CHANGE_EVENT = "nodeshell-ui-theme-change";
 const LIGHT_MEDIA_QUERY = "(prefers-color-scheme: light)";
-const LIGHT_THEME_COLOR = "#d2dce9";
+const LIGHT_THEME_COLOR = "#e2dad3";
 const DARK_THEME_COLOR = "#0a0f1c";
 
 function parsePreference(raw: string | null): UiThemePreference {

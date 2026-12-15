@@ -12,6 +12,7 @@ export function LiquidGlassCanvas() {
         <div className="liquid-glass-orb liquid-glass-orb-3" />
         <div className="liquid-glass-orb liquid-glass-orb-4" />
         <div className="liquid-glass-orb liquid-glass-orb-5" />
+        <div className="liquid-glass-orb liquid-glass-orb-6" />
       </div>
       <div className="liquid-glass-canvas-sheen" />
     </div>

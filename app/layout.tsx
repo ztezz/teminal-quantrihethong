@@ -4,7 +4,7 @@ import {ServiceWorkerRegistration} from './ServiceWorkerRegistration';
 import {ChristmasExperience} from './components/festive/ChristmasExperience';
 import {LiquidGlassCanvas} from './components/LiquidGlassCanvas';
 
-const THEME_INIT_SCRIPT = `(function(){try{var k="nodeshell-ui-theme";var r=window.localStorage.getItem(k);var p=(r==="light"||r==="dark"||r==="system")?r:"dark";var t=p==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):p;var d=document.documentElement;d.dataset.uiTheme=t;d.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(m){m.setAttribute("content",t==="light"?"#d2dce9":"#0a0f1c");}}catch(e){document.documentElement.dataset.uiTheme="dark";document.documentElement.style.colorScheme="dark";}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var k="nodeshell-ui-theme";var r=window.localStorage.getItem(k);var p=(r==="light"||r==="dark"||r==="system")?r:"dark";var t=p==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):p;var d=document.documentElement;d.dataset.uiTheme=t;d.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(m){m.setAttribute("content",t==="light"?"#e2dad3":"#0a0f1c");}}catch(e){document.documentElement.dataset.uiTheme="dark";document.documentElement.style.colorScheme="dark";}})();`;
 
 export const metadata: Metadata = {
   title: 'NodeShell Control Center',
