@@ -7434,19 +7434,15 @@ html[data-reduce-animation="true"] .noel-login-terminal-sprig {
   will-change: transform, opacity;
 }
 
-/* Layer 1: Enthusiastic Waving Arm + Dual-Frame Hand/Wrist Flex */
+/* Layer 1: Two-Joint Silky 60fps Waving Arm (Shoulder swing + Wrist follow-through) */
 .santa-rig-arm-group {
   transform-origin: 49.26% 30.12%;
-  animation: santa-rig-arm-wave 2.9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  animation: santa-rig-arm-wave 2.8s ease-in-out infinite;
 }
 
-.santa-rig-arm-f1 {
-  animation: santa-rig-arm-f1-vis 2.9s steps(1, end) infinite;
-}
-
-.santa-rig-arm-f2 {
-  opacity: 0;
-  animation: santa-rig-arm-f2-vis 2.9s steps(1, end) infinite;
+.santa-rig-arm-hand {
+  transform-origin: 59.07% 21.23%;
+  animation: santa-rig-wrist-wave 2.8s ease-in-out -0.34s infinite;
 }
 
 /* Layer 2: Base Sleigh & Santa Torso subtle jolly chuckle heave */
@@ -7468,12 +7464,12 @@ html[data-reduce-animation="true"] .noel-login-terminal-sprig {
 
 .santa-rig-head-blink {
   opacity: 0;
-  animation: santa-rig-blink-vis 4.7s steps(1, end) infinite;
+  animation: santa-rig-blink-vis 4.7s ease-in-out infinite;
 }
 
 .santa-rig-head-laugh {
   opacity: 0;
-  animation: santa-rig-laugh-vis 5.4s steps(1, end) infinite;
+  animation: santa-rig-laugh-vis 5.4s ease-in-out infinite;
 }
 
 /* Layer 4: Swinging Brass Prow Lantern + Flickering Warm Glow */
@@ -7503,57 +7499,20 @@ html[data-reduce-animation="true"] .noel-login-terminal-sprig {
 @keyframes santa-rig-arm-wave {
   0%,
   100% {
-    transform: rotate(-10deg);
+    transform: rotate(-7deg);
   }
-  18% {
-    transform: rotate(13deg);
-  }
-  34% {
-    transform: rotate(-8deg);
-  }
-  52% {
-    transform: rotate(12deg);
-  }
-  72% {
-    transform: rotate(-6deg);
-  }
-  86% {
-    transform: rotate(-11deg);
+  50% {
+    transform: rotate(8deg);
   }
 }
 
-/* Switch smoothly to flexed hand frame at the two outward wave peaks */
-@keyframes santa-rig-arm-f1-vis {
+@keyframes santa-rig-wrist-wave {
   0%,
-  10%,
-  27%,
-  44%,
-  63%,
   100% {
-    opacity: 1;
+    transform: rotate(-12deg);
   }
-  11%,
-  26%,
-  45%,
-  62% {
-    opacity: 0;
-  }
-}
-
-@keyframes santa-rig-arm-f2-vis {
-  0%,
-  10%,
-  27%,
-  44%,
-  63%,
-  100% {
-    opacity: 0;
-  }
-  11%,
-  26%,
-  45%,
-  62% {
-    opacity: 1;
+  50% {
+    transform: rotate(14deg);
   }
 }
 
@@ -7613,26 +7572,26 @@ html[data-reduce-animation="true"] .noel-login-terminal-sprig {
 
 @keyframes santa-rig-laugh-vis {
   0%,
-  11%,
-  48%,
+  10%,
+  50%,
   100% {
     opacity: 0;
   }
-  12%,
-  47% {
+  14%,
+  45% {
     opacity: 1;
   }
 }
 
 @keyframes santa-rig-blink-vis {
   0%,
-  72%,
-  76.5%,
+  71.5%,
+  77%,
   100% {
     opacity: 0;
   }
-  72.5%,
-  76% {
+  73%,
+  75.5% {
     opacity: 1;
   }
 }
@@ -7662,8 +7621,7 @@ html[data-reduce-animation="true"] .noel-login-terminal-sprig {
 /* Reduced Motion: Freeze Santa cleanly on neutral smile */
 @media (prefers-reduced-motion: reduce) {
   html:not([data-reduce-animation="false"]) .santa-rig-arm-group,
-  html:not([data-reduce-animation="false"]) .santa-rig-arm-f1,
-  html:not([data-reduce-animation="false"]) .santa-rig-arm-f2,
+  html:not([data-reduce-animation="false"]) .santa-rig-arm-hand,
   html:not([data-reduce-animation="false"]) .santa-rig-base,
   html:not([data-reduce-animation="false"]) .santa-rig-head-group,
   html:not([data-reduce-animation="false"]) .santa-rig-hat-tail,
@@ -7676,8 +7634,7 @@ html[data-reduce-animation="true"] .noel-login-terminal-sprig {
 }
 
 html[data-reduce-animation="true"] .santa-rig-arm-group,
-html[data-reduce-animation="true"] .santa-rig-arm-f1,
-html[data-reduce-animation="true"] .santa-rig-arm-f2,
+html[data-reduce-animation="true"] .santa-rig-arm-hand,
 html[data-reduce-animation="true"] .santa-rig-base,
 html[data-reduce-animation="true"] .santa-rig-head-group,
 html[data-reduce-animation="true"] .santa-rig-hat-tail,

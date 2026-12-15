@@ -8,21 +8,21 @@
 export function AnimatedSantaSleigh({ className = "" }: { className?: string }) {
   return (
     <div className={`santa-rig-root ${className}`} aria-hidden="true">
-      {/* Layer 1 (Back): Waving Arm with shoulder rotation + dual-frame hand/wrist flex */}
+      {/* Layer 1 (Back): Two-Joint Articulated Waving Arm (Shoulder swing + silky wrist follow-through) */}
       <div className="santa-rig-part santa-rig-arm-group">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/festive/noel/santa-arm-wave-1.webp"
+          src="/festive/noel/santa-arm-hand.webp"
           alt=""
           draggable={false}
-          className="santa-rig-part santa-rig-arm-f1"
+          className="santa-rig-part santa-rig-arm-hand"
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/festive/noel/santa-arm-wave-2.webp"
+          src="/festive/noel/santa-arm-sleeve.webp"
           alt=""
           draggable={false}
-          className="santa-rig-part santa-rig-arm-f2"
+          className="santa-rig-part santa-rig-arm-sleeve"
         />
       </div>
 
