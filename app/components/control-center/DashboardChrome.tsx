@@ -57,8 +57,14 @@ export function Header({ socketStatus, activeTab, onToggleSidebar, onLogout }: H
           : "text-[var(--text-secondary)]";
 
   return (
-    <header className="app-topbar glass-tier-3 h-14 sm:h-15 md:mx-3 md:mt-2.5 md:rounded-2xl border-b md:border flex items-center justify-between px-3 sm:px-5 shrink-0 z-50">
-      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+    <header className="app-topbar glass-tier-3 relative h-14 sm:h-15 md:mx-3 md:mt-2.5 md:rounded-2xl border-b md:border flex items-center justify-between px-3 sm:px-5 shrink-0 z-50">
+      <div className="noel-topbar-decor" aria-hidden="true">
+        <span className="noel-topbar-garland is-left" />
+        <span className="noel-topbar-garland is-right" />
+        <span className="noel-flake is-topbar-left" />
+        <span className="noel-flake is-topbar-right" />
+      </div>
+      <div className="relative z-10 flex items-center gap-2.5 sm:gap-3.5 min-w-0 shrink-0">
         <button
           onClick={onToggleSidebar}
           aria-label="Mở hoặc đóng thanh điều hướng"
@@ -76,7 +82,10 @@ export function Header({ socketStatus, activeTab, onToggleSidebar, onLogout }: H
           <span className="hidden sm:inline glass-badge px-2 py-0.5 text-[9px] text-[var(--text-muted)] font-mono font-normal">v1.1</span>
         </h1>
       </div>
-      <div className="flex items-center gap-2 sm:gap-3.5 xl:gap-6 min-w-0">
+      <div className="noel-topbar-village-slot" aria-hidden="true">
+        <div className="noel-topbar-village" />
+      </div>
+      <div className="relative z-10 flex items-center gap-2 sm:gap-3.5 xl:gap-6 min-w-0 shrink-0">
         <div
           className="text-right leading-tight font-mono whitespace-nowrap"
           aria-label={clock ? `Giờ Việt Nam ${clock.time}, ngày ${clock.solar}, âm lịch ${clock.lunar}` : "Giờ Việt Nam"}
@@ -161,8 +170,14 @@ export function Sidebar({ open, width, activeTab, role, metrics, logs, onSelectT
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           className="app-sidebar glass-tier-1 relative border-r md:ml-3 md:my-2.5 md:h-[calc(100%-1.25rem)] md:rounded-2xl md:border flex flex-col h-full shrink-0 overflow-hidden"
         >
-          <div className="flex flex-col flex-1 min-h-0 overflow-y-auto overscroll-contain">
-            <div className="p-3 border-b border-[var(--glass-hairline)]">
+          <div className="noel-sidebar-decor" aria-hidden="true">
+            <span className="noel-sidebar-garland" />
+            <span className="noel-flake is-sidebar-1" />
+            <span className="noel-flake is-sidebar-2" />
+            <span className="noel-flake is-sidebar-3" />
+          </div>
+          <div className="relative z-10 flex flex-col flex-1 min-h-0 overflow-y-auto overscroll-contain">
+            <div className="noel-sidebar-nav-section shrink-0 p-3 border-b border-[var(--glass-hairline)]">
               <h3 className="app-kicker mb-2.5 px-2.5">Workspace</h3>
               <nav className="space-y-1">
                 {navigation.filter((item) => !item.restricted || privileged).map(({ tab, label, icon: Icon }) => {
@@ -175,20 +190,22 @@ export function Sidebar({ open, width, activeTab, role, metrics, logs, onSelectT
                     <button
                       key={tab}
                       onClick={() => onSelectTab(tab)}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition cursor-pointer border ${
+                      className={`noel-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition cursor-pointer border ${
                         isActive
-                          ? activeClasses
+                          ? `is-active ${activeClasses}`
                           : "bg-transparent text-[var(--text-secondary)] border-transparent hover:bg-[var(--glass-nested-hover)] hover:text-[var(--text-primary)]"
                       }`}
                     >
-                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className={`noel-nav-icon-wrap relative inline-flex shrink-0 ${isActive ? "is-active" : ""}`}>
+                        <Icon className="w-4 h-4 shrink-0" />
+                      </span>
                       <span className="truncate">{label}</span>
                     </button>
                   );
                 })}
               </nav>
             </div>
-            <div className="p-4 border-b border-[var(--glass-hairline)] space-y-2.5">
+            <div className="noel-sidebar-metrics-section shrink-0 p-4 border-b border-[var(--glass-hairline)] space-y-2.5">
               <div className="flex items-center justify-between">
                 <h3 className="app-kicker">Tài nguyên</h3>
                 <span
@@ -217,8 +234,9 @@ export function Sidebar({ open, width, activeTab, role, metrics, logs, onSelectT
                 percent={metrics.diskPercent ?? 0}
                 barClass={(metrics.diskPercent ?? 0) >= 90 ? "bg-rose-500" : (metrics.diskPercent ?? 0) >= 75 ? "bg-amber-500" : "bg-emerald-500"}
               />
+              <div className="noel-sidebar-village" aria-hidden="true" />
             </div>
-            <div className="p-4 pb-8 md:pb-4 mt-auto">
+            <div className="noel-sidebar-activity-section shrink-0 p-4 pb-8 md:pb-4 mt-auto">
               <h3 className="app-kicker mb-3">Hoạt động gần đây</h3>
               <div className="space-y-2.5 font-mono text-[11px] leading-relaxed">
                 {logs.slice(0, 3).map((log) => (
