@@ -4,6 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Clipboard, Hourglass, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { ApiError, apiClient } from '@/lib/client/api';
 import { UiThemeToggle } from '@/app/components/UiThemeToggle';
+import {
+  NoelRibbonBanner,
+  NoelVaultCardFrame,
+  NoelWonderlandBackdrop,
+} from '@/app/components/festive/NoelWonderlandBackdrop';
 import styles from './page.module.css';
 
 type SharedCode = { title: string; account: string; code: string; period: number; expiresAt: number; serverTime: number; receivedAt: number };
@@ -73,12 +78,16 @@ export default function VaultSharePage() {
     copyTimerRef.current = window.setTimeout(() => setCopyStatus(null), 2400);
   };
   return <main className={styles.scene}>
+    <NoelWonderlandBackdrop variant="vault" />
     <div className={styles.grid} aria-hidden="true" />
     <div className={`${styles.orb} ${styles.orbOne}`} aria-hidden="true" />
     <div className={`${styles.orb} ${styles.orbTwo}`} aria-hidden="true" />
     <div className={`${styles.orb} ${styles.orbThree}`} aria-hidden="true" />
     <div className={styles.rings} aria-hidden="true"><span /><span /><span /></div>
-    <section className={`${styles.card} ${expired || (data && remaining <= 0) ? styles.cardExpired : ''}`} aria-labelledby="share-title">
+    <div className={styles.cardStage}>
+      <NoelRibbonBanner className="is-vault-top" />
+      <NoelVaultCardFrame />
+      <section className={`${styles.card} ${expired || (data && remaining <= 0) ? styles.cardExpired : ''}`} aria-labelledby="share-title">
       <div className={styles.cardGlow} aria-hidden="true" />
       <div className={styles.header}>
         <div className={styles.mark}><ShieldCheck size={27} strokeWidth={1.8} /></div>
@@ -96,6 +105,7 @@ export default function VaultSharePage() {
         <div className={styles.expiry}><span>LINK HẾT HẠN SAU</span><strong>{String(Math.floor(remaining / 60)).padStart(2, '0')}:{String(remaining % 60).padStart(2, '0')}</strong></div>
       </> : <div className={styles.emptyState} role="status"><ShieldCheck size={28} /><p>{data ? 'Link đã hết hạn.' : 'Đang tải mã...'}</p></div>}
       <p className={styles.footer}>Chỉ người có liên kết này mới xem được mã trong thời gian còn hiệu lực.</p>
-    </section>
+      </section>
+    </div>
   </main>;
 }
