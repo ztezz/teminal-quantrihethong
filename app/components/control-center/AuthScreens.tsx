@@ -11,6 +11,16 @@ import {
   NoelLoginTerminalSprig,
 } from "@/app/components/festive/NoelLoginExperience";
 import {
+  TetLoginAuthBadge,
+  TetLoginBackdrop,
+  TetLoginBrandLogo,
+  TetLoginCardDecor,
+  TetLoginGreeting,
+  TetLoginOnlineFrame,
+  TetLoginStatIcon,
+  TetLoginTerminalFiligree,
+} from "@/app/components/festive/TetLoginExperience";
+import {
   Activity,
   AlertCircle,
   ArrowRight,
@@ -89,11 +99,13 @@ export function LoginScreen({
       className="noel-login-scene fixed inset-0 flex items-center justify-center p-3 sm:p-6 z-50 overflow-y-auto bg-transparent text-[var(--text-primary)]"
     >
       <NoelLoginBackdrop />
+      <TetLoginBackdrop />
       <div className="fixed top-4 right-4 z-[62]">
         <UiThemeToggle />
       </div>
       <div className="noel-login-stage relative w-full max-w-5xl my-auto">
         <NoelLoginCardDecor />
+        <TetLoginCardDecor />
         <div className="noel-login-card glass-tier-3 grid w-full rounded-3xl lg:grid-cols-[1.12fr_0.88fr] overflow-hidden">
           <section className="noel-login-left relative hidden lg:flex flex-col justify-between p-10 xl:p-12 border-r border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)]">
             <div>
@@ -103,10 +115,12 @@ export function LoginScreen({
                     <Terminal className="w-4 h-4" />
                   </span>
                   <NoelLoginBrandLogo />
+                  <TetLoginBrandLogo />
                   NodeShell
                 </div>
                 <span className="noel-login-online-pill glass-pill relative inline-flex items-center gap-2 px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-[var(--text-secondary)]">
                   <NoelLoginOnlineWreath />
+                  <TetLoginOnlineFrame />
                   <i className="h-2 w-2 rounded-full bg-[var(--ios-success)] animate-pulse" />
                   System online
                 </span>
@@ -126,6 +140,7 @@ export function LoginScreen({
             <div className="space-y-4 mt-8">
               <div className="noel-login-terminal-wrap relative">
                 <NoelLoginTerminalSprig />
+                <TetLoginTerminalFiligree />
                 <div className="noel-login-terminal glass-nested rounded-2xl border border-[var(--glass-hairline)] overflow-hidden">
                   <div className="flex h-10 items-center gap-2 border-b border-[var(--glass-hairline)] px-4">
                     <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
@@ -142,6 +157,7 @@ export function LoginScreen({
                       <span className="noel-login-prompt-festive text-emerald-400 font-bold">✓</span>{" "}
                       nodeshell status --secure{" "}
                       <span className="noel-login-holiday-tag text-amber-200/85">[holiday encryption active]</span>
+                      <span className="tet-login-holiday-tag text-amber-200/90">[tet mode active]</span>
                     </p>
                     <p className="text-[var(--text-secondary)]">
                       <span className="text-[var(--ios-success)] font-bold">✓</span> encrypted transport established
@@ -162,18 +178,21 @@ export function LoginScreen({
                 <div className="noel-login-stat glass-nested rounded-2xl border border-[var(--glass-hairline)] p-3.5">
                   <Activity className="noel-login-stat-default-icon h-4 w-4 mb-3 text-[var(--ios-accent)]" />
                   <NoelLoginStatIcon kind="monitoring" />
+                  <TetLoginStatIcon kind="monitoring" />
                   <span className="block text-[9px] font-mono uppercase tracking-widest text-[var(--text-muted)]">Realtime</span>
                   <strong className="block mt-1 text-xs font-semibold text-[var(--text-primary)]">Monitoring</strong>
                 </div>
                 <div className="noel-login-stat glass-nested rounded-2xl border border-[var(--glass-hairline)] p-3.5">
                   <ShieldCheck className="noel-login-stat-default-icon h-4 w-4 mb-3 text-[var(--ios-accent)]" />
                   <NoelLoginStatIcon kind="audit" />
+                  <TetLoginStatIcon kind="audit" />
                   <span className="block text-[9px] font-mono uppercase tracking-widest text-[var(--text-muted)]">Protected</span>
                   <strong className="block mt-1 text-xs font-semibold text-[var(--text-primary)]">Audit trail</strong>
                 </div>
                 <div className="noel-login-stat glass-nested rounded-2xl border border-[var(--glass-hairline)] p-3.5">
                   <Database className="noel-login-stat-default-icon h-4 w-4 mb-3 text-[var(--ios-accent)]" />
                   <NoelLoginStatIcon kind="data" />
+                  <TetLoginStatIcon kind="data" />
                   <span className="block text-[9px] font-mono uppercase tracking-widest text-[var(--text-muted)]">Integrated</span>
                   <strong className="block mt-1 text-xs font-semibold text-[var(--text-primary)]">Data studio</strong>
                 </div>
@@ -187,6 +206,7 @@ export function LoginScreen({
                   <Terminal className="w-4 h-4" />
                 </span>
                 <NoelLoginBrandLogo />
+                <TetLoginBrandLogo />
                 NodeShell
               </div>
               <span className="noel-login-online-pill glass-pill relative inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--text-secondary)]">
@@ -205,6 +225,7 @@ export function LoginScreen({
                   <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-[var(--ios-success)] ring-2 ring-[var(--glass-nested-bg)]" />
                 </div>
                 <NoelLoginAuthBadge twoFactor={twoFactorChallenge} />
+                <TetLoginAuthBadge twoFactor={twoFactorChallenge} />
                 <p className="noel-login-form-kicker text-[10px] font-mono font-semibold uppercase tracking-[0.24em] text-[var(--ios-accent)]">
                   Secure operator access
                 </p>
@@ -323,6 +344,7 @@ export function LoginScreen({
                 <span className="noel-login-greeting-tree">🎄</span>
                 <span>MERRY CHRISTMAS • GIÁNG SINH AN LÀNH</span>
               </p>
+              <TetLoginGreeting />
             </motion.div>
           </section>
         </div>
