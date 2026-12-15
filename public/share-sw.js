@@ -1,4 +1,4 @@
-const CACHE_NAME = "nodeshell-share-c55e353e0c72";
+const CACHE_NAME = "nodeshell-share-61f29a8cb603";
 
 function isValidStaticResponse(pathname, response) {
   if (!response || !response.ok) return false;

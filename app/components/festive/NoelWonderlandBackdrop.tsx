@@ -91,29 +91,87 @@ export function NoelWonderlandBackdrop({ variant }: { variant: "share" | "vault"
         </>
       )}
 
-      {/* Left Foreground Storybook Vignette: Sparkling Christmas Tree, Gifts & Reindeer */}
+      {/* Left Foreground Animated Scene: 4-Frame Twinkling Christmas Tree + Live2D-Rigged Reindeer */}
       <div className="noel-wonderland-left">
-        <span className="noel-tree-star-aura" />
         <span className="noel-ground-shadow" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/festive/noel/share-tree-reindeer.webp"
-          alt=""
-          draggable={false}
-          className="noel-wonderland-art"
-        />
+
+        {/* 4-Frame Hand-Painted Twinkling Christmas Tree with Presents */}
+        <div className="noel-anim-tree">
+          <span className="noel-tree-star-aura" />
+          <div className="noel-sprite-viewport">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/noel/tree-twinkle-strip.webp"
+              alt=""
+              draggable={false}
+              className="noel-sprite-strip is-tree"
+            />
+          </div>
+        </div>
+
+        {/* Live2D-Rigged Reindeer: breathing, wagging tail, prancing hoof, fluttering scarf, nodding & blinking head */}
+        <div className="noel-anim-reindeer">
+          <div className="noel-reindeer-body-wrap">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/festive/noel/reindeer-tail.webp" alt="" draggable={false} className="noel-rig-part is-deer-tail" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/festive/noel/reindeer-front-leg.webp" alt="" draggable={false} className="noel-rig-part is-deer-leg" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/festive/noel/reindeer-body.webp" alt="" draggable={false} className="noel-rig-part is-deer-body" />
+            <div className="noel-rig-part is-deer-head-group">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/festive/noel/reindeer-head.webp" alt="" draggable={false} className="noel-rig-part" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/festive/noel/reindeer-head-blink.webp" alt="" draggable={false} className="noel-rig-part is-deer-blink" />
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/festive/noel/reindeer-scarf-tails.webp" alt="" draggable={false} className="noel-rig-part is-deer-scarf" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/festive/noel/reindeer-collar.webp" alt="" draggable={false} className="noel-rig-part is-deer-collar" />
+          </div>
+        </div>
       </div>
 
-      {/* Right Foreground Storybook Vignette: Waving Snowman, Presents & Mini Tree */}
+      {/* Right Foreground Animated Scene: Live2D-Rigged Waving Snowman + 4-Frame Twinkling Gifts & Mini Tree */}
       <div className="noel-wonderland-right">
         <span className="noel-ground-shadow" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/festive/noel/share-snowman-gifts.webp"
-          alt=""
-          draggable={false}
-          className="noel-wonderland-art"
-        />
+
+        {/* Live2D-Rigged Waving Snowman: dancing bounce, waving mittens, fluttering scarf, tilting & blinking head, bobbing hat */}
+        <div className="noel-anim-snowman">
+          <div className="noel-snowman-body-wrap">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/festive/noel/snowman-arm-left.webp" alt="" draggable={false} className="noel-rig-part is-snow-arm-l" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/festive/noel/snowman-arm-right.webp" alt="" draggable={false} className="noel-rig-part is-snow-arm-r" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/festive/noel/snowman-body.webp" alt="" draggable={false} className="noel-rig-part is-snow-body" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/festive/noel/snowman-scarf-tails.webp" alt="" draggable={false} className="noel-rig-part is-snow-scarf" />
+            <div className="noel-rig-part is-snow-head-group">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/festive/noel/snowman-head.webp" alt="" draggable={false} className="noel-rig-part" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/festive/noel/snowman-head-blink.webp" alt="" draggable={false} className="noel-rig-part is-snow-blink" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/festive/noel/snowman-hat.webp" alt="" draggable={false} className="noel-rig-part is-snow-hat" />
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/festive/noel/snowman-collar.webp" alt="" draggable={false} className="noel-rig-part is-snow-collar" />
+          </div>
+        </div>
+
+        {/* 4-Frame Twinkling Gifts & Mini Decorated Pine Tree */}
+        <div className="noel-anim-gifts-tree">
+          <div className="noel-sprite-viewport">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/noel/gifts-minitree-strip.webp"
+              alt=""
+              draggable={false}
+              className="noel-sprite-strip is-gifts"
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
