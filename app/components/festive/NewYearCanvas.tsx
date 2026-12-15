@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { SnowIntensity } from "@/lib/client/festive-preferences";
+import { TET_CELEBRATE_EVENT } from "./NewYearDecorOverlay";
 
 interface NewYearCanvasProps {
   enabled: boolean;
@@ -313,6 +314,70 @@ export function NewYearCanvas({ enabled, intensity }: NewYearCanvasProps) {
       pointerActive = true;
     };
 
+    const burstPeonyAt = (cx: number, cy: number, count: number) => {
+      const palette =
+        FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
+      for (let i = 0; i < count; i += 1) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.24;
+        const speed = 1.6 + Math.random() * 2.9;
+        sparks.push({
+          x: cx,
+          y: cy,
+          prevX: cx,
+          prevY: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.35,
+          color: palette[i % palette.length],
+          alpha: 0.94,
+          decay: 0.014 + Math.random() * 0.011,
+          size: 1.5 + Math.random() * 1.4,
+          twinkle: true,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+      // Inner golden crown ring
+      const innerCount = Math.max(8, Math.floor(count * 0.45));
+      for (let i = 0; i < innerCount; i += 1) {
+        const angle = (Math.PI * 2 * i) / innerCount;
+        const speed = 0.85 + Math.random() * 0.8;
+        sparks.push({
+          x: cx,
+          y: cy,
+          prevX: cx,
+          prevY: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.2,
+          color: "#fef08a",
+          alpha: 0.95,
+          decay: 0.019 + Math.random() * 0.01,
+          size: 1.35 + Math.random() * 0.9,
+          twinkle: true,
+          phase: Math.random() * Math.PI * 2,
+        });
+      }
+      if (sparks.length > 420) {
+        sparks = sparks.slice(sparks.length - 420);
+      }
+    };
+
+    const celebrateTimers: number[] = [];
+    const handleCelebrate = (event: Event) => {
+      const reduced =
+        document.documentElement.dataset.reduceAnimation === "true";
+      if (reduced) return;
+      const custom = event as CustomEvent<{ rockets?: number }>;
+      const total = Math.max(2, Math.min(6, custom.detail?.rockets ?? 5));
+      // Instant twin sky peonies for immediate feedback
+      burstPeonyAt(width * (0.18 + Math.random() * 0.14), height * (0.18 + Math.random() * 0.14), 26);
+      burstPeonyAt(width * (0.68 + Math.random() * 0.16), height * (0.16 + Math.random() * 0.14), 26);
+      for (let i = 0; i < total; i += 1) {
+        const timer = window.setTimeout(() => {
+          spawnRocket();
+        }, i * 190);
+        celebrateTimers.push(timer);
+      }
+    };
+
     const handlePointerDown = (event: PointerEvent) => {
       const reduced =
         document.documentElement.dataset.reduceAnimation === "true";
@@ -340,7 +405,19 @@ export function NewYearCanvas({ enabled, intensity }: NewYearCanvasProps) {
         }
       }
 
-      // Delicate mini golden blossom firework burst on click
+      // Clicking the open night sky / backdrop fires a lush full peony firework;
+      // clicking UI surfaces keeps a subtle delicate sparkle burst
+      const target = event.target as HTMLElement | null;
+      const isInteractiveSurface = Boolean(
+        target?.closest(
+          "button, a, input, textarea, select, [role='button'], .noel-login-card, .app-panel, .festive-dock",
+        ),
+      );
+      if (!isInteractiveSurface) {
+        burstPeonyAt(clickX, clickY, 28);
+        return;
+      }
+
       const palette =
         FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
       const count = 12;
@@ -362,8 +439,8 @@ export function NewYearCanvas({ enabled, intensity }: NewYearCanvasProps) {
           phase: Math.random() * Math.PI * 2,
         });
       }
-      if (sparks.length > 360) {
-        sparks = sparks.slice(sparks.length - 360);
+      if (sparks.length > 420) {
+        sparks = sparks.slice(sparks.length - 420);
       }
     };
 
@@ -544,6 +621,7 @@ export function NewYearCanvas({ enabled, intensity }: NewYearCanvasProps) {
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("pointerleave", handlePointerLeave);
+    window.addEventListener(TET_CELEBRATE_EVENT, handleCelebrate);
     document.addEventListener("visibilitychange", handleVisibility);
 
     startLoop();
@@ -552,10 +630,14 @@ export function NewYearCanvas({ enabled, intensity }: NewYearCanvasProps) {
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
       }
+      for (const timer of celebrateTimers) {
+        window.clearTimeout(timer);
+      }
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerleave", handlePointerLeave);
+      window.removeEventListener(TET_CELEBRATE_EVENT, handleCelebrate);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [enabled, intensity]);

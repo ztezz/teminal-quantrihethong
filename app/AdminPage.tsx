@@ -2039,6 +2039,9 @@ export default function Home() {
         setSessionReady(true);
         setCurrentUser(data.user);
         setIsAuthenticated(true);
+        if (document.documentElement.dataset.festiveTheme === "new-year") {
+          window.dispatchEvent(new CustomEvent("nodeshell:tet-celebrate", { detail: { rockets: 5 } }));
+        }
       } else {
         setError(data.error || "Authentication failed");
       }
@@ -2073,6 +2076,9 @@ export default function Home() {
       setCurrentUser(data.user);
       setSessionReady(true);
       setIsAuthenticated(true);
+      if (document.documentElement.dataset.festiveTheme === "new-year") {
+        window.dispatchEvent(new CustomEvent("nodeshell:tet-celebrate", { detail: { rockets: 5 } }));
+      }
     } catch (err: any) {
       setError(err.message);
     } finally {

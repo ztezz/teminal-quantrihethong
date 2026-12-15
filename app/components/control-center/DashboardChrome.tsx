@@ -1,5 +1,5 @@
 import { useEffect, useState, type PointerEvent } from "react";
-import { getVietnamClock } from "@/lib/vietnam-clock";
+import { getVietnamClock, getVietnamTetInfo } from "@/lib/vietnam-clock";
 import { UiThemeToggle } from "@/app/components/UiThemeToggle";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -41,8 +41,13 @@ const tabTitles: Record<ActiveTab, string> = {
 
 export function Header({ socketStatus, activeTab, onToggleSidebar, onLogout }: HeaderProps) {
   const [clock, setClock] = useState<ReturnType<typeof getVietnamClock> | null>(null);
+  const [tetInfo, setTetInfo] = useState<ReturnType<typeof getVietnamTetInfo> | null>(null);
   useEffect(() => {
-    const update = () => setClock(getVietnamClock(new Date()));
+    const update = () => {
+      const now = new Date();
+      setClock(getVietnamClock(now));
+      setTetInfo(getVietnamTetInfo(now));
+    };
     update();
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
@@ -86,6 +91,15 @@ export function Header({ socketStatus, activeTab, onToggleSidebar, onLogout }: H
         <div className="noel-topbar-village" />
       </div>
       <div className="relative z-10 flex items-center gap-2 sm:gap-3.5 xl:gap-6 min-w-0 shrink-0">
+        {tetInfo && (
+          <span
+            className="tet-countdown-pill items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-mono font-semibold whitespace-nowrap"
+            title={`Năm âm lịch ${tetInfo.yearCanChi} · ${tetInfo.countdownLabel}`}
+          >
+            <span aria-hidden="true">{tetInfo.isTetHoliday ? "🎆" : "🏮"}</span>
+            <span>{tetInfo.countdownLabel}</span>
+          </span>
+        )}
         <div
           className="text-right leading-tight font-mono whitespace-nowrap"
           aria-label={clock ? `Giờ Việt Nam ${clock.time}, ngày ${clock.solar}, âm lịch ${clock.lunar}` : "Giờ Việt Nam"}
@@ -94,7 +108,12 @@ export function Header({ socketStatus, activeTab, onToggleSidebar, onLogout }: H
             {clock ? `${clock.time} · ${clock.solar}` : "--:--:-- · --/--/----"}{" "}
             <span className="hidden sm:inline text-[var(--text-muted)]">GMT+7</span>
           </p>
-          <p className="text-[9px] sm:text-[10px] text-[var(--text-secondary)]">Âm lịch: {clock?.lunar ?? "--/--/----"}</p>
+          <p className="text-[9px] sm:text-[10px] text-[var(--text-secondary)]">
+            Âm lịch: {clock?.lunar ?? "--/--/----"}
+            {tetInfo && (
+              <span className="tet-canchi-tag"> · Năm {tetInfo.yearCanChi}</span>
+            )}
+          </p>
         </div>
         <div className="hidden xl:flex items-center gap-5">
           <div className="text-right">

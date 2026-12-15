@@ -11,6 +11,7 @@ import {
   NoelLoginTerminalSprig,
 } from "@/app/components/festive/NoelLoginExperience";
 import {
+  TetLoadingSpinner,
   TetLoginAuthBadge,
   TetLoginBackdrop,
   TetLoginBrandLogo,
@@ -39,17 +40,26 @@ import {
 
 export function LoadingScreen() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-transparent text-[var(--text-primary)] font-sans p-4">
+    <div className="festive-loading-scene relative flex flex-col items-center justify-center min-h-screen bg-transparent text-[var(--text-primary)] font-sans p-4 overflow-hidden">
+      <NoelLoginBackdrop />
+      <TetLoginBackdrop />
       <div className="fixed top-4 right-4 z-[60]">
         <UiThemeToggle />
       </div>
-      <div className="glass-tier-3 rounded-3xl flex flex-col items-center px-10 py-8">
+      <div className="festive-loading-card glass-tier-3 relative z-10 rounded-3xl flex flex-col items-center px-10 py-8">
         <div className="relative mb-5">
-          <div className="absolute inset-0 rounded-full bg-[var(--ios-accent-soft)] blur-xl" />
-          <RefreshCw className="relative w-8 h-8 text-[var(--ios-accent)] animate-spin" />
+          <div className="festive-loading-glow absolute inset-0 rounded-full bg-[var(--ios-accent-soft)] blur-xl" />
+          <RefreshCw className="festive-loading-default-spinner relative w-8 h-8 text-[var(--ios-accent)] animate-spin" />
+          <TetLoadingSpinner />
         </div>
-        <p className="app-kicker mb-2">Secure handshake</p>
-        <p className="text-sm text-[var(--text-secondary)]">Đang xác thực phiên bảo mật...</p>
+        <p className="festive-loading-kicker-default app-kicker mb-2">Secure handshake</p>
+        <p className="tet-loading-kicker app-kicker mb-2">Khai xuân kết nối</p>
+        <p className="festive-loading-copy-default text-sm text-[var(--text-secondary)]">
+          Đang xác thực phiên bảo mật...
+        </p>
+        <p className="tet-loading-copy text-sm">
+          Đang mở phiên điều khiển đầu xuân...
+        </p>
       </div>
     </div>
   );

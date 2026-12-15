@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { playNewYearChime } from "@/lib/client/festive-sfx";
+import { AnimatedTetLionFlyer } from "./AnimatedTetLionFlyer";
 
 export const SUMMON_LIXI_EVENT = "nodeshell:summon-lixi";
+export const TET_CELEBRATE_EVENT = "nodeshell:tet-celebrate";
 
 interface NewYearDecorOverlayProps {
   enabled: boolean;
@@ -34,7 +36,7 @@ interface DroppedCoin {
   y: number;
 }
 
-const TET_WISHES = [
+export const TET_WISHES = [
   "Quẻ Đại Cát: An Khang Thịnh Vượng — Server mượt mà, tài lộc đầy nhà!",
   "Lì xì may mắn: Vạn Sự Như Ý — Code không bug, uptime luôn 99.99%!",
   "Chúc Mừng Năm Mới: Tấn Tài Tấn Lộc — Dự án hanh thông, thăng hoa rực rỡ!",
@@ -143,7 +145,6 @@ export function NewYearDecorOverlay({
   useEffect(() => {
     if (!enabled) {
       clearFlightTimers();
-      setFlight(null);
       return;
     }
 
@@ -271,9 +272,9 @@ export function NewYearDecorOverlay({
       </div>
 
       {/* Flying Hand-Painted Interactive Bao Lì Xì & Golden Cloud Convoy */}
-      {(flight || coins.length > 0 || activeWish) && (
+      {((enabled && flight) || coins.length > 0 || activeWish) && (
         <div className="festive-santa-stage">
-          {flight && (
+          {enabled && flight && (
             <div
               key={flight.id}
               className={`festive-santa-runner festive-lixi-runner ${
@@ -306,53 +307,8 @@ export function NewYearDecorOverlay({
                   Chúc Mừng Năm Mới!
                 </span>
 
-                {/* Hand-Painted Flying Tết Fortune Cloud with Red Lì Xì, Lantern & Gold Ingots */}
-                <div className="festive-tet-flyer" aria-hidden="true">
-                  <svg viewBox="0 0 240 112" fill="none" className="festive-tet-cloud-svg">
-                    <defs>
-                      <linearGradient id="tet-cloud-grad" x1="20" y1="68" x2="220" y2="100" gradientUnits="userSpaceOnUse">
-                        <stop stopColor="#fef08a" stopOpacity="0.88" />
-                        <stop offset="0.52" stopColor="#fbbf24" stopOpacity="0.92" />
-                        <stop offset="1" stopColor="#f59e0b" stopOpacity="0.82" />
-                      </linearGradient>
-                    </defs>
-                    {/* Golden auspicious cloud ribbon carrying the Tết gifts */}
-                    <path
-                      d="M14 82 C36 66, 60 66, 80 74 C98 56, 134 54, 156 68 C176 58, 204 64, 224 78 C210 92, 184 96, 152 94 C118 98, 72 98, 40 92 C24 90, 14 87, 14 82 Z"
-                      fill="url(#tet-cloud-grad)"
-                      stroke="#fffbeb"
-                      strokeWidth="1.8"
-                    />
-                    <path
-                      d="M44 82 Q76 74 106 82 M136 80 Q168 73 198 81"
-                      stroke="#b45309"
-                      strokeOpacity="0.4"
-                      strokeWidth="1.4"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/festive/tet/charm-lantern.webp"
-                    alt=""
-                    draggable={false}
-                    className="festive-tet-flyer-lantern"
-                  />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/festive/tet/charm-lixi.webp"
-                    alt=""
-                    draggable={false}
-                    className="festive-tet-flyer-lixi"
-                  />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/festive/tet/charm-gold-ingots.webp"
-                    alt=""
-                    draggable={false}
-                    className="festive-tet-flyer-ingots"
-                  />
-                </div>
+                {/* Multi-Layer Live2D-Rigged Dancing Chú Lân on Golden Auspicious Cloud Chariot */}
+                <AnimatedTetLionFlyer className="festive-tet-flyer" />
               </button>
             </div>
           )}

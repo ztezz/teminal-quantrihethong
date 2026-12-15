@@ -1,6 +1,10 @@
 "use client";
 
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Lock, ShieldCheck } from "lucide-react";
+import { getFestivePreferences } from "@/lib/client/festive-preferences";
+import { playNewYearChime } from "@/lib/client/festive-sfx";
+import { TET_CELEBRATE_EVENT, TET_WISHES } from "./NewYearDecorOverlay";
 
 /**
  * Full-viewport hand-painted Vietnamese Lunar New Year (Tết) night/spring backdrop
@@ -25,20 +29,79 @@ export function TetLoginBackdrop() {
   );
 }
 
+interface CoinSpark {
+  id: number;
+  dx: number;
+  dy: number;
+  rot: number;
+  kind: "coin" | "petal";
+}
+
 /**
  * Outer Tết frame around the split login card:
  * - Top-left & top-right blooming golden hoa mai corner garlands with hanging red lanterns & crimson lucky knot
- * - Upper-right festive Lì Xì envelopes & glowing red silk lantern cluster with warm aura
+ * - Interactive upper-right Lì Xì envelopes & glowing red silk lantern cluster (click for fortune wish & coin burst)
  * - Traditional Vietnamese golden corner fretwork (chữ Vạn / meander) at bottom-left & bottom-right corners
  */
 export function TetLoginCardDecor() {
+  const [popped, setPopped] = useState(false);
+  const [burstCoins, setBurstCoins] = useState<CoinSpark[]>([]);
+  const [activeWish, setActiveWish] = useState<{ id: number; text: string } | null>(null);
+  const wishTimerRef = useRef<number | null>(null);
+  const popTimerRef = useRef<number | null>(null);
+  const burstTimerRef = useRef<number | null>(null);
+  const wishSeqRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (wishTimerRef.current !== null) window.clearTimeout(wishTimerRef.current);
+      if (popTimerRef.current !== null) window.clearTimeout(popTimerRef.current);
+      if (burstTimerRef.current !== null) window.clearTimeout(burstTimerRef.current);
+    };
+  }, []);
+
+  const handleOpenLiXi = () => {
+    const prefs = getFestivePreferences();
+    playNewYearChime(prefs.volume);
+
+    wishSeqRef.current += 1;
+    const seq = wishSeqRef.current;
+    const text = TET_WISHES[Math.floor(Math.random() * TET_WISHES.length)];
+    setActiveWish({ id: seq, text });
+
+    setPopped(true);
+    if (popTimerRef.current !== null) window.clearTimeout(popTimerRef.current);
+    popTimerRef.current = window.setTimeout(() => setPopped(false), 620);
+
+    const nextCoins: CoinSpark[] = Array.from({ length: 8 }, (_, idx) => {
+      const angle = (Math.PI * 2 * idx) / 8 + (Math.random() - 0.5) * 0.4;
+      const dist = 46 + Math.random() * 44;
+      return {
+        id: seq * 100 + idx,
+        dx: Math.round(Math.cos(angle) * dist),
+        dy: Math.round(Math.sin(angle) * dist - 18),
+        rot: Math.round((Math.random() - 0.5) * 180),
+        kind: idx % 2 === 0 ? "coin" : "petal",
+      };
+    });
+    setBurstCoins(nextCoins);
+    if (burstTimerRef.current !== null) window.clearTimeout(burstTimerRef.current);
+    burstTimerRef.current = window.setTimeout(() => setBurstCoins([]), 950);
+
+    if (wishTimerRef.current !== null) window.clearTimeout(wishTimerRef.current);
+    wishTimerRef.current = window.setTimeout(() => setActiveWish(null), 4800);
+
+    window.dispatchEvent(new CustomEvent(TET_CELEBRATE_EVENT, { detail: { rockets: 3 } }));
+  };
+
   return (
-    <div className="tet-login-card-decor" aria-hidden="true">
+    <div className="tet-login-card-decor">
       {/* Top-Left Corner Hoa Mai Garland + Hanging Red Lanterns + Crimson Lucky Knot */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/festive/tet/login-corner-garland.webp"
         alt=""
+        aria-hidden="true"
         draggable={false}
         className="tet-login-garland is-left"
       />
@@ -48,24 +111,61 @@ export function TetLoginCardDecor() {
       <img
         src="/festive/tet/login-corner-garland.webp"
         alt=""
+        aria-hidden="true"
         draggable={false}
         className="tet-login-garland is-right"
       />
 
-      {/* Upper-Right Festive Lì Xì Envelopes & Glowing Red Lantern Cluster */}
-      <div className="tet-login-lixi-scene">
-        <span className="tet-login-lixi-aura" />
+      {/* Interactive Upper-Right Festive Lì Xì Envelopes & Glowing Red Lantern Cluster */}
+      <button
+        type="button"
+        onClick={handleOpenLiXi}
+        title="Nhấn vào bao lì xì để hái lộc & rút quẻ đầu xuân!"
+        aria-label="Hái lộc đầu xuân từ bao lì xì Tết"
+        className={`tet-login-lixi-scene ${popped ? "is-popped" : ""}`}
+      >
+        <span className="tet-login-lixi-aura" aria-hidden="true" />
+        <span className="tet-login-lantern-pulse" aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/festive/tet/login-lixi-cluster.webp"
           alt=""
+          aria-hidden="true"
           draggable={false}
           className="tet-login-lixi-img"
         />
-        <span className="tet-login-lixi-glint is-g1" />
-        <span className="tet-login-lixi-glint is-g2" />
-        <span className="tet-login-lixi-glint is-g3" />
-      </div>
+        <span className="tet-login-lixi-glint is-g1" aria-hidden="true" />
+        <span className="tet-login-lixi-glint is-g2" aria-hidden="true" />
+        <span className="tet-login-lixi-glint is-g3" aria-hidden="true" />
+        <span className="tet-login-lixi-hint" aria-hidden="true">Hái lộc</span>
+        {burstCoins.map((item) => (
+          <span
+            key={item.id}
+            aria-hidden="true"
+            className={`tet-login-burst-particle is-${item.kind}`}
+            style={
+              {
+                "--burst-x": `${item.dx}px`,
+                "--burst-y": `${item.dy}px`,
+                "--burst-rot": `${item.rot}deg`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </button>
+
+      {activeWish && (
+        <button
+          type="button"
+          key={activeWish.id}
+          role="status"
+          onClick={() => setActiveWish(null)}
+          className="tet-login-wish-toast"
+        >
+          <span className="text-base leading-none" aria-hidden="true">🧧</span>
+          <span>{activeWish.text}</span>
+        </button>
+      )}
 
       {/* Traditional Vietnamese Golden Corner Fretwork — Bottom-Left */}
       <svg
@@ -452,5 +552,30 @@ export function TetLoginGreeting() {
       <span>CHÚC MỪNG NĂM MỚI • AN KHANG THỊNH VƯỢNG</span>
       <MiniMaiBlossom />
     </p>
+  );
+}
+
+/**
+ * Spinning golden 5-petal hoa mai emblem for the synchronized Tết LoadingScreen.
+ */
+export function TetLoadingSpinner() {
+  return (
+    <span className="tet-loading-spinner" aria-hidden="true">
+      <svg viewBox="0 0 40 40" fill="none" className="h-9 w-9">
+        <defs>
+          <radialGradient id="tet-spin-center" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0%" stopColor="#fffbeb" />
+            <stop offset="60%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#b45309" />
+          </radialGradient>
+        </defs>
+        <circle cx="20" cy="9.2" r="5.8" fill="#fde047" stroke="#ca8a04" strokeWidth="1" />
+        <circle cx="30.3" cy="16.7" r="5.8" fill="#facc15" stroke="#ca8a04" strokeWidth="1" />
+        <circle cx="26.4" cy="28.8" r="5.8" fill="#fde047" stroke="#ca8a04" strokeWidth="1" />
+        <circle cx="13.6" cy="28.8" r="5.8" fill="#facc15" stroke="#ca8a04" strokeWidth="1" />
+        <circle cx="9.7" cy="16.7" r="5.8" fill="#fde047" stroke="#ca8a04" strokeWidth="1" />
+        <circle cx="20" cy="20" r="4.5" fill="url(#tet-spin-center)" />
+      </svg>
+    </span>
   );
 }
