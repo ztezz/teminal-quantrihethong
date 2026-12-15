@@ -9,6 +9,11 @@ import {
   NoelVaultCardFrame,
   NoelWonderlandBackdrop,
 } from '@/app/components/festive/NoelWonderlandBackdrop';
+import {
+  TetRibbonBanner,
+  TetVaultCardFrame,
+  TetWonderlandBackdrop,
+} from '@/app/components/festive/TetWonderlandBackdrop';
 import styles from './page.module.css';
 
 type SharedCode = { title: string; account: string; code: string; period: number; expiresAt: number; serverTime: number; receivedAt: number };
@@ -79,6 +84,7 @@ export default function VaultSharePage() {
   };
   return <main className={styles.scene}>
     <NoelWonderlandBackdrop variant="vault" />
+    <TetWonderlandBackdrop variant="vault" />
     <div className={styles.grid} aria-hidden="true" />
     <div className={`${styles.orb} ${styles.orbOne}`} aria-hidden="true" />
     <div className={`${styles.orb} ${styles.orbTwo}`} aria-hidden="true" />
@@ -86,7 +92,9 @@ export default function VaultSharePage() {
     <div className={styles.rings} aria-hidden="true"><span /><span /><span /></div>
     <div className={styles.cardStage}>
       <NoelRibbonBanner className="is-vault-top" />
+      <TetRibbonBanner className="is-vault-top" />
       <NoelVaultCardFrame />
+      <TetVaultCardFrame />
       <section className={`${styles.card} ${expired || (data && remaining <= 0) ? styles.cardExpired : ''}`} aria-labelledby="share-title">
       <div className={styles.cardGlow} aria-hidden="true" />
       <div className={styles.header}>

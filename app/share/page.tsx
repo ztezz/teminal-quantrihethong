@@ -11,6 +11,12 @@ import {
   NoelShareEmptyDecor,
   NoelWonderlandBackdrop,
 } from "@/app/components/festive/NoelWonderlandBackdrop";
+import {
+  TetRibbonBanner,
+  TetShareDropDecor,
+  TetShareEmptyDecor,
+  TetWonderlandBackdrop,
+} from "@/app/components/festive/TetWonderlandBackdrop";
 
 type UploadSession = { code: string; uploadToken: string; name: string; size: number };
 type PublicFile = { code: string; name: string; size: number; createdAt: string; expiresAt: number; checksum?: string };
@@ -482,8 +488,9 @@ export default function QuickSharePage() {
   const currentViewedFile = viewingFile && viewingFile.expiresAt > now ? viewingFile : null;
   const downloadUrl = currentViewedFile ? `${apiClient.baseUrl}/api/quick-share/public/${currentViewedFile.code}` : "";
 
-  return <main className="quick-share-shell"><NoelWonderlandBackdrop variant="share" /><div className="quick-share-orb is-one" /><div className="quick-share-orb is-two" /><div className="quick-share-wrap">
+  return <main className="quick-share-shell"><NoelWonderlandBackdrop variant="share" /><TetWonderlandBackdrop variant="share" /><div className="quick-share-orb is-one" /><div className="quick-share-orb is-two" /><div className="quick-share-wrap">
     <NoelRibbonBanner className="is-share-top" />
+    <TetRibbonBanner className="is-share-top" />
     <header className="quick-share-hero">
       <div className="quick-share-brand">
         <div className="quick-share-mark"><Send /></div>
@@ -609,6 +616,7 @@ export default function QuickSharePage() {
       <>
         <div className="quick-share-tabs" role="tablist" aria-label="Chế độ truyền file">
           <span className="noel-tabs-bow" aria-hidden="true" />
+          <span className="tet-tabs-bow" aria-hidden="true" />
           <button
             type="button"
             role="tab"
@@ -670,6 +678,7 @@ export default function QuickSharePage() {
             onDrop={dropPublicFiles}
           >
             <NoelShareDropDecor />
+            <TetShareDropDecor />
             <input type="file" multiple disabled={publicBusy} onChange={(event) => { void uploadPublicFiles(Array.from(event.target.files || [])); event.target.value = ""; }} />
             <div className="quick-share-drop-aura" aria-hidden="true">
               <i className="is-ring-one" />
@@ -731,7 +740,7 @@ export default function QuickSharePage() {
                 </button>}
               </div>
             </div>)}
-            {!activePublicFiles.length && <div className="quick-share-empty-box"><NoelShareEmptyDecor /><span className="noel-empty-icon-wreath"><Upload /></span><p className="quick-share-empty">Chưa có file nào đang chia sẻ. Kéo thả file lên trên để bắt đầu!</p></div>}
+            {!activePublicFiles.length && <div className="quick-share-empty-box"><NoelShareEmptyDecor /><TetShareEmptyDecor /><span className="noel-empty-icon-wreath"><Upload /></span><p className="quick-share-empty">Chưa có file nào đang chia sẻ. Kéo thả file lên trên để bắt đầu!</p></div>}
           </div>
         </section>
 
@@ -764,6 +773,7 @@ export default function QuickSharePage() {
                 onDrop={dropPrivateFile}
               >
                 <NoelShareDropDecor />
+                <TetShareDropDecor />
                 <input type="file" onChange={selectFile} disabled={busy} />
                 <div className="quick-share-drop-aura" aria-hidden="true">
                   <i className="is-ring-one" />
