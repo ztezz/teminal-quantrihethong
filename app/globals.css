@@ -6728,7 +6728,7 @@ html[data-festive-theme="christmas"] .noel-login-hohoho {
   font: 700 10.5px/1.25 var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: 0.01em;
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.34);
-  animation: noel-login-hohoho-bob 3.4s ease-in-out infinite;
+  animation: noel-login-hohoho-bob 5.4s ease-in-out infinite;
 }
 
 html[data-festive-theme="christmas"] .noel-login-hohoho::after {
@@ -7277,10 +7277,22 @@ html[data-festive-theme="christmas"] .noel-login-greeting-tree {
 @keyframes noel-login-hohoho-bob {
   0%,
   100% {
-    transform: translateY(0) scale(1);
+    transform: translateY(0) scale(0.97);
+    opacity: 0.88;
   }
-  50% {
-    transform: translateY(-3px) scale(1.04);
+  16%,
+  35% {
+    transform: translateY(-4.5px) scale(1.06);
+    opacity: 1;
+  }
+  25%,
+  46% {
+    transform: translateY(-1.5px) scale(1.01);
+    opacity: 0.96;
+  }
+  65% {
+    transform: translateY(0.5px) scale(0.97);
+    opacity: 0.86;
   }
 }
 
@@ -7395,5 +7407,283 @@ html[data-reduce-animation="true"] .noel-login-hohoho,
 html[data-reduce-animation="true"] .noel-login-stardust-flow,
 html[data-reduce-animation="true"] .noel-login-mote,
 html[data-reduce-animation="true"] .noel-login-terminal-sprig {
+  animation: none !important;
+}
+
+
+/* ============================================================================
+   MULTI-FRAME LIVE2D RIGGED SANTA CLAUS & SLEIGH (540x405 shared canvas)
+   Used in NoelLoginExperience & SantaSleighOverlay
+   ============================================================================ */
+.santa-rig-root {
+  position: relative;
+  display: block;
+  aspect-ratio: 540 / 405;
+  user-select: none;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.santa-rig-part {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  will-change: transform, opacity;
+}
+
+/* Layer 1: Enthusiastic Waving Arm + Dual-Frame Hand/Wrist Flex */
+.santa-rig-arm-group {
+  transform-origin: 49.26% 30.12%;
+  animation: santa-rig-arm-wave 2.9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.santa-rig-arm-f1 {
+  animation: santa-rig-arm-f1-vis 2.9s steps(1, end) infinite;
+}
+
+.santa-rig-arm-f2 {
+  opacity: 0;
+  animation: santa-rig-arm-f2-vis 2.9s steps(1, end) infinite;
+}
+
+/* Layer 2: Base Sleigh & Santa Torso subtle jolly chuckle heave */
+.santa-rig-base {
+  transform-origin: 50% 85%;
+  animation: santa-rig-chuckle-heave 5.4s ease-in-out infinite;
+}
+
+/* Layer 3: Hierarchical Head Group (Head Nod + Hat Pom-Pom Flutter + Blink + Laugh) */
+.santa-rig-head-group {
+  transform-origin: 39.63% 28.15%;
+  animation: santa-rig-head-nod 5.4s ease-in-out infinite;
+}
+
+.santa-rig-hat-tail {
+  transform-origin: 30.74% 8.89%;
+  animation: santa-rig-hat-flutter 2.3s ease-in-out infinite;
+}
+
+.santa-rig-head-blink {
+  opacity: 0;
+  animation: santa-rig-blink-vis 4.7s steps(1, end) infinite;
+}
+
+.santa-rig-head-laugh {
+  opacity: 0;
+  animation: santa-rig-laugh-vis 5.4s steps(1, end) infinite;
+}
+
+/* Layer 4: Swinging Brass Prow Lantern + Flickering Warm Glow */
+.santa-rig-lantern-group {
+  transform-origin: 95.56% 43.95%;
+  animation: santa-rig-lantern-swing 2.6s ease-in-out infinite;
+}
+
+.santa-rig-lantern-glow {
+  position: absolute;
+  left: 95.4%;
+  top: 53.6%;
+  width: 11%;
+  height: 14.5%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 251, 235, 0.92) 0%,
+    rgba(253, 224, 71, 0.52) 45%,
+    rgba(245, 158, 11, 0) 76%
+  );
+  filter: blur(3px);
+  animation: santa-rig-lantern-flicker 1.9s ease-in-out infinite;
+}
+
+@keyframes santa-rig-arm-wave {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  18% {
+    transform: rotate(13deg);
+  }
+  34% {
+    transform: rotate(-8deg);
+  }
+  52% {
+    transform: rotate(12deg);
+  }
+  72% {
+    transform: rotate(-6deg);
+  }
+  86% {
+    transform: rotate(-11deg);
+  }
+}
+
+/* Switch smoothly to flexed hand frame at the two outward wave peaks */
+@keyframes santa-rig-arm-f1-vis {
+  0%,
+  10%,
+  27%,
+  44%,
+  63%,
+  100% {
+    opacity: 1;
+  }
+  11%,
+  26%,
+  45%,
+  62% {
+    opacity: 0;
+  }
+}
+
+@keyframes santa-rig-arm-f2-vis {
+  0%,
+  10%,
+  27%,
+  44%,
+  63%,
+  100% {
+    opacity: 0;
+  }
+  11%,
+  26%,
+  45%,
+  62% {
+    opacity: 1;
+  }
+}
+
+/* Jolly "Ho Ho Ho!" head nod synchronized with hearty laughing expression */
+@keyframes santa-rig-head-nod {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  14% {
+    transform: translate3d(0, -1.2px, 0) rotate(-4.2deg);
+  }
+  23% {
+    transform: translate3d(0, 0.4px, 0) rotate(-1.2deg);
+  }
+  33% {
+    transform: translate3d(0, -1.5px, 0) rotate(-4.8deg);
+  }
+  44% {
+    transform: translate3d(0, 0.4px, 0) rotate(-0.8deg);
+  }
+  58% {
+    transform: translate3d(0, 0.8px, 0) rotate(2.6deg);
+  }
+  78% {
+    transform: translate3d(0, 0, 0) rotate(1deg);
+  }
+}
+
+@keyframes santa-rig-chuckle-heave {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  14%,
+  33% {
+    transform: translate3d(0, -1.2px, 0) scaleY(1.014);
+  }
+  23%,
+  44% {
+    transform: translate3d(0, 0.5px, 0) scaleY(0.996);
+  }
+}
+
+@keyframes santa-rig-hat-flutter {
+  0%,
+  100% {
+    transform: rotate(-5.5deg);
+  }
+  45% {
+    transform: rotate(7.5deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+}
+
+@keyframes santa-rig-laugh-vis {
+  0%,
+  11%,
+  48%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  47% {
+    opacity: 1;
+  }
+}
+
+@keyframes santa-rig-blink-vis {
+  0%,
+  72%,
+  76.5%,
+  100% {
+    opacity: 0;
+  }
+  72.5%,
+  76% {
+    opacity: 1;
+  }
+}
+
+@keyframes santa-rig-lantern-swing {
+  0%,
+  100% {
+    transform: rotate(-7.5deg);
+  }
+  50% {
+    transform: rotate(7.5deg);
+  }
+}
+
+@keyframes santa-rig-lantern-flicker {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+}
+
+/* Reduced Motion: Freeze Santa cleanly on neutral smile */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduce-animation="false"]) .santa-rig-arm-group,
+  html:not([data-reduce-animation="false"]) .santa-rig-arm-f1,
+  html:not([data-reduce-animation="false"]) .santa-rig-arm-f2,
+  html:not([data-reduce-animation="false"]) .santa-rig-base,
+  html:not([data-reduce-animation="false"]) .santa-rig-head-group,
+  html:not([data-reduce-animation="false"]) .santa-rig-hat-tail,
+  html:not([data-reduce-animation="false"]) .santa-rig-head-blink,
+  html:not([data-reduce-animation="false"]) .santa-rig-head-laugh,
+  html:not([data-reduce-animation="false"]) .santa-rig-lantern-group,
+  html:not([data-reduce-animation="false"]) .santa-rig-lantern-glow {
+    animation: none !important;
+  }
+}
+
+html[data-reduce-animation="true"] .santa-rig-arm-group,
+html[data-reduce-animation="true"] .santa-rig-arm-f1,
+html[data-reduce-animation="true"] .santa-rig-arm-f2,
+html[data-reduce-animation="true"] .santa-rig-base,
+html[data-reduce-animation="true"] .santa-rig-head-group,
+html[data-reduce-animation="true"] .santa-rig-hat-tail,
+html[data-reduce-animation="true"] .santa-rig-head-blink,
+html[data-reduce-animation="true"] .santa-rig-head-laugh,
+html[data-reduce-animation="true"] .santa-rig-lantern-group,
+html[data-reduce-animation="true"] .santa-rig-lantern-glow {
   animation: none !important;
 }

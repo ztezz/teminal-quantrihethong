@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { playFestiveGiftChime } from "@/lib/client/festive-sfx";
+import { AnimatedSantaSleigh } from "./AnimatedSantaSleigh";
 
 export const SUMMON_SANTA_EVENT = "nodeshell:summon-santa";
 
@@ -251,17 +252,9 @@ export function SantaSleighOverlay({
                 />
               </svg>
 
-              {/* Layer 1: Storybook Illustrated Santa Claus & Ornate Gift Sleigh */}
+              {/* Layer 1: Multi-Frame Live2D Animated Santa Claus & Ornate Gift Sleigh */}
               <div className="festive-santa-sleigh-wrap">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/festive/noel/santa-sleigh.webp"
-                  alt=""
-                  draggable={false}
-                  className="festive-santa-sleigh-img"
-                />
-                {/* Pulsing warm amber glow over the sleigh's brass prow lantern */}
-                <span className="festive-sleigh-lantern-orb" />
+                <AnimatedSantaSleigh className="festive-santa-sleigh-img" />
               </div>
 
               {/* Layer 2: Companion Storybook Reindeer (Mid-air gallop, phase-offset) */}

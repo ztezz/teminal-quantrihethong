@@ -1,6 +1,7 @@
 "use client";
 
 import { Lock, ShieldCheck } from "lucide-react";
+import { AnimatedSantaSleigh } from "./AnimatedSantaSleigh";
 
 /**
  * Full-viewport hand-painted Christmas winter night/morning backdrop for the Login screen.
@@ -127,14 +128,8 @@ export function NoelLoginCardDecor() {
             />
           </svg>
 
-          {/* Santa in Ornate Sleigh */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/festive/noel/santa-sleigh.webp"
-            alt=""
-            draggable={false}
-            className="noel-login-santa-img"
-          />
+          {/* Animated Multi-Frame Live2D Santa in Ornate Sleigh */}
+          <AnimatedSantaSleigh className="noel-login-santa-img" />
 
           {/* Companion Reindeer (rear) */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
