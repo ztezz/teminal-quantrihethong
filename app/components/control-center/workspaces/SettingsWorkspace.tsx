@@ -11,6 +11,7 @@ import {
   Monitor,
   Moon,
   Music2,
+  Palette,
   RefreshCw,
   Smartphone,
   Snowflake,
@@ -18,7 +19,11 @@ import {
   Unlock,
   X,
 } from "lucide-react";
-import { useUiTheme, type UiThemePreference } from "@/hooks/useUiTheme";
+import {
+  LIGHT_BACKDROP_PRESETS,
+  useUiTheme,
+  type UiThemePreference,
+} from "@/hooks/useUiTheme";
 import { applyUiPreferences, getUiPreferences, saveUiPreferences, type UiPreferences } from "@/lib/client/preferences";
 import {
   getFestivePreferences,
@@ -154,8 +159,13 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
   const {
     preference: uiThemePreference,
     resolvedTheme: resolvedUiTheme,
+    lightBackdrop,
     setPreference: setUiThemePreference,
+    setLightBackdrop,
   } = useUiTheme();
+  const activeLightBackdropPreset =
+    LIGHT_BACKDROP_PRESETS.find((preset) => preset.id === lightBackdrop) ??
+    LIGHT_BACKDROP_PRESETS[0];
   const [uiPreferences, setUiPreferences] = useState<UiPreferences>(getUiPreferences);
   const festivePreferences = useSyncExternalStore(
     subscribeFestivePreferences,
@@ -553,6 +563,93 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
                   >
                     <Icon className="h-3.5 w-3.5" />
                     <span>{option.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="glass-nested rounded-2xl p-4 space-y-3.5">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Palette className="h-3.5 w-3.5 text-[var(--ios-accent)] shrink-0" />
+                  <span className="text-xs font-semibold text-[var(--text-primary)]">
+                    Mẫu nền giao diện sáng
+                  </span>
+                  <span className="glass-badge text-[10px]">
+                    {activeLightBackdropPreset.name}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[var(--text-secondary)]">
+                  {resolvedUiTheme === "light"
+                    ? "Chọn bảng màu gradient chuyển động dịu mắt cho chế độ Sáng (áp dụng tức thì)."
+                    : "Chọn sẵn bảng màu gradient dịu mắt cho chế độ Sáng — chuyển sang Sáng để xem trực tiếp."}
+                </p>
+              </div>
+              {resolvedUiTheme !== "light" && (
+                <button
+                  type="button"
+                  onClick={() => setUiThemePreference("light")}
+                  className="glass-btn-secondary inline-flex shrink-0 items-center justify-center gap-1.5 self-start sm:self-center px-3 py-1.5 text-[11px] font-semibold cursor-pointer"
+                >
+                  <Sun className="h-3.5 w-3.5 text-[var(--ios-accent)]" />
+                  <span>Bật nền Sáng</span>
+                </button>
+              )}
+            </div>
+
+            <div
+              role="radiogroup"
+              aria-label="Mẫu nền giao diện sáng"
+              className="grid grid-cols-2 sm:grid-cols-3 gap-2.5"
+            >
+              {LIGHT_BACKDROP_PRESETS.map((preset) => {
+                const active = lightBackdrop === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    data-testid={`light-backdrop-preset-${preset.id}`}
+                    onClick={() => setLightBackdrop(preset.id)}
+                    className={`group relative flex flex-col overflow-hidden rounded-xl border text-left transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ios-accent)] ${
+                      active
+                        ? "border-[var(--ios-accent)] bg-[var(--ios-accent-soft)] ring-2 ring-[var(--ios-accent-soft)] shadow-sm"
+                        : "border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] hover:border-[var(--glass-hairline-strong)] hover:bg-[var(--glass-nested-hover)] hover:-translate-y-0.5"
+                    }`}
+                  >
+                    <div
+                      className="relative h-14 w-full overflow-hidden border-b border-[var(--glass-hairline)]"
+                      style={{ background: preset.previewGradient }}
+                    >
+                      <div className="absolute inset-x-2.5 bottom-2 flex items-center justify-between rounded-lg border border-white/60 bg-white/45 px-2 py-1 shadow-sm">
+                        <span className="h-1.5 w-8 rounded-full bg-slate-800/45" />
+                        <span className="flex items-center gap-1">
+                          {preset.swatches.map((hex) => (
+                            <span
+                              key={hex}
+                              className="h-2 w-2 rounded-full border border-white/80 shadow-xs"
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
+                        </span>
+                      </div>
+                      {active && (
+                        <span className="absolute top-1.5 right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--ios-accent)] text-white shadow-md">
+                          <Check className="h-3 w-3" strokeWidth={2.6} />
+                        </span>
+                      )}
+                    </div>
+                    <div className="px-2.5 py-2 space-y-0.5">
+                      <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                        {preset.name}
+                      </div>
+                      <div className="text-[10px] text-[var(--text-muted)] truncate">
+                        {preset.subtitle}
+                      </div>
+                    </div>
                   </button>
                 );
               })}

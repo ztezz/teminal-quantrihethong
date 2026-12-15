@@ -204,6 +204,176 @@ html[data-ui-theme="light"] {
   --app-danger: var(--ios-danger);
 }
 
+/* Light Backdrop Preset 2: Sương Mai Xanh (Soft Daylight Mist) */
+html[data-ui-theme="light"][data-light-backdrop="soft-daylight"] {
+  --glass-canvas-bg: #d3dde9;
+  --glass-canvas-scrim:
+    radial-gradient(ellipse 75% 65% at 14% 12%, rgba(132, 184, 242, 0.62) 0%, rgba(168, 206, 246, 0.28) 46%, transparent 74%),
+    radial-gradient(ellipse 72% 68% at 92% 16%, rgba(102, 204, 196, 0.64) 0%, rgba(154, 218, 214, 0.30) 48%, transparent 76%),
+    radial-gradient(ellipse 76% 68% at 12% 92%, rgba(160, 148, 228, 0.56) 0%, rgba(182, 174, 236, 0.30) 44%, transparent 74%),
+    radial-gradient(ellipse 68% 60% at 86% 88%, rgba(184, 212, 232, 0.58) 0%, transparent 72%),
+    linear-gradient(130deg, #cdddf0 0%, #d8e1f0 46%, #d5e2eb 72%, #c3e0e2 100%);
+  --glass-canvas-mesh-1: radial-gradient(ellipse 64% 56% at 50% 50%, rgba(128, 182, 244, 0.68) 0%, rgba(164, 208, 248, 0.38) 40%, rgba(188, 220, 248, 0.14) 66%, transparent 78%);
+  --glass-canvas-mesh-2: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(92, 196, 194, 0.66) 0%, rgba(138, 214, 212, 0.38) 42%, rgba(176, 224, 226, 0.14) 66%, transparent 78%);
+  --glass-canvas-mesh-3: radial-gradient(ellipse 66% 54% at 50% 50%, rgba(152, 138, 226, 0.58) 0%, rgba(178, 168, 236, 0.36) 40%, rgba(198, 194, 242, 0.14) 65%, transparent 78%);
+  --glass-canvas-mesh-4: radial-gradient(ellipse 64% 52% at 50% 50%, rgba(126, 188, 226, 0.50) 0%, rgba(182, 214, 234, 0.34) 44%, rgba(202, 222, 238, 0.12) 68%, transparent 80%);
+  --glass-canvas-mesh-5: radial-gradient(ellipse 68% 48% at 50% 50%, rgba(138, 174, 236, 0.54) 0%, rgba(168, 202, 240, 0.32) 42%, rgba(196, 216, 244, 0.12) 66%, transparent 78%);
+  --glass-canvas-mesh-6: radial-gradient(ellipse 58% 52% at 50% 50%, rgba(232, 242, 250, 0.70) 0%, rgba(214, 228, 244, 0.38) 40%, rgba(198, 216, 238, 0.12) 66%, transparent 78%);
+  --glass-canvas-sheen:
+    linear-gradient(122deg, rgba(236, 246, 255, 0.16) 0%, rgba(230, 240, 250, 0.04) 28%, rgba(242, 248, 255, 0.20) 48%, rgba(210, 234, 242, 0.06) 68%, rgba(238, 246, 252, 0.14) 100%),
+    radial-gradient(ellipse 70% 42% at 52% 46%, rgba(236, 244, 252, 0.24), transparent 64%),
+    linear-gradient(180deg, rgba(196, 210, 226, 0.12), rgba(184, 200, 220, 0.18));
+  --glass-t1-bg: rgba(236, 242, 249, 0.64);
+  --glass-t1-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.07) 38%, rgba(96, 165, 250, 0.05) 72%, rgba(134, 220, 216, 0.12) 100%);
+  --glass-t2-bg: rgba(240, 245, 251, 0.52);
+  --glass-t3-bg: rgba(238, 243, 250, 0.72);
+  --glass-nested-bg: rgba(206, 218, 234, 0.36);
+  --glass-nested-hover: rgba(216, 228, 242, 0.56);
+  --glass-input-bg: rgba(204, 217, 234, 0.48);
+  --glass-input-bg-focus: rgba(242, 246, 252, 0.84);
+  --glass-code-bg: rgba(214, 224, 238, 0.68);
+  --glass-btn-sec-bg: rgba(236, 242, 250, 0.56);
+  --glass-btn-sec-hover: rgba(244, 248, 253, 0.82);
+  --app-bg-raised: #dce4f0;
+  --app-panel-solid: #e8eef7;
+}
+
+/* Light Backdrop Preset 3: Trà Xanh Bạc Hà (Matcha & Sage Breeze) */
+html[data-ui-theme="light"][data-light-backdrop="matcha-breeze"] {
+  --glass-canvas-bg: #d7e2db;
+  --glass-canvas-scrim:
+    radial-gradient(ellipse 75% 65% at 14% 12%, rgba(224, 232, 178, 0.70) 0%, rgba(214, 226, 184, 0.30) 46%, transparent 74%),
+    radial-gradient(ellipse 72% 68% at 92% 16%, rgba(108, 192, 168, 0.68) 0%, rgba(154, 212, 192, 0.32) 48%, transparent 76%),
+    radial-gradient(ellipse 76% 68% at 12% 92%, rgba(146, 204, 164, 0.62) 0%, rgba(176, 218, 186, 0.32) 44%, transparent 74%),
+    radial-gradient(ellipse 68% 60% at 86% 88%, rgba(216, 220, 200, 0.64) 0%, transparent 72%),
+    linear-gradient(128deg, #e1e6ca 0%, #d8e5d6 44%, #dce4d8 70%, #bddcd2 100%);
+  --glass-canvas-mesh-1: radial-gradient(ellipse 64% 56% at 50% 50%, rgba(226, 234, 178, 0.72) 0%, rgba(206, 224, 174, 0.40) 38%, rgba(196, 218, 180, 0.14) 64%, transparent 78%);
+  --glass-canvas-mesh-2: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(98, 188, 164, 0.70) 0%, rgba(140, 208, 188, 0.42) 40%, rgba(176, 220, 204, 0.15) 66%, transparent 78%);
+  --glass-canvas-mesh-3: radial-gradient(ellipse 66% 54% at 50% 50%, rgba(138, 198, 158, 0.64) 0%, rgba(168, 214, 180, 0.40) 38%, rgba(194, 224, 198, 0.15) 65%, transparent 78%);
+  --glass-canvas-mesh-4: radial-gradient(ellipse 64% 52% at 50% 50%, rgba(164, 206, 186, 0.50) 0%, rgba(214, 222, 198, 0.38) 44%, rgba(224, 228, 208, 0.14) 68%, transparent 80%);
+  --glass-canvas-mesh-5: radial-gradient(ellipse 68% 48% at 50% 50%, rgba(182, 216, 172, 0.58) 0%, rgba(204, 226, 188, 0.34) 42%, rgba(218, 232, 204, 0.12) 66%, transparent 78%);
+  --glass-canvas-mesh-6: radial-gradient(ellipse 58% 52% at 50% 50%, rgba(242, 246, 226, 0.72) 0%, rgba(228, 238, 218, 0.40) 40%, rgba(214, 228, 212, 0.12) 66%, transparent 78%);
+  --glass-canvas-sheen:
+    linear-gradient(122deg, rgba(246, 250, 234, 0.16) 0%, rgba(238, 246, 238, 0.04) 28%, rgba(246, 252, 242, 0.20) 48%, rgba(208, 234, 224, 0.06) 68%, rgba(242, 248, 240, 0.14) 100%),
+    radial-gradient(ellipse 70% 42% at 52% 46%, rgba(244, 248, 234, 0.24), transparent 64%),
+    linear-gradient(180deg, rgba(198, 212, 202, 0.11), rgba(188, 204, 194, 0.17));
+  --glass-t1-bg: rgba(241, 246, 242, 0.62);
+  --glass-t1-sheen: linear-gradient(155deg, rgba(252, 255, 250, 0.28) 0%, rgba(255, 255, 255, 0.07) 38%, rgba(154, 214, 178, 0.06) 72%, rgba(132, 206, 188, 0.12) 100%);
+  --glass-t2-bg: rgba(243, 248, 244, 0.50);
+  --glass-t3-bg: rgba(242, 247, 243, 0.72);
+  --glass-nested-bg: rgba(212, 224, 216, 0.36);
+  --glass-nested-hover: rgba(222, 232, 225, 0.56);
+  --glass-input-bg: rgba(210, 223, 215, 0.48);
+  --glass-input-bg-focus: rgba(246, 250, 247, 0.84);
+  --glass-code-bg: rgba(218, 229, 222, 0.68);
+  --glass-btn-sec-bg: rgba(241, 246, 242, 0.56);
+  --glass-btn-sec-hover: rgba(247, 251, 248, 0.82);
+  --app-bg-raised: #dfeae3;
+  --app-panel-solid: #ebf2ed;
+}
+
+/* Light Backdrop Preset 4: Hoa Anh Đào (Sakura & Lilac Twilight) */
+html[data-ui-theme="light"][data-light-backdrop="sakura-twilight"] {
+  --glass-canvas-bg: #e0d9e4;
+  --glass-canvas-scrim:
+    radial-gradient(ellipse 75% 65% at 16% 12%, rgba(242, 182, 204, 0.70) 0%, rgba(238, 198, 216, 0.30) 46%, transparent 74%),
+    radial-gradient(ellipse 72% 68% at 90% 18%, rgba(148, 180, 232, 0.68) 0%, rgba(178, 200, 238, 0.32) 48%, transparent 76%),
+    radial-gradient(ellipse 76% 68% at 14% 92%, rgba(182, 146, 222, 0.64) 0%, rgba(206, 172, 232, 0.34) 44%, transparent 74%),
+    radial-gradient(ellipse 68% 60% at 86% 88%, rgba(226, 212, 226, 0.64) 0%, transparent 72%),
+    linear-gradient(128deg, #eed4df 0%, #e4d4e9 46%, #ded8ea 72%, #ccd9ee 100%);
+  --glass-canvas-mesh-1: radial-gradient(ellipse 64% 56% at 50% 50%, rgba(244, 178, 202, 0.72) 0%, rgba(238, 196, 216, 0.40) 38%, rgba(232, 206, 224, 0.14) 64%, transparent 78%);
+  --glass-canvas-mesh-2: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(142, 176, 232, 0.70) 0%, rgba(174, 198, 238, 0.42) 40%, rgba(200, 214, 242, 0.15) 66%, transparent 78%);
+  --glass-canvas-mesh-3: radial-gradient(ellipse 66% 54% at 50% 50%, rgba(178, 140, 220, 0.66) 0%, rgba(206, 168, 232, 0.42) 38%, rgba(222, 192, 238, 0.15) 65%, transparent 78%);
+  --glass-canvas-mesh-4: radial-gradient(ellipse 64% 52% at 50% 50%, rgba(176, 186, 226, 0.50) 0%, rgba(224, 210, 226, 0.38) 44%, rgba(232, 220, 234, 0.14) 68%, transparent 80%);
+  --glass-canvas-mesh-5: radial-gradient(ellipse 68% 48% at 50% 50%, rgba(232, 164, 198, 0.60) 0%, rgba(218, 176, 220, 0.34) 42%, rgba(224, 198, 232, 0.12) 66%, transparent 78%);
+  --glass-canvas-mesh-6: radial-gradient(ellipse 58% 52% at 50% 50%, rgba(248, 238, 246, 0.72) 0%, rgba(238, 228, 242, 0.40) 40%, rgba(228, 218, 236, 0.12) 66%, transparent 78%);
+  --glass-canvas-sheen:
+    linear-gradient(122deg, rgba(254, 244, 250, 0.16) 0%, rgba(246, 240, 250, 0.04) 28%, rgba(252, 246, 254, 0.20) 48%, rgba(220, 228, 246, 0.06) 68%, rgba(248, 242, 252, 0.14) 100%),
+    radial-gradient(ellipse 70% 42% at 52% 46%, rgba(250, 242, 250, 0.24), transparent 64%),
+    linear-gradient(180deg, rgba(208, 200, 214, 0.11), rgba(198, 190, 208, 0.17));
+  --glass-t1-bg: rgba(245, 242, 248, 0.62);
+  --glass-t1-sheen: linear-gradient(155deg, rgba(255, 252, 255, 0.28) 0%, rgba(255, 255, 255, 0.07) 38%, rgba(224, 176, 214, 0.06) 72%, rgba(164, 190, 234, 0.12) 100%);
+  --glass-t2-bg: rgba(247, 244, 250, 0.50);
+  --glass-t3-bg: rgba(246, 243, 249, 0.72);
+  --glass-nested-bg: rgba(222, 215, 229, 0.36);
+  --glass-nested-hover: rgba(231, 224, 238, 0.56);
+  --glass-input-bg: rgba(220, 213, 228, 0.48);
+  --glass-input-bg-focus: rgba(249, 246, 252, 0.84);
+  --glass-code-bg: rgba(226, 220, 234, 0.68);
+  --glass-btn-sec-bg: rgba(245, 242, 248, 0.56);
+  --glass-btn-sec-hover: rgba(250, 248, 253, 0.82);
+  --app-bg-raised: #e6e0eb;
+  --app-panel-solid: #efeaf3;
+}
+
+/* Light Backdrop Preset 5: Nắng Chiều Ấm (Warm Sand & Golden Peach — Low Blue Light) */
+html[data-ui-theme="light"][data-light-backdrop="golden-sand"] {
+  --glass-canvas-bg: #e4d9cd;
+  --glass-canvas-scrim:
+    radial-gradient(ellipse 75% 65% at 14% 14%, rgba(244, 214, 152, 0.72) 0%, rgba(240, 198, 150, 0.30) 46%, transparent 74%),
+    radial-gradient(ellipse 72% 68% at 90% 18%, rgba(228, 168, 142, 0.66) 0%, rgba(236, 192, 168, 0.32) 48%, transparent 76%),
+    radial-gradient(ellipse 76% 68% at 14% 92%, rgba(220, 150, 152, 0.62) 0%, rgba(232, 176, 166, 0.32) 44%, transparent 74%),
+    radial-gradient(ellipse 68% 60% at 86% 88%, rgba(220, 206, 186, 0.66) 0%, transparent 72%),
+    linear-gradient(128deg, #eee0c2 0%, #ead2be 44%, #e6cfc4 70%, #dfd2c4 100%);
+  --glass-canvas-mesh-1: radial-gradient(ellipse 64% 56% at 50% 50%, rgba(246, 214, 148, 0.74) 0%, rgba(240, 194, 144, 0.42) 38%, rgba(236, 184, 150, 0.14) 64%, transparent 78%);
+  --glass-canvas-mesh-2: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(226, 162, 136, 0.68) 0%, rgba(236, 188, 162, 0.40) 40%, rgba(238, 206, 184, 0.15) 66%, transparent 78%);
+  --glass-canvas-mesh-3: radial-gradient(ellipse 66% 54% at 50% 50%, rgba(216, 144, 148, 0.64) 0%, rgba(232, 172, 162, 0.40) 38%, rgba(238, 194, 182, 0.15) 65%, transparent 78%);
+  --glass-canvas-mesh-4: radial-gradient(ellipse 64% 52% at 50% 50%, rgba(214, 196, 170, 0.54) 0%, rgba(228, 212, 192, 0.38) 44%, rgba(234, 220, 202, 0.14) 68%, transparent 80%);
+  --glass-canvas-mesh-5: radial-gradient(ellipse 68% 48% at 50% 50%, rgba(238, 178, 142, 0.62) 0%, rgba(242, 202, 162, 0.34) 42%, rgba(242, 216, 182, 0.12) 66%, transparent 78%);
+  --glass-canvas-mesh-6: radial-gradient(ellipse 58% 52% at 50% 50%, rgba(250, 238, 212, 0.74) 0%, rgba(242, 226, 198, 0.42) 40%, rgba(234, 216, 194, 0.12) 66%, transparent 78%);
+  --glass-canvas-sheen:
+    linear-gradient(122deg, rgba(254, 246, 230, 0.16) 0%, rgba(248, 238, 226, 0.04) 28%, rgba(254, 248, 236, 0.20) 48%, rgba(236, 222, 208, 0.06) 68%, rgba(250, 242, 230, 0.14) 100%),
+    radial-gradient(ellipse 70% 42% at 52% 46%, rgba(250, 240, 222, 0.24), transparent 64%),
+    linear-gradient(180deg, rgba(214, 202, 190, 0.12), rgba(202, 190, 178, 0.18));
+  --glass-t1-bg: rgba(248, 243, 237, 0.62);
+  --glass-t1-sheen: linear-gradient(155deg, rgba(255, 252, 246, 0.28) 0%, rgba(255, 255, 255, 0.07) 38%, rgba(238, 192, 152, 0.06) 72%, rgba(226, 188, 168, 0.12) 100%);
+  --glass-t2-bg: rgba(249, 245, 239, 0.50);
+  --glass-t3-bg: rgba(248, 244, 238, 0.72);
+  --glass-nested-bg: rgba(228, 218, 208, 0.36);
+  --glass-nested-hover: rgba(236, 227, 218, 0.56);
+  --glass-input-bg: rgba(226, 216, 206, 0.48);
+  --glass-input-bg-focus: rgba(251, 247, 242, 0.84);
+  --glass-code-bg: rgba(232, 223, 214, 0.68);
+  --glass-btn-sec-bg: rgba(248, 243, 237, 0.56);
+  --glass-btn-sec-hover: rgba(252, 248, 243, 0.82);
+  --app-bg-raised: #eae0d6;
+  --app-panel-solid: #f1e9e0;
+}
+
+/* Light Backdrop Preset 6: Ngọc Biển Dịu (Ocean Pearl) */
+html[data-ui-theme="light"][data-light-backdrop="ocean-pearl"] {
+  --glass-canvas-bg: #d3e0e3;
+  --glass-canvas-scrim:
+    radial-gradient(ellipse 75% 65% at 16% 14%, rgba(158, 216, 226, 0.70) 0%, rgba(186, 224, 232, 0.30) 46%, transparent 74%),
+    radial-gradient(ellipse 72% 68% at 92% 16%, rgba(96, 190, 196, 0.70) 0%, rgba(142, 210, 212, 0.34) 48%, transparent 76%),
+    radial-gradient(ellipse 76% 68% at 14% 92%, rgba(132, 174, 222, 0.62) 0%, rgba(168, 198, 232, 0.32) 44%, transparent 74%),
+    radial-gradient(ellipse 68% 60% at 86% 88%, rgba(208, 218, 216, 0.64) 0%, transparent 72%),
+    linear-gradient(128deg, #d5e6eb 0%, #d3e3e8 46%, #d4e2e6 72%, #bedde0 100%);
+  --glass-canvas-mesh-1: radial-gradient(ellipse 64% 56% at 50% 50%, rgba(156, 216, 228, 0.72) 0%, rgba(182, 224, 234, 0.40) 38%, rgba(202, 232, 238, 0.14) 64%, transparent 78%);
+  --glass-canvas-mesh-2: radial-gradient(ellipse 62% 58% at 50% 50%, rgba(92, 188, 196, 0.72) 0%, rgba(136, 208, 212, 0.42) 40%, rgba(174, 222, 224, 0.15) 66%, transparent 78%);
+  --glass-canvas-mesh-3: radial-gradient(ellipse 66% 54% at 50% 50%, rgba(126, 170, 220, 0.64) 0%, rgba(162, 196, 230, 0.40) 38%, rgba(190, 214, 238, 0.15) 65%, transparent 78%);
+  --glass-canvas-mesh-4: radial-gradient(ellipse 64% 52% at 50% 50%, rgba(154, 204, 206, 0.52) 0%, rgba(208, 220, 218, 0.38) 44%, rgba(218, 228, 226, 0.14) 68%, transparent 80%);
+  --glass-canvas-mesh-5: radial-gradient(ellipse 68% 48% at 50% 50%, rgba(132, 198, 214, 0.58) 0%, rgba(168, 214, 224, 0.34) 42%, rgba(196, 226, 232, 0.12) 66%, transparent 78%);
+  --glass-canvas-mesh-6: radial-gradient(ellipse 58% 52% at 50% 50%, rgba(236, 246, 248, 0.72) 0%, rgba(220, 236, 240, 0.40) 40%, rgba(206, 226, 232, 0.12) 66%, transparent 78%);
+  --glass-canvas-sheen:
+    linear-gradient(122deg, rgba(240, 250, 252, 0.16) 0%, rgba(232, 244, 248, 0.04) 28%, rgba(244, 252, 254, 0.20) 48%, rgba(204, 234, 238, 0.06) 68%, rgba(238, 248, 250, 0.14) 100%),
+    radial-gradient(ellipse 70% 42% at 52% 46%, rgba(238, 248, 250, 0.24), transparent 64%),
+    linear-gradient(180deg, rgba(194, 210, 214, 0.11), rgba(184, 202, 208, 0.17));
+  --glass-t1-bg: rgba(240, 246, 247, 0.62);
+  --glass-t1-sheen: linear-gradient(155deg, rgba(252, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.07) 38%, rgba(120, 196, 214, 0.06) 72%, rgba(124, 204, 204, 0.12) 100%);
+  --glass-t2-bg: rgba(242, 248, 249, 0.50);
+  --glass-t3-bg: rgba(241, 247, 248, 0.72);
+  --glass-nested-bg: rgba(209, 222, 226, 0.36);
+  --glass-nested-hover: rgba(219, 231, 235, 0.56);
+  --glass-input-bg: rgba(207, 221, 225, 0.48);
+  --glass-input-bg-focus: rgba(245, 250, 251, 0.84);
+  --glass-code-bg: rgba(215, 228, 231, 0.68);
+  --glass-btn-sec-bg: rgba(240, 246, 247, 0.56);
+  --glass-btn-sec-hover: rgba(246, 251, 252, 0.82);
+  --app-bg-raised: #dce7ea;
+  --app-panel-solid: #e8f0f2;
+}
+
 * {
   box-sizing: border-box;
   scrollbar-width: thin;
@@ -1426,6 +1596,11 @@ html[data-reduce-animation="true"] *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
+}
+
+html[data-reduce-animation="true"] .liquid-glass-orb,
+html[data-reduce-animation="true"] .liquid-glass-canvas-sheen {
+  animation: none !important;
 }
 
 .app-modal {
