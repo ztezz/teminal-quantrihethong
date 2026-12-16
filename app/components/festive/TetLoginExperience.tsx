@@ -6,14 +6,132 @@ import { getFestivePreferences } from "@/lib/client/festive-preferences";
 import { playNewYearChime } from "@/lib/client/festive-sfx";
 import { TET_CELEBRATE_EVENT, TET_WISHES } from "./NewYearDecorOverlay";
 
+interface FestoonLanternSpec {
+  id: string;
+  /** X anchor percentage inside the 390x260 side garland container */
+  x: string;
+  /** Y anchor percentage right on the curved golden festoon cord */
+  y: string;
+  /** Lantern width percentage inside the 390x260 side garland container */
+  width: string;
+  /** Pendulum swing amplitude in degrees */
+  deg: string;
+  /** Pendulum period */
+  dur: string;
+  /** Staggered negative animation delay for natural spring-breeze ripple */
+  delay: string;
+  /** Tassel lagged secondary swing delay */
+  tasselDelay: string;
+  /** Hide inner-most lantern on very narrow viewports */
+  inner?: boolean;
+}
+
+const LEFT_FESTOON_LANTERNS: FestoonLanternSpec[] = [
+  { id: "l1", x: "13.5%", y: "22.2%", width: "26.5%", deg: "4.8deg", dur: "5.4s", delay: "-0.4s", tasselDelay: "-0.85s" },
+  { id: "l2", x: "36.2%", y: "18.6%", width: "22.6%", deg: "5.6deg", dur: "4.8s", delay: "-1.9s", tasselDelay: "-2.32s" },
+  { id: "l3", x: "58.2%", y: "10.6%", width: "18.8%", deg: "6.4deg", dur: "4.4s", delay: "-3.1s", tasselDelay: "-3.48s" },
+  { id: "l4", x: "76.8%", y: "1.4%", width: "14.8%", deg: "7.0deg", dur: "4.1s", delay: "-1.1s", tasselDelay: "-1.45s", inner: true },
+];
+
+const RIGHT_FESTOON_LANTERNS: FestoonLanternSpec[] = [
+  { id: "r4", x: "23.2%", y: "1.4%", width: "14.8%", deg: "6.8deg", dur: "4.3s", delay: "-2.4s", tasselDelay: "-2.76s", inner: true },
+  { id: "r3", x: "41.8%", y: "10.6%", width: "18.8%", deg: "6.1deg", dur: "4.7s", delay: "-0.7s", tasselDelay: "-1.08s" },
+  { id: "r2", x: "63.8%", y: "18.6%", width: "22.6%", deg: "5.4deg", dur: "5.1s", delay: "-3.3s", tasselDelay: "-3.72s" },
+  { id: "r1", x: "86.5%", y: "22.2%", width: "26.5%", deg: "4.6deg", dur: "5.7s", delay: "-1.5s", tasselDelay: "-1.95s" },
+];
+
+function FestoonLanternString({ side }: { side: "left" | "right" }) {
+  const lanterns = side === "left" ? LEFT_FESTOON_LANTERNS : RIGHT_FESTOON_LANTERNS;
+  const cordPath = side === "left" ? "M -6 52 Q 160 62 318 -4" : "M 396 52 Q 230 62 72 -4";
+  const gradId = `tet-festoon-cord-${side}`;
+
+  return (
+    <div className={`tet-login-festoon is-${side}`} aria-hidden="true">
+      <svg viewBox="0 0 390 235" fill="none" className="tet-login-festoon-cord">
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="390" y2="75" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#fde68a" />
+            <stop offset="48%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#fef08a" />
+          </linearGradient>
+        </defs>
+        <path
+          d={cordPath}
+          stroke="rgba(42, 8, 12, 0.45)"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          transform="translate(0 1.8)"
+        />
+        <path
+          d={cordPath}
+          stroke={`url(#${gradId})`}
+          strokeWidth="2.1"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      {lanterns.map((item) => (
+        <div
+          key={item.id}
+          className={`tet-login-hanging-anchor ${item.inner ? "is-inner" : ""}`}
+          style={
+            {
+              left: item.x,
+              top: item.y,
+              width: item.width,
+            } as CSSProperties
+          }
+        >
+          <div
+            className="tet-login-lantern-pendulum"
+            style={
+              {
+                "--sway-deg": item.deg,
+                "--sway-dur": item.dur,
+                "--sway-delay": item.delay,
+              } as CSSProperties
+            }
+          >
+            <span className="tet-login-lantern-glow" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/tet/login-lantern-body.webp"
+              alt=""
+              draggable={false}
+              className="tet-login-lantern-layer is-body"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/tet/login-lantern-tassel.webp"
+              alt=""
+              draggable={false}
+              className="tet-login-lantern-layer is-tassel"
+              style={
+                {
+                  "--tassel-deg": item.deg,
+                  "--sway-dur": item.dur,
+                  "--tassel-delay": item.tasselDelay,
+                } as CSSProperties
+              }
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Full-viewport hand-painted Vietnamese Lunar New Year (Tết) night/spring backdrop
- * for the Login screen. Hidden via CSS unless html[data-festive-theme="new-year"] is active.
+ * with 8 gently swaying hanging red silk lanterns on golden festoon cords.
+ * Hidden via CSS unless html[data-festive-theme="new-year"] is active.
  */
 export function TetLoginBackdrop() {
   return (
     <div className="tet-login-backdrop" aria-hidden="true">
       <div className="tet-login-painting" />
+      <FestoonLanternString side="left" />
+      <FestoonLanternString side="right" />
       <div className="tet-login-twinkles">
         <span className="tet-login-spark is-fw-main" />
         <span className="tet-login-spark is-fw-left" />
@@ -96,25 +214,62 @@ export function TetLoginCardDecor() {
 
   return (
     <div className="tet-login-card-decor">
-      {/* Top-Left Corner Hoa Mai Garland + Hanging Red Lanterns + Crimson Lucky Knot */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/festive/tet/login-corner-garland.webp"
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        className="tet-login-garland is-left"
-      />
+      {/* Top-Left Corner Hoa Mai Garland with Independently Swaying Mini Lanterns & Crimson Knot */}
+      <div className="tet-login-garland is-left" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/login-garland-branch.webp"
+          alt=""
+          draggable={false}
+          className="tet-login-garland-layer is-branch"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/login-garland-lantern-lg.webp"
+          alt=""
+          draggable={false}
+          className="tet-login-garland-layer is-lantern-lg"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/login-garland-lantern-sm.webp"
+          alt=""
+          draggable={false}
+          className="tet-login-garland-layer is-lantern-sm"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/login-garland-knot.webp"
+          alt=""
+          draggable={false}
+          className="tet-login-garland-layer is-knot"
+        />
+      </div>
 
-      {/* Top-Right Corner Hoa Mai Garland (mirrored, masked neatly above mid-edge) */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/festive/tet/login-corner-garland.webp"
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        className="tet-login-garland is-right"
-      />
+      {/* Top-Right Corner Hoa Mai Garland (mirrored, with independently swaying mini lanterns) */}
+      <div className="tet-login-garland is-right" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/login-garland-branch.webp"
+          alt=""
+          draggable={false}
+          className="tet-login-garland-layer is-branch"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/login-garland-lantern-lg.webp"
+          alt=""
+          draggable={false}
+          className="tet-login-garland-layer is-lantern-lg is-phase-b"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/login-garland-lantern-sm.webp"
+          alt=""
+          draggable={false}
+          className="tet-login-garland-layer is-lantern-sm is-phase-b"
+        />
+      </div>
 
       {/* Interactive Upper-Right Festive Lì Xì Envelopes & Glowing Red Lantern Cluster */}
       <button
