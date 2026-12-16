@@ -7971,6 +7971,164 @@ html[data-festive-theme="new-year"] .tet-login-lantern-layer.is-tassel {
   animation: tet-login-tassel-swing var(--sway-dur, 5s) ease-in-out var(--tassel-delay, -0.4s) infinite;
 }
 
+/* Gently Drifting Traditional Vietnamese Auspicious Clouds (Mây Lành) */
+html[data-festive-theme="new-year"] .tet-login-clouds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+html[data-festive-theme="new-year"] .tet-login-cloud-track {
+  position: absolute;
+  left: 0;
+  opacity: var(--cloud-opacity, 0.85);
+  will-change: transform;
+  pointer-events: none;
+}
+
+html[data-festive-theme="new-year"] .tet-login-cloud-track.is-ltr {
+  animation: tet-login-cloud-drift-ltr var(--cloud-dur, 54s) linear var(--cloud-delay, 0s) infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-login-cloud-track.is-rtl {
+  animation: tet-login-cloud-drift-rtl var(--cloud-dur, 60s) linear var(--cloud-delay, 0s) infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-login-cloud-sprite {
+  display: block;
+  width: 100%;
+  aspect-ratio: 106 / 56;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  animation: tet-login-cloud-bob 7s ease-in-out infinite;
+  filter: drop-shadow(0 4px 10px rgba(18, 2, 6, 0.25));
+}
+
+html[data-festive-theme="new-year"] .tet-login-cloud-sprite.is-v1 {
+  background-image: url("/festive/tet/login-cloud-1-dark.webp");
+}
+
+html[data-festive-theme="new-year"] .tet-login-cloud-sprite.is-v2 {
+  aspect-ratio: 91 / 47;
+  background-image: url("/festive/tet/login-cloud-2-dark.webp");
+}
+
+html[data-ui-theme="light"][data-festive-theme="new-year"] .tet-login-cloud-sprite {
+  filter: drop-shadow(0 2px 6px rgba(180, 108, 42, 0.12));
+}
+
+html[data-ui-theme="light"][data-festive-theme="new-year"] .tet-login-cloud-sprite.is-v1 {
+  background-image: url("/festive/tet/login-cloud-1-light.webp");
+}
+
+html[data-ui-theme="light"][data-festive-theme="new-year"] .tet-login-cloud-sprite.is-v2 {
+  background-image: url("/festive/tet/login-cloud-2-light.webp");
+}
+
+/* Gently Swaying Foreground Hoa Mai & Hoa Đào Side Branches */
+html[data-festive-theme="new-year"] .tet-login-side-branch {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  will-change: transform;
+  filter: drop-shadow(0 8px 18px rgba(18, 2, 6, 0.42));
+}
+
+html[data-ui-theme="light"][data-festive-theme="new-year"] .tet-login-side-branch {
+  filter: drop-shadow(0 6px 12px rgba(120, 48, 20, 0.16));
+}
+
+html[data-festive-theme="new-year"] .tet-login-branch-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+html[data-festive-theme="new-year"] .tet-login-branch-layer.is-stem {
+  z-index: 2;
+}
+
+html[data-festive-theme="new-year"] .tet-login-side-branch.is-mai-left {
+  left: -4px;
+  top: 44%;
+  width: clamp(148px, 19.5vw, 275px);
+  aspect-ratio: 260 / 262;
+  transform-origin: 0% 54%;
+  animation: tet-login-branch-sway-l 5.8s ease-in-out infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-login-side-branch.is-mai-right {
+  right: -4px;
+  top: 42%;
+  width: clamp(144px, 19vw, 268px);
+  aspect-ratio: 252 / 262;
+  transform-origin: 100% 54%;
+  animation: tet-login-branch-sway-r 6.3s ease-in-out -1.8s infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-login-side-branch.is-dao-left {
+  left: -4px;
+  bottom: -4px;
+  width: clamp(150px, 19.8vw, 282px);
+  aspect-ratio: 258 / 182;
+  transform-origin: 4% 96%;
+  animation: tet-login-branch-sway-l 6.4s ease-in-out -1.1s infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-login-side-branch.is-dao-right {
+  right: -4px;
+  bottom: -4px;
+  width: clamp(146px, 19.2vw, 276px);
+  aspect-ratio: 252 / 196;
+  transform-origin: 96% 96%;
+  animation: tet-login-branch-sway-r 6.9s ease-in-out -2.9s infinite;
+}
+
+/* Independently Swinging Hanging Lì Xì, Gold Coins & Tassels on Hoa Mai Branches */
+html[data-festive-theme="new-year"] .tet-login-branch-layer.is-mai-l-lixi {
+  z-index: 1;
+  transform-origin: 48.85% 35.11%;
+  animation: tet-login-charm-swing 4.1s ease-in-out -0.5s infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-login-branch-layer.is-mai-l-coin {
+  z-index: 1;
+  transform-origin: 70.77% 37.02%;
+  animation: tet-login-charm-swing-alt 3.6s ease-in-out -1.4s infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-login-branch-layer.is-mai-l-tassel {
+  z-index: 1;
+  transform-origin: 20% 70.61%;
+  animation: tet-login-charm-swing 4.5s ease-in-out -2.2s infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-login-branch-layer.is-mai-r-coin {
+  z-index: 1;
+  transform-origin: 28.97% 35.88%;
+  animation: tet-login-charm-swing-alt 3.8s ease-in-out -0.8s infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-login-branch-layer.is-mai-r-lixi {
+  z-index: 1;
+  transform-origin: 50.79% 32.06%;
+  animation: tet-login-charm-swing 4.3s ease-in-out -1.9s infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-login-branch-layer.is-mai-r-tassel {
+  z-index: 1;
+  transform-origin: 80.16% 72.52%;
+  animation: tet-login-charm-swing-alt 4.6s ease-in-out -0.3s infinite;
+}
+
 /* Subtle Animated Golden Sparks & Firework Glints over the Painted Tết Sky */
 html[data-festive-theme="new-year"] .tet-login-twinkles {
   position: absolute;
@@ -8970,6 +9128,74 @@ html[data-festive-theme="new-year"] .tet-login-greeting-flower {
   }
 }
 
+@keyframes tet-login-cloud-drift-ltr {
+  from {
+    transform: translate3d(-18vw, 0, 0);
+  }
+  to {
+    transform: translate3d(114vw, 0, 0);
+  }
+}
+
+@keyframes tet-login-cloud-drift-rtl {
+  from {
+    transform: translate3d(114vw, 0, 0);
+  }
+  to {
+    transform: translate3d(-18vw, 0, 0);
+  }
+}
+
+@keyframes tet-login-cloud-bob {
+  0%,
+  100% {
+    transform: translate3d(0, -4px, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+@keyframes tet-login-branch-sway-l {
+  0%,
+  100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.8deg);
+  }
+}
+
+@keyframes tet-login-branch-sway-r {
+  0%,
+  100% {
+    transform: rotate(2.3deg);
+  }
+  50% {
+    transform: rotate(-2.6deg);
+  }
+}
+
+@keyframes tet-login-charm-swing {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7.5deg);
+  }
+}
+
+@keyframes tet-login-charm-swing-alt {
+  0%,
+  100% {
+    transform: rotate(8.5deg);
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+
 @keyframes tet-login-lixi-float {
   0%,
   100% {
@@ -9076,6 +9302,20 @@ html[data-festive-theme="new-year"] .tet-login-greeting-flower {
   html[data-festive-theme="new-year"] .tet-login-hanging-anchor.is-inner {
     display: none;
   }
+
+  html[data-festive-theme="new-year"] .tet-login-side-branch {
+    opacity: 0.65;
+  }
+
+  html[data-festive-theme="new-year"] .tet-login-side-branch.is-mai-left,
+  html[data-festive-theme="new-year"] .tet-login-side-branch.is-mai-right {
+    width: 112px;
+  }
+
+  html[data-festive-theme="new-year"] .tet-login-side-branch.is-dao-left,
+  html[data-festive-theme="new-year"] .tet-login-side-branch.is-dao-right {
+    width: 118px;
+  }
 }
 
 /* Reduced Motion Support (Tết Login) */
@@ -9086,6 +9326,10 @@ html[data-festive-theme="new-year"] .tet-login-greeting-flower {
   html:not([data-reduce-animation="false"]) .tet-login-lantern-pendulum,
   html:not([data-reduce-animation="false"]) .tet-login-lantern-layer,
   html:not([data-reduce-animation="false"]) .tet-login-lantern-glow,
+  html:not([data-reduce-animation="false"]) .tet-login-cloud-track,
+  html:not([data-reduce-animation="false"]) .tet-login-cloud-sprite,
+  html:not([data-reduce-animation="false"]) .tet-login-side-branch,
+  html:not([data-reduce-animation="false"]) .tet-login-branch-layer,
   html:not([data-reduce-animation="false"]) .tet-login-lixi-scene,
   html:not([data-reduce-animation="false"]) .tet-login-lixi-aura,
   html:not([data-reduce-animation="false"]) .tet-login-lixi-glint {
@@ -9099,6 +9343,10 @@ html[data-reduce-animation="true"] .tet-login-garland-layer,
 html[data-reduce-animation="true"] .tet-login-lantern-pendulum,
 html[data-reduce-animation="true"] .tet-login-lantern-layer,
 html[data-reduce-animation="true"] .tet-login-lantern-glow,
+html[data-reduce-animation="true"] .tet-login-cloud-track,
+html[data-reduce-animation="true"] .tet-login-cloud-sprite,
+html[data-reduce-animation="true"] .tet-login-side-branch,
+html[data-reduce-animation="true"] .tet-login-branch-layer,
 html[data-reduce-animation="true"] .tet-login-lixi-scene,
 html[data-reduce-animation="true"] .tet-login-lixi-aura,
 html[data-reduce-animation="true"] .tet-login-lantern-pulse,

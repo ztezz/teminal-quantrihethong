@@ -121,17 +121,100 @@ function FestoonLanternString({ side }: { side: "left" | "right" }) {
   );
 }
 
+interface DriftingCloudSpec {
+  id: string;
+  variant: 1 | 2;
+  top: string;
+  width: string;
+  opacity: number;
+  dur: string;
+  delay: string;
+  bobDur: string;
+  reverse?: boolean;
+}
+
+const DRIFTING_CLOUDS: DriftingCloudSpec[] = [
+  { id: "c1", variant: 1, top: "8.5%", width: "clamp(84px, 8.8vw, 132px)", opacity: 0.9, dur: "46s", delay: "-13s", bobDur: "6.4s" },
+  { id: "c2", variant: 2, top: "12.5%", width: "clamp(74px, 7.6vw, 114px)", opacity: 0.85, dur: "54s", delay: "-37s", bobDur: "7.2s" },
+  { id: "c3", variant: 1, top: "34%", width: "clamp(78px, 8.0vw, 120px)", opacity: 0.72, dur: "62s", delay: "-5s", bobDur: "7.8s", reverse: true },
+  { id: "c4", variant: 2, top: "24%", width: "clamp(64px, 6.2vw, 94px)", opacity: 0.62, dur: "58s", delay: "-26s", bobDur: "6.8s" },
+  { id: "c5", variant: 1, top: "79%", width: "clamp(96px, 10.5vw, 152px)", opacity: 0.56, dur: "68s", delay: "-19s", bobDur: "8.4s" },
+  { id: "c6", variant: 2, top: "84%", width: "clamp(88px, 9.4vw, 138px)", opacity: 0.52, dur: "60s", delay: "-46s", bobDur: "7.6s", reverse: true },
+];
+
 /**
  * Full-viewport hand-painted Vietnamese Lunar New Year (Tết) night/spring backdrop
- * with 8 gently swaying hanging red silk lanterns on golden festoon cords.
+ * with drifting auspicious clouds, 8 gently swaying hanging red silk lanterns,
+ * and swaying blooming Hoa Mai & Hoa Đào side branches.
  * Hidden via CSS unless html[data-festive-theme="new-year"] is active.
  */
 export function TetLoginBackdrop() {
   return (
     <div className="tet-login-backdrop" aria-hidden="true">
       <div className="tet-login-painting" />
+
+      {/* Gently Drifting Traditional Vietnamese Auspicious Clouds (Mây Lành) */}
+      <div className="tet-login-clouds">
+        {DRIFTING_CLOUDS.map((cloud) => (
+          <div
+            key={cloud.id}
+            className={`tet-login-cloud-track ${cloud.reverse ? "is-rtl" : "is-ltr"}`}
+            style={
+              {
+                top: cloud.top,
+                width: cloud.width,
+                "--cloud-opacity": cloud.opacity,
+                "--cloud-dur": cloud.dur,
+                "--cloud-delay": cloud.delay,
+              } as CSSProperties
+            }
+          >
+            <span
+              className={`tet-login-cloud-sprite is-v${cloud.variant}`}
+              style={{ animationDuration: cloud.bobDur }}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Top-Left & Top-Right Swaying Festoon Lantern Strings */}
       <FestoonLanternString side="left" />
       <FestoonLanternString side="right" />
+
+      {/* Mid-Left Swaying Hoa Mai Branch + Independently Swinging Lì Xì & Gold Coin */}
+      <div className="tet-login-side-branch is-mai-left">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/festive/tet/login-mai-left-branch.webp" alt="" draggable={false} className="tet-login-branch-layer is-stem" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/festive/tet/login-mai-left-lixi.webp" alt="" draggable={false} className="tet-login-branch-layer is-mai-l-lixi" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/festive/tet/login-mai-left-coin.webp" alt="" draggable={false} className="tet-login-branch-layer is-mai-l-coin" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/festive/tet/login-mai-left-tassel.webp" alt="" draggable={false} className="tet-login-branch-layer is-mai-l-tassel" />
+      </div>
+
+      {/* Mid-Right Swaying Hoa Mai Branch + Independently Swinging Lì Xì & Gold Coin */}
+      <div className="tet-login-side-branch is-mai-right">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/festive/tet/login-mai-right-branch.webp" alt="" draggable={false} className="tet-login-branch-layer is-stem" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/festive/tet/login-mai-right-coin.webp" alt="" draggable={false} className="tet-login-branch-layer is-mai-r-coin" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/festive/tet/login-mai-right-lixi.webp" alt="" draggable={false} className="tet-login-branch-layer is-mai-r-lixi" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/festive/tet/login-mai-right-tassel.webp" alt="" draggable={false} className="tet-login-branch-layer is-mai-r-tassel" />
+      </div>
+
+      {/* Bottom-Left & Bottom-Right Swaying Blooming Hoa Đào Branches */}
+      <div className="tet-login-side-branch is-dao-left">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/festive/tet/login-dao-left.webp" alt="" draggable={false} className="tet-login-branch-layer is-stem" />
+      </div>
+      <div className="tet-login-side-branch is-dao-right">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/festive/tet/login-dao-right.webp" alt="" draggable={false} className="tet-login-branch-layer is-stem" />
+      </div>
+
       <div className="tet-login-twinkles">
         <span className="tet-login-spark is-fw-main" />
         <span className="tet-login-spark is-fw-left" />
