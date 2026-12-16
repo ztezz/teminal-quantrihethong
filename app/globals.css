@@ -5992,12 +5992,98 @@ html[data-ui-theme="light"][data-festive-theme="new-year"] .tet-wonderland-paint
   background-image: url("/festive/tet/share-bg-light.webp");
 }
 
+/* Drifting Auspicious Clouds (Mây Lành) on /share & /vault-share */
+html[data-festive-theme="new-year"] .tet-share-clouds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Rising Glowing Floating Sky Lanterns (Đèn Trời) & Firework Glints */
+html[data-festive-theme="new-year"] .tet-share-sky-lanterns {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+html[data-festive-theme="new-year"] .tet-sky-lantern {
+  position: absolute;
+  bottom: -48px;
+  width: var(--sl-size, 16px);
+  height: calc(var(--sl-size, 16px) * 1.28);
+  border-radius: 44% 44% 26% 26%;
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    #fffbeb 0%,
+    #fde047 36%,
+    #f97316 74%,
+    #dc2626 100%
+  );
+  box-shadow:
+    0 0 12px 3px rgba(251, 191, 36, 0.56),
+    0 0 26px 8px rgba(249, 115, 22, 0.28);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: tet-sky-lantern-rise var(--sl-dur, 22s) linear var(--sl-delay, 0s) infinite;
+}
+
+html[data-ui-theme="light"][data-festive-theme="new-year"] .tet-sky-lantern {
+  display: none;
+}
+
+html[data-festive-theme="new-year"] .tet-share-fw-glint {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #fffbeb;
+  box-shadow:
+    0 0 16px 5px rgba(253, 224, 71, 0.8),
+    0 0 42px 14px rgba(249, 115, 22, 0.34);
+  animation: tet-login-spark-twinkle 3.2s ease-in-out infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-share-fw-glint.is-f1 {
+  left: 11.2%;
+  top: 16.5%;
+  animation-duration: 2.9s;
+}
+
+html[data-festive-theme="new-year"] .tet-share-fw-glint.is-f2 {
+  left: 17.5%;
+  top: 26.8%;
+  animation-delay: -1.1s;
+  animation-duration: 3.4s;
+}
+
+html[data-festive-theme="new-year"] .tet-share-fw-glint.is-f3 {
+  right: 12.2%;
+  top: 15.8%;
+  animation-delay: -0.6s;
+  animation-duration: 3.1s;
+}
+
+html[data-festive-theme="new-year"] .tet-share-fw-glint.is-f4 {
+  right: 18.6%;
+  top: 25.5%;
+  animation-delay: -1.8s;
+  animation-duration: 3.5s;
+}
+
+html[data-ui-theme="light"][data-festive-theme="new-year"] .tet-share-fw-glint {
+  display: none;
+}
+
+/* Rigged Overhanging Hoa Mai & Hoa Đào Lantern Corner Garlands (Viewport & Dropzone) */
 html[data-festive-theme="new-year"] .tet-viewport-garland {
   position: absolute;
   top: -6px;
   width: clamp(195px, 20.5vw, 350px);
   aspect-ratio: 540 / 382;
-  background: url("/festive/tet/share-corner-garland.webp") left top / contain no-repeat;
   z-index: 4;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.42));
 }
@@ -6009,6 +6095,75 @@ html[data-festive-theme="new-year"] .tet-viewport-garland.is-left {
 html[data-festive-theme="new-year"] .tet-viewport-garland.is-right {
   right: -8px;
   transform: scaleX(-1);
+}
+
+html[data-festive-theme="new-year"] .tet-corner-sway-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 4% 12%;
+  will-change: transform;
+  animation: tet-share-branch-sway 5.8s ease-in-out infinite;
+}
+
+html[data-festive-theme="new-year"] .is-phase-b .tet-corner-sway-wrap {
+  animation-duration: 6.4s;
+  animation-delay: -2.1s;
+}
+
+html[data-festive-theme="new-year"] .tet-corner-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+html[data-festive-theme="new-year"] .tet-corner-layer.is-branch {
+  z-index: 2;
+}
+
+html[data-festive-theme="new-year"] .tet-corner-layer.is-lan1 {
+  z-index: 1;
+  transform-origin: 19.17% 33.01%;
+  animation: tet-share-charm-swing-a 4.4s ease-in-out -0.5s infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-corner-layer.is-lixi1 {
+  z-index: 1;
+  transform-origin: 33.83% 60.46%;
+  animation: tet-share-charm-swing-b 3.9s ease-in-out -1.4s infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-corner-layer.is-lan2 {
+  z-index: 1;
+  transform-origin: 56.81% 39.87%;
+  animation: tet-share-charm-swing-b 4.7s ease-in-out -2.2s infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-corner-layer.is-lixi2 {
+  z-index: 1;
+  transform-origin: 69.28% 43.79%;
+  animation: tet-share-charm-swing-a 4.1s ease-in-out -0.9s infinite;
+}
+
+html[data-festive-theme="new-year"] .is-phase-b .tet-corner-layer.is-lan1 {
+  animation-delay: -2.3s;
+}
+
+html[data-festive-theme="new-year"] .is-phase-b .tet-corner-layer.is-lixi1 {
+  animation-delay: -0.4s;
+}
+
+html[data-festive-theme="new-year"] .is-phase-b .tet-corner-layer.is-lan2 {
+  animation-delay: -1.1s;
+}
+
+html[data-festive-theme="new-year"] .is-phase-b .tet-corner-layer.is-lixi2 {
+  animation-delay: -2.8s;
 }
 
 /* Left Foreground Animated Scene: 4-Frame Twinkling Hoa Đào Tree + Live2D-Rigged Chú Lân */
@@ -6246,6 +6401,18 @@ html[data-reduce-animation="true"] .tet-anim-mai-tree,
 html[data-reduce-animation="true"] .tet-lion-body-wrap,
 html[data-reduce-animation="true"] .tet-rig-part,
 html[data-reduce-animation="true"] .tet-blossom-aura,
+html[data-reduce-animation="true"] .tet-corner-sway-wrap,
+html[data-reduce-animation="true"] .tet-corner-layer,
+html[data-reduce-animation="true"] .tet-sky-lantern,
+html[data-reduce-animation="true"] .tet-share-fw-glint,
+html[data-reduce-animation="true"] .tet-ribbon-banner,
+html[data-reduce-animation="true"] .tet-tabs-bow,
+html[data-reduce-animation="true"] .tet-empty-charm,
+html[data-reduce-animation="true"] .tet-empty-painted,
+html[data-reduce-animation="true"] .tet-wire-bulb,
+html[data-reduce-animation="true"] .tet-vault-garland-crown,
+html[data-reduce-animation="true"] .tet-vault-charm,
+html[data-reduce-animation="true"] .tet-vault-hang,
 html[data-reduce-animation="true"] .festive-tet-flyer-lantern {
   animation: none !important;
 }
@@ -6257,6 +6424,18 @@ html[data-reduce-animation="true"] .festive-tet-flyer-lantern {
   html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-lion-body-wrap,
   html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-rig-part,
   html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-blossom-aura,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-corner-sway-wrap,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-corner-layer,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-sky-lantern,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-share-fw-glint,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-ribbon-banner,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-tabs-bow,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-empty-charm,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-empty-painted,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-wire-bulb,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-vault-garland-crown,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-vault-charm,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .tet-vault-hang,
   html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="new-year"] .festive-tet-flyer-lantern {
     animation: none !important;
   }
@@ -6273,6 +6452,7 @@ html[data-festive-theme="new-year"] .tet-ribbon-banner {
   z-index: 12;
   pointer-events: none;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.42));
+  animation: tet-ribbon-float 5.2s ease-in-out infinite;
 }
 
 html[data-festive-theme="new-year"] .tet-ribbon-banner.is-share-top {
@@ -6343,11 +6523,12 @@ html[data-festive-theme="new-year"] .tet-tabs-bow {
   pointer-events: none;
   z-index: 8;
   background: url("/festive/tet/charm-knot-bow.webp") center / contain no-repeat;
-  transform: rotate(12deg);
+  transform-origin: 50% 8%;
+  animation: tet-tabs-bow-swing 4.5s ease-in-out infinite;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.42));
 }
 
-/* /share Dropzone Hand-Painted Blossom & Lantern Corners */
+/* /share Dropzone Rigged Swaying Blossom & Lantern Corners */
 html[data-festive-theme="new-year"] .tet-share-drop-decor {
   display: block;
   position: absolute;
@@ -6360,7 +6541,7 @@ html[data-festive-theme="new-year"] .tet-drop-corner {
   position: absolute;
   top: -3px;
   width: clamp(106px, 18%, 162px);
-  height: auto;
+  aspect-ratio: 540 / 382;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.38));
 }
 
@@ -6370,9 +6551,10 @@ html[data-festive-theme="new-year"] .tet-drop-corner.is-tl {
 
 html[data-festive-theme="new-year"] .tet-drop-corner.is-tr {
   right: -3px;
+  transform: scaleX(-1);
 }
 
-/* /share Empty Box Hand-Painted Lanterns, Lì Xì, Bánh Chưng & Lucky Knot Wreath */
+/* /share Empty Box Swaying Lanterns, Lì Xì, Bánh Chưng & Lucky Knot Wreath */
 html[data-festive-theme="new-year"] .quick-share-empty-box {
   position: relative;
   overflow: hidden;
@@ -6409,9 +6591,19 @@ html[data-festive-theme="new-year"] .quick-share-empty-box .tet-empty-wire {
   height: auto;
 }
 
+html[data-festive-theme="new-year"] .tet-wire-bulb {
+  animation: tet-wire-twinkle 2.4s ease-in-out infinite;
+}
+
+html[data-festive-theme="new-year"] .tet-wire-bulb.is-b2 {
+  animation-delay: -1.2s;
+}
+
 html[data-festive-theme="new-year"] .tet-empty-charm {
   position: absolute;
   height: auto;
+  transform-origin: 50% 0%;
+  will-change: transform;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.38));
 }
 
@@ -6419,33 +6611,37 @@ html[data-festive-theme="new-year"] .tet-empty-charm.is-lantern {
   left: 9px;
   top: 24px;
   width: 30px;
+  animation: tet-share-charm-swing-a 4.2s ease-in-out -0.4s infinite;
 }
 
 html[data-festive-theme="new-year"] .tet-empty-charm.is-lixi {
   left: 52px;
   top: 22px;
   width: 24px;
-  transform: rotate(-8deg);
+  animation: tet-share-charm-swing-b 3.7s ease-in-out -1.5s infinite;
 }
 
 html[data-festive-theme="new-year"] .tet-empty-charm.is-lixi-r {
   right: 52px;
   top: 22px;
   width: 24px;
-  transform: rotate(8deg);
+  animation: tet-share-charm-swing-a 3.9s ease-in-out -2.1s infinite;
 }
 
 html[data-festive-theme="new-year"] .tet-empty-charm.is-lantern-r {
   right: 11px;
   top: 24px;
   width: 26px;
+  animation: tet-share-charm-swing-b 4.5s ease-in-out -0.9s infinite;
 }
 
 html[data-festive-theme="new-year"] .tet-empty-painted {
   position: absolute;
   bottom: 6px;
   height: auto;
+  transform-origin: 50% 95%;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.36));
+  animation: tet-empty-gift-bob 4.8s ease-in-out infinite;
 }
 
 html[data-festive-theme="new-year"] .tet-empty-painted.is-bl {
@@ -6456,6 +6652,7 @@ html[data-festive-theme="new-year"] .tet-empty-painted.is-bl {
 html[data-festive-theme="new-year"] .tet-empty-painted.is-br {
   right: 10px;
   width: clamp(66px, 11%, 92px);
+  animation-delay: -2.2s;
 }
 
 html[data-festive-theme="new-year"] .noel-empty-icon-wreath {
@@ -6506,6 +6703,7 @@ html[data-festive-theme="new-year"] .tet-vault-garland-crown {
   transform: scaleY(0.55);
   transform-origin: center top;
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.44));
+  animation: tet-vault-crown-breathe 6.2s ease-in-out infinite;
 }
 
 html[data-festive-theme="new-year"] .tet-vault-rail {
@@ -6532,6 +6730,8 @@ html[data-festive-theme="new-year"] .tet-vault-rail-wire {
 html[data-festive-theme="new-year"] .tet-vault-charm {
   position: absolute;
   height: auto;
+  transform-origin: 50% 6%;
+  will-change: transform;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.44));
 }
 
@@ -6539,7 +6739,7 @@ html[data-festive-theme="new-year"] .tet-vault-charm.is-left-lixi {
   left: 0;
   top: 86px;
   width: 28px;
-  transform: rotate(-10deg);
+  animation: tet-share-charm-swing-a 4.3s ease-in-out -0.6s infinite;
 }
 
 html[data-festive-theme="new-year"] .tet-vault-charm.is-left-ingots {
@@ -6553,13 +6753,14 @@ html[data-festive-theme="new-year"] .tet-vault-charm.is-right-lantern {
   right: -4px;
   top: 46px;
   width: 28px;
+  animation: tet-share-charm-swing-b 4.6s ease-in-out -1.5s infinite;
 }
 
 html[data-festive-theme="new-year"] .tet-vault-charm.is-right-lixi {
   right: -2px;
   top: 162px;
   width: 28px;
-  transform: rotate(10deg);
+  animation: tet-share-charm-swing-a 3.9s ease-in-out -2.3s infinite;
 }
 
 html[data-festive-theme="new-year"] .tet-vault-bottom-row {
@@ -6583,6 +6784,8 @@ html[data-festive-theme="new-year"] .tet-vault-hang {
   display: flex;
   flex-direction: column;
   align-items: center;
+  transform-origin: 50% 0%;
+  will-change: transform;
 }
 
 html[data-festive-theme="new-year"] .tet-vault-hang::before {
@@ -6602,10 +6805,114 @@ html[data-festive-theme="new-year"] .tet-vault-hang img {
 
 html[data-festive-theme="new-year"] .tet-vault-hang.is-l {
   left: 18%;
+  animation: tet-share-charm-swing-a 4.5s ease-in-out -0.8s infinite;
 }
 
 html[data-festive-theme="new-year"] .tet-vault-hang.is-r {
   right: 20%;
+  animation: tet-share-charm-swing-b 4.8s ease-in-out -2.1s infinite;
+}
+
+/* Tết /share & /vault-share Motion Keyframes */
+@keyframes tet-share-branch-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(2.1deg);
+  }
+}
+
+@keyframes tet-share-charm-swing-a {
+  0%,
+  100% {
+    transform: rotate(-7.2deg);
+  }
+  50% {
+    transform: rotate(7.4deg);
+  }
+}
+
+@keyframes tet-share-charm-swing-b {
+  0%,
+  100% {
+    transform: rotate(7.8deg);
+  }
+  50% {
+    transform: rotate(-7.2deg);
+  }
+}
+
+@keyframes tet-sky-lantern-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.75) rotate(-3deg);
+  }
+  12% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.86;
+    transform: translate3d(var(--sl-drift, 18px), -54vh, 0) scale(0.95) rotate(3deg);
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--sl-drift, 18px) * -0.5), -110vh, 0) scale(0.68) rotate(-2deg);
+  }
+}
+
+@keyframes tet-ribbon-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes tet-tabs-bow-swing {
+  0%,
+  100% {
+    transform: rotate(7deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes tet-wire-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes tet-empty-gift-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) rotate(0.9deg);
+  }
+}
+
+@keyframes tet-vault-crown-breathe {
+  0%,
+  100% {
+    transform: scaleY(0.55) rotate(-0.5deg);
+  }
+  50% {
+    transform: scaleY(0.565) rotate(0.55deg);
+  }
 }
 
 /* Responsive adjustments for Tết Wonderland */

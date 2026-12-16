@@ -1,5 +1,99 @@
 "use client";
 
+import type { CSSProperties } from "react";
+
+interface ShareCloudSpec {
+  id: string;
+  variant: 1 | 2;
+  top: string;
+  width: string;
+  opacity: number;
+  dur: string;
+  delay: string;
+  bobDur: string;
+  reverse?: boolean;
+}
+
+interface SkyLanternSpec {
+  id: string;
+  left: string;
+  size: string;
+  dur: string;
+  delay: string;
+  driftX: string;
+}
+
+const SHARE_CLOUDS: ShareCloudSpec[] = [
+  { id: "sc1", variant: 1, top: "9%", width: "clamp(82px, 8.6vw, 134px)", opacity: 0.72, dur: "52s", delay: "-10s", bobDur: "6.8s" },
+  { id: "sc2", variant: 2, top: "16%", width: "clamp(70px, 7.2vw, 112px)", opacity: 0.65, dur: "60s", delay: "-34s", bobDur: "7.6s", reverse: true },
+  { id: "sc3", variant: 1, top: "32%", width: "clamp(76px, 7.8vw, 120px)", opacity: 0.56, dur: "66s", delay: "-22s", bobDur: "8.2s" },
+  { id: "sc4", variant: 2, top: "46%", width: "clamp(64px, 6.4vw, 98px)", opacity: 0.48, dur: "58s", delay: "-45s", bobDur: "7.0s", reverse: true },
+  { id: "sc5", variant: 1, top: "24%", width: "clamp(68px, 6.8vw, 106px)", opacity: 0.52, dur: "72s", delay: "-56s", bobDur: "7.9s" },
+];
+
+const RISING_SKY_LANTERNS: SkyLanternSpec[] = [
+  { id: "sl1", left: "9%", size: "18px", dur: "19s", delay: "-3s", driftX: "22px" },
+  { id: "sl2", left: "18%", size: "14px", dur: "23s", delay: "-11s", driftX: "-16px" },
+  { id: "sl3", left: "26%", size: "12px", dur: "27s", delay: "-18s", driftX: "14px" },
+  { id: "sl4", left: "74%", size: "13px", dur: "25s", delay: "-7s", driftX: "-18px" },
+  { id: "sl5", left: "83%", size: "16px", dur: "21s", delay: "-15s", driftX: "20px" },
+  { id: "sl6", left: "91%", size: "19px", dur: "18s", delay: "-1s", driftX: "-14px" },
+];
+
+/**
+ * 5-layer rigged overhanging Hoa Mai & Hoa Đào corner garland where the branch sways softly
+ * and all 2 red lanterns + 2 crimson lì xì swing independently like pendulums.
+ */
+function TetRiggedCornerGarland({
+  className,
+  phaseOffset = false,
+}: {
+  className: string;
+  phaseOffset?: boolean;
+}) {
+  return (
+    <div className={`${className} ${phaseOffset ? "is-phase-b" : ""}`} aria-hidden="true">
+      <div className="tet-corner-sway-wrap">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/share-corner-branch.webp"
+          alt=""
+          draggable={false}
+          className="tet-corner-layer is-branch"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/share-corner-lantern-1.webp"
+          alt=""
+          draggable={false}
+          className="tet-corner-layer is-lan1"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/share-corner-lixi-1.webp"
+          alt=""
+          draggable={false}
+          className="tet-corner-layer is-lixi1"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/share-corner-lantern-2.webp"
+          alt=""
+          draggable={false}
+          className="tet-corner-layer is-lan2"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/share-corner-lixi-2.webp"
+          alt=""
+          draggable={false}
+          className="tet-corner-layer is-lixi2"
+        />
+      </div>
+    </div>
+  );
+}
+
 export function TetRibbonBanner({ className = "" }: { className?: string }) {
   return (
     <div className={`tet-ribbon-banner ${className}`} aria-hidden="true">
@@ -88,11 +182,58 @@ export function TetWonderlandBackdrop({ variant }: { variant: "share" | "vault" 
       {/* Full-bleed hand-painted Vietnamese Tết backdrop (Dark fireworks night & Light spring morning via CSS) */}
       <div className="tet-wonderland-painting" />
 
-      {/* Top viewport overhanging hoa mai & hoa đào lantern garlands for /share */}
+      {/* Gently Drifting Traditional Vietnamese Clouds (Mây Lành) across the sky */}
+      <div className="tet-share-clouds">
+        {SHARE_CLOUDS.map((cloud) => (
+          <div
+            key={cloud.id}
+            className={`tet-login-cloud-track ${cloud.reverse ? "is-rtl" : "is-ltr"}`}
+            style={
+              {
+                top: cloud.top,
+                width: cloud.width,
+                "--cloud-opacity": cloud.opacity,
+                "--cloud-dur": cloud.dur,
+                "--cloud-delay": cloud.delay,
+              } as CSSProperties
+            }
+          >
+            <span
+              className={`tet-login-cloud-sprite is-v${cloud.variant}`}
+              style={{ animationDuration: cloud.bobDur }}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Rising Glowing Sky Lanterns (Đèn Trời) & Firework Shimmer Glints */}
+      <div className="tet-share-sky-lanterns">
+        {RISING_SKY_LANTERNS.map((sl) => (
+          <span
+            key={sl.id}
+            className="tet-sky-lantern"
+            style={
+              {
+                left: sl.left,
+                "--sl-size": sl.size,
+                "--sl-dur": sl.dur,
+                "--sl-delay": sl.delay,
+                "--sl-drift": sl.driftX,
+              } as CSSProperties
+            }
+          />
+        ))}
+        <span className="tet-share-fw-glint is-f1" />
+        <span className="tet-share-fw-glint is-f2" />
+        <span className="tet-share-fw-glint is-f3" />
+        <span className="tet-share-fw-glint is-f4" />
+      </div>
+
+      {/* Top viewport rigged overhanging hoa mai & hoa đào lantern garlands for /share */}
       {variant === "share" && (
         <>
-          <span className="tet-viewport-garland is-left" />
-          <span className="tet-viewport-garland is-right" />
+          <TetRiggedCornerGarland className="tet-viewport-garland is-left" />
+          <TetRiggedCornerGarland className="tet-viewport-garland is-right" phaseOffset />
         </>
       )}
 
@@ -168,40 +309,28 @@ export function TetWonderlandBackdrop({ variant }: { variant: "share" | "vault" 
   );
 }
 
-/** Hand-painted hoa mai & hoa đào lantern corner branches inside /share dropzone */
+/** Rigged swaying hoa mai & hoa đào lantern corner branches inside /share dropzone */
 export function TetShareDropDecor() {
   return (
     <div className="tet-share-drop-decor" aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/festive/tet/drop-corner-left.webp"
-        alt=""
-        draggable={false}
-        className="tet-drop-corner is-tl"
-      />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/festive/tet/drop-corner-right.webp"
-        alt=""
-        draggable={false}
-        className="tet-drop-corner is-tr"
-      />
+      <TetRiggedCornerGarland className="tet-drop-corner is-tl" />
+      <TetRiggedCornerGarland className="tet-drop-corner is-tr" phaseOffset />
     </div>
   );
 }
 
-/** Hand-painted hanging red lanterns, lì xì, bánh chưng & golden ingots inside /share empty box */
+/** Hand-painted swaying red lanterns, lì xì, bánh chưng & golden ingots inside /share empty box */
 export function TetShareEmptyDecor() {
   return (
     <div className="tet-share-empty-decor" aria-hidden="true">
-      {/* Top-left delicate golden cord + hanging red silk lantern & lucky lì xì */}
+      {/* Top-left delicate golden cord + swaying red silk lantern & lucky lì xì */}
       <div className="tet-empty-cluster is-tl">
         <svg viewBox="0 0 130 48" fill="none" className="tet-empty-wire">
           <path d="M0 4 Q62 24 128 6" stroke="#fbbf24" strokeWidth="1.2" opacity="0.86" />
           <line x1="24" y1="10" x2="24" y2="30" stroke="#fde68a" strokeWidth="1.15" />
           <line x1="66" y1="15" x2="66" y2="26" stroke="#fde68a" strokeWidth="1.15" />
-          <circle cx="96" cy="14" r="2.6" fill="#fde047" />
-          <circle cx="116" cy="9" r="2.2" fill="#fb7185" />
+          <circle cx="96" cy="14" r="2.6" fill="#fde047" className="tet-wire-bulb is-b1" />
+          <circle cx="116" cy="9" r="2.2" fill="#fb7185" className="tet-wire-bulb is-b2" />
         </svg>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/festive/tet/charm-lantern.webp" alt="" draggable={false} className="tet-empty-charm is-lantern" />
@@ -209,14 +338,14 @@ export function TetShareEmptyDecor() {
         <img src="/festive/tet/charm-lixi.webp" alt="" draggable={false} className="tet-empty-charm is-lixi" />
       </div>
 
-      {/* Top-right delicate golden cord + hanging lantern coin pendant & lì xì */}
+      {/* Top-right delicate golden cord + swaying lantern coin pendant & lì xì */}
       <div className="tet-empty-cluster is-tr">
         <svg viewBox="0 0 130 48" fill="none" className="tet-empty-wire">
           <path d="M130 4 Q68 24 2 6" stroke="#fbbf24" strokeWidth="1.2" opacity="0.86" />
           <line x1="66" y1="15" x2="66" y2="26" stroke="#fde68a" strokeWidth="1.15" />
           <line x1="106" y1="10" x2="106" y2="30" stroke="#fde68a" strokeWidth="1.15" />
-          <circle cx="36" cy="14" r="2.6" fill="#fde047" />
-          <circle cx="16" cy="9" r="2.2" fill="#fb7185" />
+          <circle cx="36" cy="14" r="2.6" fill="#fde047" className="tet-wire-bulb is-b2" />
+          <circle cx="16" cy="9" r="2.2" fill="#fb7185" className="tet-wire-bulb is-b1" />
         </svg>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/festive/tet/charm-lixi.webp" alt="" draggable={false} className="tet-empty-charm is-lixi-r" />
@@ -245,7 +374,7 @@ export function TetShareEmptyDecor() {
   );
 }
 
-/** Lush hand-painted hoa mai & hoa đào blossom arch + lucky knot & lanterns framing /vault-share 2FA card */
+/** Lush hand-painted hoa mai & hoa đào blossom arch + swaying charms framing /vault-share 2FA card */
 export function TetVaultCardFrame() {
   return (
     <div className="tet-vault-frame" aria-hidden="true">
@@ -258,7 +387,7 @@ export function TetVaultCardFrame() {
         className="tet-vault-garland-crown"
       />
 
-      {/* Left border golden fairy-light cord + hanging lì xì & golden ingots */}
+      {/* Left border golden fairy-light cord + swaying lì xì & golden ingots */}
       <div className="tet-vault-rail is-left">
         <svg viewBox="0 0 40 310" fill="none" className="tet-vault-rail-wire">
           <defs>
@@ -274,11 +403,11 @@ export function TetVaultCardFrame() {
             </radialGradient>
           </defs>
           <path d="M24 0 Q10 105 22 215 Q26 260 18 300" stroke="#fbbf24" strokeWidth="1.35" opacity="0.82" />
-          <circle cx="17" cy="48" r="10" fill="url(#tvr-y)" />
+          <circle cx="17" cy="48" r="10" fill="url(#tvr-y)" className="tet-wire-bulb is-b1" />
           <circle cx="17" cy="48" r="2.6" fill="#fef08a" />
-          <circle cx="20" cy="170" r="10" fill="url(#tvr-r)" />
+          <circle cx="20" cy="170" r="10" fill="url(#tvr-r)" className="tet-wire-bulb is-b2" />
           <circle cx="20" cy="170" r="2.6" fill="#fda4af" />
-          <circle cx="22" cy="222" r="9.5" fill="url(#tvr-y)" />
+          <circle cx="22" cy="222" r="9.5" fill="url(#tvr-y)" className="tet-wire-bulb is-b1" />
           <circle cx="22" cy="222" r="2.4" fill="#fef08a" />
         </svg>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -287,13 +416,13 @@ export function TetVaultCardFrame() {
         <img src="/festive/tet/charm-gold-ingots.webp" alt="" draggable={false} className="tet-vault-charm is-left-ingots" />
       </div>
 
-      {/* Right border golden fairy-light cord + hanging red silk lantern & lucky knot */}
+      {/* Right border golden fairy-light cord + swaying red silk lantern & lì xì */}
       <div className="tet-vault-rail is-right">
         <svg viewBox="0 0 40 310" fill="none" className="tet-vault-rail-wire">
           <path d="M16 0 Q30 105 18 215 Q14 260 22 300" stroke="#fbbf24" strokeWidth="1.35" opacity="0.82" />
-          <circle cx="23" cy="128" r="10" fill="url(#tvr-y)" />
+          <circle cx="23" cy="128" r="10" fill="url(#tvr-y)" className="tet-wire-bulb is-b2" />
           <circle cx="23" cy="128" r="2.6" fill="#fef08a" />
-          <circle cx="18" cy="236" r="10" fill="url(#tvr-r)" />
+          <circle cx="18" cy="236" r="10" fill="url(#tvr-r)" className="tet-wire-bulb is-b1" />
           <circle cx="18" cy="236" r="2.6" fill="#fda4af" />
         </svg>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -302,15 +431,15 @@ export function TetVaultCardFrame() {
         <img src="/festive/tet/charm-lixi.webp" alt="" draggable={false} className="tet-vault-charm is-right-lixi" />
       </div>
 
-      {/* Bottom golden silk cord & twin hanging painted lanterns beneath the 2FA card */}
+      {/* Bottom golden silk cord & twin swaying painted lanterns beneath the 2FA card */}
       <div className="tet-vault-bottom-row">
         <svg viewBox="0 0 420 26" fill="none" className="tet-vault-bottom-wire">
           <path d="M12 2 Q210 22 408 2" stroke="#fbbf24" strokeWidth="1.25" opacity="0.82" />
-          <circle cx="136" cy="11" r="7" fill="url(#tvr-y)" />
+          <circle cx="136" cy="11" r="7" fill="url(#tvr-y)" className="tet-wire-bulb is-b1" />
           <circle cx="136" cy="11" r="2.2" fill="#fef08a" />
-          <circle cx="210" cy="13" r="7" fill="url(#tvr-r)" />
+          <circle cx="210" cy="13" r="7" fill="url(#tvr-r)" className="tet-wire-bulb is-b2" />
           <circle cx="210" cy="13" r="2.2" fill="#fda4af" />
-          <circle cx="284" cy="11" r="7" fill="url(#tvr-y)" />
+          <circle cx="284" cy="11" r="7" fill="url(#tvr-y)" className="tet-wire-bulb is-b1" />
           <circle cx="284" cy="11" r="2.2" fill="#fef08a" />
         </svg>
         <span className="tet-vault-hang is-l">
