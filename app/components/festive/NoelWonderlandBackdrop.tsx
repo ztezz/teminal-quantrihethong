@@ -1,5 +1,7 @@
 "use client";
 
+import { NoelAuroraBorealis } from "./NoelAuroraBorealis";
+
 export function NoelRibbonBanner({ className = "" }: { className?: string }) {
   return (
     <div className={`noel-ribbon-banner ${className}`} aria-hidden="true">
@@ -80,6 +82,9 @@ export function NoelWonderlandBackdrop({ variant }: { variant: "share" | "vault"
     <div className={`noel-wonderland is-${variant}`} aria-hidden="true">
       {/* Full-bleed hand-painted storybook winter wonderland backdrop (Dark & Light variants via CSS) */}
       <div className="noel-wonderland-painting" />
+
+      {/* Undulating Northern Lights / Aurora Borealis curtains across the upper sky */}
+      <NoelAuroraBorealis variant={variant} />
 
       {/* Top viewport pine garlands for /share (matching truyen file.png) */}
       {variant === "share" && (
