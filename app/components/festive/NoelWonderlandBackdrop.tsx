@@ -253,41 +253,55 @@ export function NoelShareEmptyDecor() {
   );
 }
 
-/** Lush hand-painted pine garland crown + painted storybook charms framing /vault-share 2FA card */
+/** Lush hand-painted inverted-U pine garland arch + painted storybook charms framing /vault-share 2FA card */
 export function NoelVaultCardFrame() {
   return (
     <div className="noel-vault-frame" aria-hidden="true">
-      {/* Lush pine garland crown with big red velvet bow hugging top & upper corners */}
+      {/* Lush inverted-U pine garland wrapping top & upper left/right edges (matching share 2fa.png) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/festive/noel/share-card-garland.webp"
+        src="/festive/noel/vault-card-garland.webp"
         alt=""
         draggable={false}
         className="noel-vault-garland-crown"
       />
 
-      {/* Left border glowing fairy-light wire + painted crimson bauble + gingerbread man */}
+      {/* Left border multicolor fairy-light wire + painted crimson bauble + gingerbread man */}
       <div className="noel-vault-rail is-left">
         <svg viewBox="0 0 40 310" fill="none" className="noel-vault-rail-wire">
           <defs>
             <radialGradient id="nvr-y" cx="0.5" cy="0.5" r="0.5">
               <stop stopColor="#fffbeb" />
-              <stop offset="0.4" stopColor="#fde047" stopOpacity="0.85" />
+              <stop offset="0.4" stopColor="#fde047" stopOpacity="0.88" />
               <stop offset="1" stopColor="#f59e0b" stopOpacity="0" />
             </radialGradient>
             <radialGradient id="nvr-r" cx="0.5" cy="0.5" r="0.5">
               <stop stopColor="#fff1f2" />
-              <stop offset="0.4" stopColor="#fb7185" stopOpacity="0.85" />
+              <stop offset="0.4" stopColor="#fb7185" stopOpacity="0.88" />
               <stop offset="1" stopColor="#e11d48" stopOpacity="0" />
             </radialGradient>
+            <radialGradient id="nvr-g" cx="0.5" cy="0.5" r="0.5">
+              <stop stopColor="#ecfdf5" />
+              <stop offset="0.4" stopColor="#34d399" stopOpacity="0.85" />
+              <stop offset="1" stopColor="#059669" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="nvr-b" cx="0.5" cy="0.5" r="0.5">
+              <stop stopColor="#f0f9ff" />
+              <stop offset="0.4" stopColor="#38bdf8" stopOpacity="0.85" />
+              <stop offset="1" stopColor="#0284c7" stopOpacity="0" />
+            </radialGradient>
           </defs>
-          <path d="M24 0 Q10 105 22 215 Q26 260 18 300" stroke="#fbbf24" strokeWidth="1.35" opacity="0.78" />
-          <circle cx="17" cy="48" r="10" fill="url(#nvr-y)" />
-          <circle cx="17" cy="48" r="2.6" fill="#fef08a" />
-          <circle cx="20" cy="170" r="10" fill="url(#nvr-r)" />
-          <circle cx="20" cy="170" r="2.6" fill="#fda4af" />
-          <circle cx="22" cy="222" r="9.5" fill="url(#nvr-y)" />
-          <circle cx="22" cy="222" r="2.4" fill="#fef08a" />
+          <path d="M24 0 Q10 105 22 215 Q26 260 18 302" stroke="#fbbf24" strokeWidth="1.45" opacity="0.82" />
+          <circle cx="17" cy="48" r="10.5" fill="url(#nvr-y)" />
+          <circle cx="17" cy="48" r="2.8" fill="#fef08a" />
+          <circle cx="19" cy="126" r="9.5" fill="url(#nvr-b)" />
+          <circle cx="19" cy="126" r="2.5" fill="#bae6fd" />
+          <circle cx="20" cy="176" r="10.5" fill="url(#nvr-r)" />
+          <circle cx="20" cy="176" r="2.8" fill="#fda4af" />
+          <circle cx="22" cy="228" r="10" fill="url(#nvr-y)" />
+          <circle cx="22" cy="228" r="2.6" fill="#fef08a" />
+          <circle cx="20" cy="272" r="9.5" fill="url(#nvr-g)" />
+          <circle cx="20" cy="272" r="2.5" fill="#a7f3d0" />
         </svg>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/festive/noel/charm-bauble-red.webp" alt="" draggable={false} className="noel-vault-charm is-left-bauble" />
@@ -295,14 +309,16 @@ export function NoelVaultCardFrame() {
         <img src="/festive/noel/charm-ginger-single.webp" alt="" draggable={false} className="noel-vault-charm is-left-ginger" />
       </div>
 
-      {/* Right border glowing fairy-light wire + painted candy cane + golden bell */}
+      {/* Right border multicolor fairy-light wire + painted candy cane + golden bell */}
       <div className="noel-vault-rail is-right">
         <svg viewBox="0 0 40 310" fill="none" className="noel-vault-rail-wire">
-          <path d="M16 0 Q30 105 18 215 Q14 260 22 300" stroke="#fbbf24" strokeWidth="1.35" opacity="0.78" />
-          <circle cx="23" cy="128" r="10" fill="url(#nvr-y)" />
-          <circle cx="23" cy="128" r="2.6" fill="#fef08a" />
-          <circle cx="18" cy="236" r="10" fill="url(#nvr-r)" />
-          <circle cx="18" cy="236" r="2.6" fill="#fda4af" />
+          <path d="M16 0 Q30 105 18 215 Q14 260 22 302" stroke="#fbbf24" strokeWidth="1.45" opacity="0.82" />
+          <circle cx="23" cy="126" r="10.5" fill="url(#nvr-y)" />
+          <circle cx="23" cy="126" r="2.8" fill="#fef08a" />
+          <circle cx="20" cy="212" r="9.5" fill="url(#nvr-g)" />
+          <circle cx="20" cy="212" r="2.5" fill="#a7f3d0" />
+          <circle cx="18" cy="252" r="10.5" fill="url(#nvr-r)" />
+          <circle cx="18" cy="252" r="2.8" fill="#fda4af" />
         </svg>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/festive/noel/charm-candy-cane.webp" alt="" draggable={false} className="noel-vault-charm is-right-cane" />
@@ -310,16 +326,26 @@ export function NoelVaultCardFrame() {
         <img src="/festive/noel/charm-bell.webp" alt="" draggable={false} className="noel-vault-charm is-right-bell" />
       </div>
 
-      {/* Bottom glowing fairy-light curve & hanging painted baubles beneath the 2FA card */}
+      {/* Bottom-left & bottom-right holly berry sprigs hugging the lower card corners */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/festive/noel/vault-corner-holly-left.webp" alt="" draggable={false} className="noel-vault-corner-holly is-bl" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/festive/noel/vault-corner-holly-right.webp" alt="" draggable={false} className="noel-vault-corner-holly is-br" />
+
+      {/* Bottom multicolor fairy-light curve & hanging painted baubles beneath the 2FA card */}
       <div className="noel-vault-bottom-row">
-        <svg viewBox="0 0 420 26" fill="none" className="noel-vault-bottom-wire">
-          <path d="M12 2 Q210 22 408 2" stroke="#fbbf24" strokeWidth="1.25" opacity="0.78" />
-          <circle cx="136" cy="11" r="7" fill="url(#nvr-y)" />
-          <circle cx="136" cy="11" r="2.2" fill="#fef08a" />
-          <circle cx="210" cy="13" r="7" fill="url(#nvr-r)" />
-          <circle cx="210" cy="13" r="2.2" fill="#fda4af" />
-          <circle cx="284" cy="11" r="7" fill="url(#nvr-y)" />
-          <circle cx="284" cy="11" r="2.2" fill="#fef08a" />
+        <svg viewBox="0 0 420 28" fill="none" className="noel-vault-bottom-wire">
+          <path d="M12 2 Q210 24 408 2" stroke="#fbbf24" strokeWidth="1.4" opacity="0.84" />
+          <circle cx="96" cy="9" r="8" fill="url(#nvr-r)" />
+          <circle cx="96" cy="9" r="2.5" fill="#fda4af" />
+          <circle cx="152" cy="13" r="8" fill="url(#nvr-y)" />
+          <circle cx="152" cy="13" r="2.5" fill="#fef08a" />
+          <circle cx="210" cy="14" r="8.5" fill="url(#nvr-g)" />
+          <circle cx="210" cy="14" r="2.6" fill="#a7f3d0" />
+          <circle cx="268" cy="13" r="8" fill="url(#nvr-r)" />
+          <circle cx="268" cy="13" r="2.5" fill="#fda4af" />
+          <circle cx="324" cy="9" r="8" fill="url(#nvr-y)" />
+          <circle cx="324" cy="9" r="2.5" fill="#fef08a" />
         </svg>
         <span className="noel-vault-hang is-g">
           {/* eslint-disable-next-line @next/next/no-img-element */}

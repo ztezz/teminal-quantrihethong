@@ -4570,6 +4570,56 @@ html[data-ui-theme="light"][data-festive-theme="christmas"] .noel-wonderland-pai
   background-image: url("/festive/noel/share-bg-light.webp");
 }
 
+/* Dedicated smooth storybook backdrop for /vault-share (matching share 2fa.png) */
+html[data-festive-theme="christmas"] .noel-wonderland.is-vault .noel-wonderland-painting {
+  background-color: #0c1c35;
+  background-image: url("/festive/noel/vault-bg-dark.webp");
+}
+
+html[data-ui-theme="light"][data-festive-theme="christmas"] .noel-wonderland.is-vault .noel-wonderland-painting {
+  background-color: #dcebf8;
+  background-image: url("/festive/noel/vault-bg-light.webp");
+}
+
+/* Vault-share grander character proportions & share 2fa.png composition (Big Tree far-left, Reindeer to its right, bigger Snowman on right) */
+html[data-festive-theme="christmas"] .noel-wonderland.is-vault .noel-wonderland-left {
+  left: clamp(0.8rem, 2.4vw, 3.1rem);
+  bottom: clamp(1.1rem, 4.2vh, 3.1rem);
+  width: clamp(295px, 30.5vw, 555px);
+  aspect-ratio: 555 / 530;
+}
+
+html[data-festive-theme="christmas"] .noel-wonderland.is-vault .noel-anim-tree {
+  left: 0;
+  right: auto;
+  bottom: 2%;
+  width: 75%;
+}
+
+html[data-festive-theme="christmas"] .noel-wonderland.is-vault .noel-anim-reindeer {
+  left: auto;
+  right: 0;
+  bottom: 0;
+  width: 34%;
+}
+
+html[data-festive-theme="christmas"] .noel-wonderland.is-vault .noel-wonderland-right {
+  right: clamp(0.8rem, 2.8vw, 3.6rem);
+  bottom: clamp(0.9rem, 3.8vh, 2.8rem);
+  width: clamp(280px, 27vw, 490px);
+  aspect-ratio: 490 / 395;
+}
+
+html[data-festive-theme="christmas"] .noel-wonderland.is-vault .noel-anim-snowman {
+  left: 4%;
+  width: 67%;
+}
+
+html[data-festive-theme="christmas"] .noel-wonderland.is-vault .noel-anim-gifts-tree {
+  right: 0;
+  width: 56%;
+}
+
 html[data-festive-theme="christmas"] .noel-viewport-garland {
   position: absolute;
   top: -8px;
@@ -5027,7 +5077,7 @@ html[data-festive-theme="christmas"] .noel-ribbon-banner.is-share-top {
 }
 
 html[data-festive-theme="christmas"] .noel-ribbon-banner.is-vault-top {
-  margin-bottom: 1.65rem;
+  margin-bottom: 1.95rem;
 }
 
 html[data-festive-theme="christmas"] .noel-ribbon-svg {
@@ -5284,20 +5334,37 @@ html[data-festive-theme="christmas"] .noel-vault-frame {
 
 html[data-festive-theme="christmas"] .noel-vault-garland-crown {
   position: absolute;
-  top: 1.92rem;
-  left: -8%;
-  width: 116%;
+  top: 1.98rem;
+  left: 50%;
+  width: 125%;
+  max-width: none;
   height: auto;
-  transform: scaleY(0.6);
+  transform: translateX(-50%) scaleY(0.76);
   transform-origin: center top;
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.48));
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.52));
+}
+
+html[data-festive-theme="christmas"] .noel-vault-corner-holly {
+  position: absolute;
+  bottom: -14px;
+  width: 62px;
+  height: auto;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.48));
+}
+
+html[data-festive-theme="christmas"] .noel-vault-corner-holly.is-bl {
+  left: -18px;
+}
+
+html[data-festive-theme="christmas"] .noel-vault-corner-holly.is-br {
+  right: -18px;
 }
 
 html[data-festive-theme="christmas"] .noel-vault-rail {
   position: absolute;
-  bottom: 0.4rem;
+  bottom: 0.25rem;
   width: 44px;
-  height: 310px;
+  height: 295px;
 }
 
 html[data-festive-theme="christmas"] .noel-vault-rail.is-left {
@@ -5327,10 +5394,11 @@ html[data-festive-theme="christmas"] .noel-vault-charm.is-left-bauble {
 }
 
 html[data-festive-theme="christmas"] .noel-vault-charm.is-left-ginger {
-  left: -4px;
-  bottom: -6px;
-  width: 40px;
-  transform: rotate(-8deg);
+  left: -10px;
+  bottom: -14px;
+  width: 44px;
+  transform: rotate(-10deg);
+  z-index: 2;
 }
 
 html[data-festive-theme="christmas"] .noel-vault-charm.is-right-cane {
