@@ -19,7 +19,8 @@ export const SQLITE_SIDEBAR_WIDTH_KEY = "vps_terminal_sqlite_sidebar_width";
 export function getSavedActiveTab(): ActiveTab {
   if (typeof window === "undefined") return "overview";
   const saved = localStorage.getItem("vps_terminal_active_tab");
-  return saved === "overview" ||
+  return saved === "image-editor" ||
+    saved === "overview" ||
     saved === "logs" ||
     saved === "jobs" ||
     saved === "settings" ||

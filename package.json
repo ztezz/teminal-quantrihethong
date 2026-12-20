@@ -7,7 +7,7 @@
     "dev": "tsx server.ts",
     "backend": "tsx server.ts --backend",
     "build": "next build",
-    "build:backend": "esbuild server.ts --bundle --platform=node --format=cjs --packages=external --outfile=dist/server.js",
+    "build:backend": "esbuild server.ts --bundle --platform=node --format=cjs --packages=external --alias:@dqcai/vn-lunar=./node_modules/@dqcai/vn-lunar/lib/index.mjs --outfile=dist/server.js",
     "deploy": "npm run build && wrangler deploy",
     "start": "tsx server.ts",
     "serve:static": "serve out -l 3000",

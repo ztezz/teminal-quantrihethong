@@ -1,5 +1,7 @@
 "use client";
 
+import { ImageInpaintWorkspace } from "./components/control-center/workspaces/ImageInpaintWorkspace";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 import { motion, AnimatePresence } from "motion/react";
@@ -3150,6 +3152,7 @@ export default function Home() {
                 {/* Dynamic Workspace Rendering */}
                 <div className="flex-1 overflow-hidden relative">
                   <AnimatePresence mode="wait">
+                    {activeTab === "image-editor" && <ImageInpaintWorkspace />}
                     {activeTab === "overview" &&
                       currentUser &&
                       ["admin", "root"].includes(currentUser.role) && (

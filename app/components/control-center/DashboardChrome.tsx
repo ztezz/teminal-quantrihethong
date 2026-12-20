@@ -6,6 +6,7 @@ import {
   Database,
   Folder,
   History,
+  Image as ImageIcon,
   ListTodo,
   NotebookPen,
   LayoutDashboard,
@@ -27,6 +28,7 @@ interface HeaderProps {
 }
 
 const tabTitles: Record<ActiveTab, string> = {
+  "image-editor": "Chỉnh sửa ảnh",
   overview: "Tổng Quan",
   terminal: "Terminal",
   system: "Hệ Thống",
@@ -172,6 +174,7 @@ const navigation: Array<{ tab: ActiveTab; label: string; restricted?: boolean; i
   { tab: "jobs", label: "Tác Vụ", restricted: true, icon: ListTodo },
   { tab: "logs", label: "Nhật Ký Bảo Mật", restricted: true, icon: History },
   { tab: "files", label: "Quản Lý Tệp Tin", icon: Folder },
+  { tab: "image-editor", label: "Chỉnh Sửa Ảnh", icon: ImageIcon },
   { tab: "notes", label: "Sổ Ghi Chú", icon: NotebookPen },
   { tab: "authenticator", label: "Ví 2FA", icon: ShieldCheck },
   { tab: "settings", label: "Cấu Hình", icon: Settings },

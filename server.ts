@@ -68,6 +68,7 @@ const onlyOffice = onlyOfficeDocumentServerUrl && onlyOfficePublicApiUrl && only
   ? { documentServerUrl: onlyOfficeDocumentServerUrl, publicApiUrl: onlyOfficePublicApiUrl, jwtSecret: onlyOfficeJwtSecret }
   : undefined;
 let db: SqliteDatabase;
+let imageInpaintBusy = false;
 
 // Helper: check session via persistent database
 function hasSession(token: string): boolean {
@@ -432,7 +433,7 @@ async function startServer() {
     if (!dev) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
     nextMiddleware();
   });
-  expressApp.use(express.json({ limit: '2mb' }));
+  expressApp.use((req, res, nextMiddleware) => req.path === '/api/image-inpaint' ? nextMiddleware() : express.json({ limit: '2mb' })(req, res, nextMiddleware));
 
   if (backendOnly) {
     const allowedOrigin = runtimeConfig.frontendOrigin!;
@@ -440,7 +441,29 @@ async function startServer() {
   }
 
   expressApp.use('/api', (_req, res, nextMiddleware) => { res.setHeader('Cache-Control', 'no-store'); nextMiddleware(); });
+  expressApp.use('/api/image-inpaint', (req, res, nextMiddleware) => {
+    if (!authenticated(req)) return res.status(401).json({ error: 'Unauthorized' });
+    nextMiddleware();
+  }, express.json({ limit: '8mb' }));
+
   expressApp.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
+
+  expressApp.post('/api/image-inpaint', async (req, res) => {
+    if (!authenticated(req)) return res.status(401).json({ error: 'Unauthorized' });
+    const { image, mask } = req.body || {};
+    if (typeof image !== 'string' || typeof mask !== 'string' || image.length > 6000000 || mask.length > 2000000 || !/^[A-Za-z0-9+/=]+$/.test(image) || !/^[A-Za-z0-9+/=]+$/.test(mask)) return res.status(400).json({ error: 'Ảnh hoặc vùng chọn không hợp lệ.' });
+    if (imageInpaintBusy) return res.status(429).json({ error: 'Công cụ đang xử lý ảnh khác, vui lòng thử lại.' });
+    imageInpaintBusy = true;
+    try {
+      const child = execFile('python3', [path.join(process.cwd(), 'lib/image-inpaint.py')], { timeout: 30000, maxBuffer: 24000000 }, (error, stdout) => {
+        imageInpaintBusy = false;
+        if (error) return res.status(422).json({ error: 'Không thể xử lý ảnh. Kiểm tra vùng chọn hoặc định dạng ảnh.' });
+        try { return res.json(JSON.parse(stdout)); } catch { return res.status(500).json({ error: 'Không thể đọc kết quả xử lý.' }); }
+      });
+      child.stdin?.on('error', () => {});
+      child.stdin?.end(JSON.stringify({ image, mask }));
+    } catch { imageInpaintBusy = false; return res.status(500).json({ error: 'Không thể khởi động công cụ ảnh.' }); }
+  });
 
   // Wait for database initialization
   try {

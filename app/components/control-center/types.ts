@@ -55,6 +55,7 @@ export interface LostFoundItem { id: string; name: string; entries: number; byte
 export interface TrashUsage { bytes: number; entries: number; maxBytes: number; retentionDays: number }
 
 export type ActiveTab =
+  | "image-editor"
   | "overview"
   | "terminal"
   | "logs"
