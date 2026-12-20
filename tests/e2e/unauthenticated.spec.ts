@@ -24,7 +24,7 @@ test("publishes installable app metadata", async ({ page, request }) => {
   await page.goto("/");
 
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#0f172a");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#0a0f1c");
 
   const response = await request.get("/manifest.webmanifest");
   expect(response.ok()).toBeTruthy();
