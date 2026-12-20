@@ -94,8 +94,8 @@ export function SantaSleighOverlay({
   useEffect(() => {
     if (!enabled) {
       clearFlightTimers();
-      setFlight(null);
-      return;
+      const resetTimer = window.setTimeout(() => setFlight(null), 0);
+      return () => window.clearTimeout(resetTimer);
     }
 
     disposedRef.current = false;

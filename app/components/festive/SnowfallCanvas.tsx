@@ -284,7 +284,7 @@ export function SnowfallCanvas({ enabled, intensity }: SnowfallCanvasProps) {
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let flakes: Snowflake[] = [];
-    let interactiveParticles: InteractiveParticle[] = [];
+    const interactiveParticles: InteractiveParticle[] = [];
     let snowBank: Float32Array = new Float32Array(2);
     let sparkles: SnowSparkle[] = createSnowSparkles(26);
     let rafId: number | null = null;
