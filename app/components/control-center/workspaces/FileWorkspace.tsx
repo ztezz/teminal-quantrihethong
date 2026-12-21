@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { getFileIcon } from "../FileIcon";
+import { previewKind } from "../helpers";
 import { FilePreviewModal } from "../FilePreviewModal";
 import type { ConfirmOptions, FileBookmark, UserRole } from "../types";
 
@@ -116,6 +117,7 @@ export interface FileWorkspaceActions {
   deleteFileOrFolder: (path: string) => void;
   downloadFile: (path: string) => void;
   cancelDeleteJob: () => void;
+  openInImageEditor?: (path: string) => void;
 }
 export interface FileWorkspaceProps {
   data: FileWorkspaceData;
@@ -950,10 +952,16 @@ export function FileWorkspace({ data, actions }: FileWorkspaceProps) {
                                 {currentUser?.role !== "viewer" && (
                                   <button
                                     type="button"
-                                    onClick={() => openFile(fullItemPath, true)}
+                                    onClick={() => {
+                                      if (previewKind(file.name) === "image" && actions.openInImageEditor) {
+                                        actions.openInImageEditor(fullItemPath);
+                                      } else {
+                                        void openFile(fullItemPath, true);
+                                      }
+                                    }}
                                     className="glass-btn-ghost p-1.5 rounded-lg text-[var(--ios-accent)]"
-                                    title="Sửa tệp"
-                                    aria-label={`Sửa tệp ${file.name}`}
+                                    title={previewKind(file.name) === "image" ? "Chỉnh sửa ảnh" : "Sửa tệp"}
+                                    aria-label={`${previewKind(file.name) === "image" ? "Chỉnh sửa ảnh" : "Sửa tệp"} ${file.name}`}
                                   >
                                     <Edit className="w-3.5 h-3.5" />
                                   </button>
@@ -1043,7 +1051,7 @@ export function FileWorkspace({ data, actions }: FileWorkspaceProps) {
             </table>
           </div>
         </div>
-        {viewingFile && <FilePreviewModal role={role} filePath={viewingFile} fileContent={fileContent} editorOriginal={editorOriginal} editing={isEditingFile} previewTicket={previewTicket} onContentChange={setFileContent} onEditingChange={setIsEditingFile} onSave={saveEditedFile} onReload={() => { void openFile(viewingFile); }} onConfirm={askConfirm} onClose={() => { setViewingFile(null); setFileContent(null); }} />}
+        {viewingFile && <FilePreviewModal role={role} filePath={viewingFile} fileContent={fileContent} editorOriginal={editorOriginal} editing={isEditingFile} previewTicket={previewTicket} onContentChange={setFileContent} onEditingChange={setIsEditingFile} onSave={saveEditedFile} onReload={() => { void openFile(viewingFile); }} onEditImage={actions.openInImageEditor} onConfirm={askConfirm} onClose={() => { setViewingFile(null); setFileContent(null); }} />}
       </div>
     </motion.div>
   );

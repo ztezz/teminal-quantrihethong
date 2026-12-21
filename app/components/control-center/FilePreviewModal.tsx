@@ -4,7 +4,7 @@ import { authenticatedFetch as fetch } from "@/lib/client/auth";
 
 import { useEffect, useEffectEvent, useState } from "react";
 import { createPortal } from "react-dom";
-import { AlertCircle, Download, Edit, Save, X } from "lucide-react";
+import { AlertCircle, Download, Edit, Save, Wand2, X } from "lucide-react";
 import { API_URL, previewKind } from "./helpers";
 import { getFileIcon } from "./FileIcon";
 import { CodeEditor } from "./CodeEditor";
@@ -25,6 +25,7 @@ interface FilePreviewModalProps {
   onEditingChange: (value: boolean) => void;
   onSave: () => void;
   onReload: () => void;
+  onEditImage?: (filePath: string) => void;
   onClose: () => void;
   onConfirm: (options: ConfirmOptions) => Promise<boolean>;
 }
@@ -85,7 +86,7 @@ function ImagePreview({ src, alt, fileName }: { src: string; alt: string; fileNa
   );
 }
 
-export function FilePreviewModal({ role, filePath, fileContent, editorOriginal, editing, previewTicket, onContentChange, onEditingChange, onSave, onReload, onClose, onConfirm }: FilePreviewModalProps) {
+export function FilePreviewModal({ role, filePath, fileContent, editorOriginal, editing, previewTicket, onContentChange, onEditingChange, onSave, onReload, onEditImage, onClose, onConfirm }: FilePreviewModalProps) {
   const kind = previewKind(filePath);
   const editable = kind === "text" || kind === "spreadsheet";
   const dirty = editing && fileContent !== editorOriginal;
@@ -166,6 +167,16 @@ export function FilePreviewModal({ role, filePath, fileContent, editorOriginal, 
             >
               <Edit className="h-3.5 w-3.5" />
               Chỉnh sửa
+            </button>
+          )}
+          {kind === "image" && onEditImage && (
+            <button
+              type="button"
+              onClick={() => onEditImage(filePath)}
+              className="glass-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
+            >
+              <Wand2 className="h-3.5 w-3.5" />
+              Chỉnh sửa ảnh
             </button>
           )}
           <button

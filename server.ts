@@ -69,6 +69,64 @@ const onlyOffice = onlyOfficeDocumentServerUrl && onlyOfficePublicApiUrl && only
   : undefined;
 let db: SqliteDatabase;
 let imageInpaintBusy = false;
+type ImageInpaintRuntimeStatus = {
+  available: boolean;
+  python: string | null;
+  opencvVersion: string | null;
+  numpyVersion: string | null;
+  error?: string;
+  checkedAt: number;
+};
+let cachedImageInpaintStatus: ImageInpaintRuntimeStatus | null = null;
+
+async function detectImageInpaintRuntime(forceRefresh = false): Promise<ImageInpaintRuntimeStatus> {
+  if (!forceRefresh && cachedImageInpaintStatus && Date.now() - cachedImageInpaintStatus.checkedAt < 60_000) {
+    return cachedImageInpaintStatus;
+  }
+  const configured = (process.env.PYTHON_PATH || '').trim();
+  const candidates = configured
+    ? [configured]
+    : process.platform === 'win32'
+      ? ['python', 'python3']
+      : ['python3', 'python'];
+  let lastError = 'Chưa tìm thấy Python có cài opencv-python-headless và numpy trên máy chủ.';
+  for (const candidate of candidates) {
+    try {
+      const { stdout } = await execFileAsync(
+        candidate,
+        ['-c', 'import json, cv2, numpy; print(json.dumps({"opencv": cv2.__version__, "numpy": numpy.__version__}))'],
+        { timeout: 8000, maxBuffer: 65536 }
+      );
+      const parsed = JSON.parse(stdout.trim()) as { opencv?: string; numpy?: string };
+      cachedImageInpaintStatus = {
+        available: true,
+        python: candidate,
+        opencvVersion: typeof parsed.opencv === 'string' ? parsed.opencv : null,
+        numpyVersion: typeof parsed.numpy === 'string' ? parsed.numpy : null,
+        checkedAt: Date.now(),
+      };
+      return cachedImageInpaintStatus;
+    } catch (err: any) {
+      const stderrText = typeof err?.stderr === 'string' ? err.stderr.trim() : '';
+      if (stderrText.includes('No module named')) {
+        lastError = `Python (${candidate}) chưa cài thư viện OpenCV/NumPy (cài bằng: pip install opencv-python-headless numpy).`;
+      } else if (err?.code === 'ENOENT') {
+        lastError = `Không tìm thấy lệnh Python (${candidate}) trên máy chủ.`;
+      } else if (stderrText) {
+        lastError = stderrText.slice(0, 220);
+      }
+    }
+  }
+  cachedImageInpaintStatus = {
+    available: false,
+    python: null,
+    opencvVersion: null,
+    numpyVersion: null,
+    error: lastError,
+    checkedAt: Date.now(),
+  };
+  return cachedImageInpaintStatus;
+}
 
 // Helper: check session via persistent database
 function hasSession(token: string): boolean {
@@ -444,25 +502,88 @@ async function startServer() {
   expressApp.use('/api/image-inpaint', (req, res, nextMiddleware) => {
     if (!authenticated(req)) return res.status(401).json({ error: 'Unauthorized' });
     nextMiddleware();
-  }, express.json({ limit: '8mb' }));
+  }, express.json({ limit: '16mb' }));
 
   expressApp.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
 
+  expressApp.get('/api/image-inpaint/status', async (req, res) => {
+    if (!authenticated(req)) return res.status(401).json({ error: 'Unauthorized' });
+    const status = await detectImageInpaintRuntime(req.query.refresh === '1');
+    return res.json({
+      available: status.available,
+      python: status.python,
+      opencvVersion: status.opencvVersion,
+      numpyVersion: status.numpyVersion,
+      ...(status.error ? { error: status.error } : {}),
+    });
+  });
+
   expressApp.post('/api/image-inpaint', async (req, res) => {
     if (!authenticated(req)) return res.status(401).json({ error: 'Unauthorized' });
-    const { image, mask } = req.body || {};
-    if (typeof image !== 'string' || typeof mask !== 'string' || image.length > 6000000 || mask.length > 2000000 || !/^[A-Za-z0-9+/=]+$/.test(image) || !/^[A-Za-z0-9+/=]+$/.test(mask)) return res.status(400).json({ error: 'Ảnh hoặc vùng chọn không hợp lệ.' });
+    const { image, mask, method = 'telea', radius = 5, dilate = 2 } = req.body || {};
+    if (
+      typeof image !== 'string' ||
+      typeof mask !== 'string' ||
+      image.length === 0 ||
+      mask.length === 0 ||
+      image.length > 12_000_000 ||
+      mask.length > 3_000_000 ||
+      !/^[A-Za-z0-9+/=]+$/.test(image) ||
+      !/^[A-Za-z0-9+/=]+$/.test(mask)
+    ) {
+      return res.status(400).json({ error: 'Ảnh hoặc vùng chọn không hợp lệ hoặc vượt giới hạn kích thước.' });
+    }
+    if (method !== 'telea' && method !== 'ns') {
+      return res.status(400).json({ error: 'Thuật toán xử lý không hợp lệ (chỉ hỗ trợ telea hoặc ns).' });
+    }
+    const parsedRadius = Number(radius);
+    const parsedDilate = Number(dilate);
+    if (!Number.isInteger(parsedRadius) || parsedRadius < 1 || parsedRadius > 30) {
+      return res.status(400).json({ error: 'Bán kính nội suy phải từ 1 đến 30.' });
+    }
+    if (!Number.isInteger(parsedDilate) || parsedDilate < 0 || parsedDilate > 12) {
+      return res.status(400).json({ error: 'Độ mở rộng viền phải từ 0 đến 12.' });
+    }
+    const runtime = await detectImageInpaintRuntime();
+    if (!runtime.available || !runtime.python) {
+      return res.status(503).json({ error: runtime.error || 'OpenCV chưa sẵn sàng trên máy chủ.' });
+    }
     if (imageInpaintBusy) return res.status(429).json({ error: 'Công cụ đang xử lý ảnh khác, vui lòng thử lại.' });
     imageInpaintBusy = true;
     try {
-      const child = execFile('python3', [path.join(process.cwd(), 'lib/image-inpaint.py')], { timeout: 30000, maxBuffer: 24000000 }, (error, stdout) => {
-        imageInpaintBusy = false;
-        if (error) return res.status(422).json({ error: 'Không thể xử lý ảnh. Kiểm tra vùng chọn hoặc định dạng ảnh.' });
-        try { return res.json(JSON.parse(stdout)); } catch { return res.status(500).json({ error: 'Không thể đọc kết quả xử lý.' }); }
-      });
+      const child = execFile(
+        runtime.python,
+        [path.join(process.cwd(), 'lib/image-inpaint.py')],
+        { timeout: 30000, maxBuffer: 32_000_000 },
+        (error, stdout, stderr) => {
+          imageInpaintBusy = false;
+          if (error) {
+            let detail = 'Không thể xử lý ảnh. Kiểm tra vùng chọn hoặc định dạng ảnh.';
+            if (typeof stderr === 'string' && stderr.trim()) {
+              try {
+                const parsedErr = JSON.parse(stderr.trim()) as { error?: string };
+                if (parsedErr.error) detail = parsedErr.error;
+              } catch {
+                if ((error as NodeJS.ErrnoException & { killed?: boolean }).killed) {
+                  detail = 'Quá thời gian xử lý ảnh (30 giây). Hãy thu nhỏ ảnh hoặc vùng chọn.';
+                }
+              }
+            }
+            return res.status(422).json({ error: detail });
+          }
+          try {
+            return res.json(JSON.parse(stdout));
+          } catch {
+            return res.status(500).json({ error: 'Không thể đọc kết quả xử lý.' });
+          }
+        }
+      );
       child.stdin?.on('error', () => {});
-      child.stdin?.end(JSON.stringify({ image, mask }));
-    } catch { imageInpaintBusy = false; return res.status(500).json({ error: 'Không thể khởi động công cụ ảnh.' }); }
+      child.stdin?.end(JSON.stringify({ image, mask, method, radius: parsedRadius, dilate: parsedDilate }));
+    } catch {
+      imageInpaintBusy = false;
+      return res.status(500).json({ error: 'Không thể khởi động công cụ ảnh.' });
+    }
   });
 
   // Wait for database initialization

@@ -361,6 +361,7 @@ export default function Home() {
   const [currentPath, setCurrentPath] = useState<string>("");
   const [parentPath, setParentPath] = useState<string>("");
   const [viewingFile, setViewingFile] = useState<string | null>(null);
+  const [pendingImageEditorPath, setPendingImageEditorPath] = useState<string | null>(null);
   const [fileContent, setFileContent] = useState<string | null>(null);
   const [fileMtime, setFileMtime] = useState<string | null>(null);
   const [isEditingFile, setIsEditingFile] = useState<boolean>(false);
@@ -3152,7 +3153,18 @@ export default function Home() {
                 {/* Dynamic Workspace Rendering */}
                 <div className="flex-1 overflow-hidden relative">
                   <AnimatePresence mode="wait">
-                    {activeTab === "image-editor" && <ImageInpaintWorkspace />}
+                    {activeTab === "image-editor" && (
+                      <ImageInpaintWorkspace
+                        role={currentUser?.role}
+                        currentFileDir={currentPath}
+                        pendingFilePath={pendingImageEditorPath}
+                        onConsumedPendingFile={() => setPendingImageEditorPath(null)}
+                        onFileSaved={(_savedPath, dirPath) => {
+                          if (dirPath === currentPath) void loadFiles(currentPath, null, "none");
+                        }}
+                        notify={notify}
+                      />
+                    )}
                     {activeTab === "overview" &&
                       currentUser &&
                       ["admin", "root"].includes(currentUser.role) && (
@@ -3452,6 +3464,12 @@ export default function Home() {
                           deleteFileOrFolder,
                           downloadFile,
                           cancelDeleteJob,
+                          openInImageEditor: (filePath: string) => {
+                            setViewingFile(null);
+                            setFileContent(null);
+                            setPendingImageEditorPath(filePath);
+                            setActiveTab("image-editor");
+                          },
                         }}
                       />
                     )}
