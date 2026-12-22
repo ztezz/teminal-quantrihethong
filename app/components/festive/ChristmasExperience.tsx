@@ -729,7 +729,7 @@ export function ChristmasExperience() {
             intensity={prefs.snowIntensity}
           />
           <SantaSleighOverlay
-            enabled={prefs.snowEnabled}
+            enabled={prefs.sleighEnabled}
             sfxVolume={prefs.volume}
           />
         </>
@@ -1083,24 +1083,46 @@ export function ChristmasExperience() {
                   <span>Gọi bao lì xì bay qua</span>
                 </button>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!prefs.snowEnabled) {
-                      updatePrefs({ snowEnabled: true });
-                      window.setTimeout(() => {
+                <div className="mt-3 border-t border-white/10 pt-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                      <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                      Tuần lộc chạy qua lại
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updatePrefs({ sleighEnabled: !prefs.sleighEnabled })
+                      }
+                      aria-pressed={prefs.sleighEnabled}
+                      className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold cursor-pointer ${
+                        prefs.sleighEnabled
+                          ? "border-amber-400/45 bg-amber-400/15 text-amber-200"
+                          : "border-white/10 bg-white/5 text-slate-400"
+                      }`}
+                    >
+                      {prefs.sleighEnabled ? "Đang bật" : "Đang tắt"}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!prefs.sleighEnabled) {
+                        updatePrefs({ sleighEnabled: true });
+                        window.setTimeout(() => {
+                          window.dispatchEvent(new CustomEvent(SUMMON_SANTA_EVENT));
+                        }, 80);
+                      } else {
                         window.dispatchEvent(new CustomEvent(SUMMON_SANTA_EVENT));
-                      }, 80);
-                    } else {
-                      window.dispatchEvent(new CustomEvent(SUMMON_SANTA_EVENT));
-                    }
-                    setExpanded(false);
-                  }}
-                  className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-400/12 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200 transition hover:border-amber-300/55 hover:bg-amber-400/20 hover:text-amber-100 cursor-pointer"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-                  <span>Gọi ông già Noel bay qua</span>
-                </button>
+                      }
+                      setExpanded(false);
+                    }}
+                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-400/12 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200 transition hover:border-amber-300/55 hover:bg-amber-400/20 hover:text-amber-100 cursor-pointer"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                    <span>Gọi ông già Noel bay qua</span>
+                  </button>
+                </div>
               )}
             </div>
           </section>

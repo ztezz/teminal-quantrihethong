@@ -11,6 +11,7 @@ export type FestiveTrackId =
 export interface FestivePreferences {
   snowEnabled: boolean;
   snowIntensity: SnowIntensity;
+  sleighEnabled: boolean;
   musicEnabled: boolean;
   shuffleEnabled: boolean;
   volume: number;
@@ -33,6 +34,7 @@ const VALID_TRACKS = new Set<FestiveTrackId>([
 export const DEFAULT_FESTIVE_PREFERENCES: FestivePreferences = Object.freeze({
   snowEnabled: true,
   snowIntensity: "normal",
+  sleighEnabled: true,
   musicEnabled: true,
   shuffleEnabled: true,
   volume: 0.36,
@@ -61,6 +63,10 @@ function parsePreferences(raw: string | null): FestivePreferences {
       snowIntensity: VALID_INTENSITIES.has(parsed.snowIntensity as SnowIntensity)
         ? (parsed.snowIntensity as SnowIntensity)
         : DEFAULT_FESTIVE_PREFERENCES.snowIntensity,
+      sleighEnabled:
+        typeof parsed.sleighEnabled === "boolean"
+          ? parsed.sleighEnabled
+          : DEFAULT_FESTIVE_PREFERENCES.sleighEnabled,
       musicEnabled:
         typeof parsed.musicEnabled === "boolean"
           ? parsed.musicEnabled
@@ -113,6 +119,10 @@ export function saveFestivePreferences(
     snowIntensity: VALID_INTENSITIES.has(changes.snowIntensity as SnowIntensity)
       ? (changes.snowIntensity as SnowIntensity)
       : current.snowIntensity,
+    sleighEnabled:
+      typeof changes.sleighEnabled === "boolean"
+        ? changes.sleighEnabled
+        : current.sleighEnabled,
     musicEnabled:
       typeof changes.musicEnabled === "boolean"
         ? changes.musicEnabled

@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Smartphone,
   Snowflake,
+  Sparkles,
   Sun,
   Unlock,
   X,
@@ -674,6 +675,13 @@ export function SettingsWorkspace({ data, actions }: SettingsWorkspaceProps) {
                 <span><span className="block font-semibold text-[var(--text-primary)]">Hiệu ứng lễ hội</span><span className="mt-1 block text-[11px] text-[var(--text-muted)]">Hiển thị tuyết rơi (Noel) hoặc pháo hoa &amp; hoa xuân (Năm Mới)</span></span>
               </span>
               <input type="checkbox" checked={festivePreferences.snowEnabled} onChange={(event) => updateFestivePreferences({ snowEnabled: event.target.checked })} className="accent-[var(--ios-accent)]" />
+            </label>
+            <label className="glass-nested flex items-center justify-between gap-4 rounded-xl px-4 py-3 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--glass-nested-hover)]">
+              <span className="flex items-start gap-2.5">
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ios-warning)]" />
+                <span><span className="block font-semibold text-[var(--text-primary)]">Tuần lộc chạy qua lại</span><span className="mt-1 block text-[11px] text-[var(--text-muted)]">Hiển thị ông già Noel và đàn tuần lộc kéo xe bay qua màn hình (Noel)</span></span>
+              </span>
+              <input type="checkbox" checked={festivePreferences.sleighEnabled} onChange={(event) => updateFestivePreferences({ sleighEnabled: event.target.checked })} className="accent-[var(--ios-warning)]" />
             </label>
             <label className="glass-nested flex items-center justify-between gap-4 rounded-xl px-4 py-3 text-xs text-[var(--text-secondary)] transition-colors hover:bg-[var(--glass-nested-hover)]">
               <span className="flex items-start gap-2.5">
