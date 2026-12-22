@@ -2586,14 +2586,18 @@ export default function Home() {
       if (!isMounted || !terminalRef.current) return;
       terminalElement = terminalRef.current;
 
-      // Create new terminal instance
+      // Create new terminal instance with transparent canvas for frosted-glass gradient viewport
       term = new Terminal({
         cursorBlink: true,
         cursorStyle: "block",
         fontFamily: '"JetBrains Mono", "Fira Code", Courier, monospace',
         fontSize: fontSizeRef.current,
         lineHeight: 1.25,
-        theme: getTerminalColors(themeRef.current),
+        allowTransparency: true,
+        theme: {
+          ...getTerminalColors(themeRef.current),
+          background: "rgba(0, 0, 0, 0)",
+        },
         scrollback: 5000,
         allowProposedApi: true,
       });
@@ -2810,7 +2814,10 @@ export default function Home() {
     let fitTimer: number | undefined;
     if (xtermInstance.current) {
       xtermInstance.current.options.fontSize = fontSize;
-      xtermInstance.current.options.theme = getTerminalColors(theme);
+      xtermInstance.current.options.theme = {
+        ...getTerminalColors(theme),
+        background: "rgba(0, 0, 0, 0)",
+      };
       fitTimer = window.setTimeout(() => {
         fitAddonRef.current?.fit();
         if (socketInstance.current?.connected && xtermInstance.current) {

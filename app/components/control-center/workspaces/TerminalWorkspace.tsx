@@ -188,11 +188,11 @@ export function TerminalWorkspace({
           </div>
         </div>
 
-        {/* xterm.js Viewport (preserves configured terminal theme & ANSI legibility) */}
-        <div className="flex-1 min-h-0 bg-[#070b12] overflow-hidden relative p-2 sm:p-4">
+        {/* xterm.js Frosted-Glass Gradient Viewport (preserves configured terminal theme & ANSI legibility) */}
+        <div className="terminal-glass-viewport flex-1 min-h-0 overflow-hidden relative p-2 sm:p-4">
           <div
             ref={terminalRef}
-            className="w-full h-full [&_.xterm-viewport]:!overflow-y-auto"
+            className="relative z-[1] w-full h-full [&_.xterm-viewport]:!overflow-y-auto"
             title="Chuột phải: sao chép vùng chọn hoặc dán | Ctrl+Shift+C / Ctrl+Shift+V"
           />
         </div>
