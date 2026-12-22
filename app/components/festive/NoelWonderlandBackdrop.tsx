@@ -77,6 +77,53 @@ export function NoelRibbonBanner({ className = "" }: { className?: string }) {
   );
 }
 
+function NoelRiggedCornerGarland({ side }: { side: "left" | "right" }) {
+  const phase = side === "right" ? " is-phase-b" : "";
+  return (
+    <div className={`noel-viewport-garland is-${side}`}>
+      <div className="noel-corner-sway-wrap">
+        {/* Layer 1: Hanging Golden Bell (independent pendulum swing) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/noel/share-corner-charm-bell.webp"
+          alt=""
+          draggable={false}
+          className={`noel-corner-layer is-charm-bell${phase}`}
+        />
+        {/* Layer 2: Hanging Red Bauble (independent pendulum swing) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/noel/share-corner-charm-bauble-red.webp"
+          alt=""
+          draggable={false}
+          className={`noel-corner-layer is-charm-bauble-red${phase}`}
+        />
+        {/* Layer 3: Hanging Green Bauble (independent pendulum swing) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/noel/share-corner-charm-bauble-green.webp"
+          alt=""
+          draggable={false}
+          className={`noel-corner-layer is-charm-bauble-green${phase}`}
+        />
+        {/* Layer 4: Main Lush Pine Corner Branch (overlays hanging cord roots cleanly) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/noel/share-corner-garland.webp"
+          alt=""
+          draggable={false}
+          className="noel-corner-layer is-branch"
+        />
+        {/* Warm twinkling fairy-light glints nestled along the pine needles */}
+        <span className={`noel-garland-glint is-s1${phase}`} />
+        <span className={`noel-garland-glint is-s2${phase}`} />
+        <span className={`noel-garland-glint is-s3${phase}`} />
+        <span className={`noel-garland-glint is-s4${phase}`} />
+      </div>
+    </div>
+  );
+}
+
 export function NoelWonderlandBackdrop({ variant }: { variant: "share" | "vault" }) {
   return (
     <div className={`noel-wonderland is-${variant}`} aria-hidden="true">
@@ -86,11 +133,11 @@ export function NoelWonderlandBackdrop({ variant }: { variant: "share" | "vault"
       {/* Undulating Northern Lights / Aurora Borealis curtains across the upper sky */}
       <NoelAuroraBorealis variant={variant} />
 
-      {/* Top viewport pine garlands for /share (matching truyen file.png) */}
+      {/* Top viewport rigged animated pine garlands for /share */}
       {variant === "share" && (
         <>
-          <span className="noel-viewport-garland is-left" />
-          <span className="noel-viewport-garland is-right" />
+          <NoelRiggedCornerGarland side="left" />
+          <NoelRiggedCornerGarland side="right" />
           <span className="noel-viewport-top-bridge is-left" />
           <span className="noel-viewport-top-bridge is-right" />
         </>

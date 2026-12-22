@@ -29,26 +29,63 @@ export function NoelLoginBackdrop() {
  * - Top-left & top-right lush evergreen pine garlands with pinecones, holly berries, snow caps & hanging gold ornaments
  * - Flying Santa Claus sleigh & two leaping reindeer with golden stardust trail, soft cloud & "Ho Ho Ho!" speech bubble
  */
+function NoelRiggedLoginGarland({ side }: { side: "left" | "right" }) {
+  const phase = side === "right" ? " is-phase-b" : "";
+  return (
+    <div className={`noel-login-garland is-${side}`}>
+      <div className="noel-login-garland-sway">
+        {/* Layer 1: Hanging Gold Bauble (independent pendulum swing) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/noel/login-garland-bauble.webp"
+          alt=""
+          draggable={false}
+          className={`noel-login-garland-layer is-bauble${phase}`}
+        />
+        {/* Layer 2: Hanging Top Gold Star (independent pendulum swing) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/noel/login-garland-star-top.webp"
+          alt=""
+          draggable={false}
+          className={`noel-login-garland-layer is-star-top${phase}`}
+        />
+        {/* Layer 3: Hanging Bottom Gold Star (left corner only; right corner masks below 54% for Santa sleigh) */}
+        {side === "left" && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src="/festive/noel/login-garland-star-bottom.webp"
+            alt=""
+            draggable={false}
+            className="noel-login-garland-layer is-star-bottom"
+          />
+        )}
+        {/* Layer 4: Pine Garland Branch + Snow Cap (overlays string roots seamlessly) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/noel/login-garland-branch.webp"
+          alt=""
+          draggable={false}
+          className="noel-login-garland-layer is-branch"
+        />
+        {/* Warm fairy-light twinkle glints nestled in the pine needles */}
+        <span className={`noel-garland-glint is-g1${phase}`} />
+        <span className={`noel-garland-glint is-g2${phase}`} />
+        <span className={`noel-garland-glint is-g3${phase}`} />
+        {side === "left" && <span className="noel-garland-glint is-g4" />}
+      </div>
+    </div>
+  );
+}
+
 export function NoelLoginCardDecor() {
   return (
     <div className="noel-login-card-decor" aria-hidden="true">
-      {/* Top-Left Corner Pine Garland + Snow Cap + Hanging Gold Bauble & Stars */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/festive/noel/login-corner-garland.webp"
-        alt=""
-        draggable={false}
-        className="noel-login-garland is-left"
-      />
+      {/* Top-Left Corner Pine Garland + Snow Cap + Independently Swinging Gold Bauble & Stars */}
+      <NoelRiggedLoginGarland side="left" />
 
-      {/* Top-Right Corner Pine Garland + Snow Cap + Hanging Gold Bauble */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/festive/noel/login-corner-garland.webp"
-        alt=""
-        draggable={false}
-        className="noel-login-garland is-right"
-      />
+      {/* Top-Right Corner Pine Garland + Snow Cap + Independently Swinging Gold Bauble & Star */}
+      <NoelRiggedLoginGarland side="right" />
 
       {/* Flying Santa Sleigh + Two Reindeer + Golden Stardust Trail + "Ho Ho Ho!" Bubble */}
       <div className="noel-login-sleigh-scene">

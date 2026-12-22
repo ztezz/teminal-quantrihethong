@@ -3200,20 +3200,46 @@ html[data-festive-theme="christmas"] .noel-topbar-garland.is-left {
   left: -2px;
   transform: scaleY(0.54);
   transform-origin: left top;
+  will-change: transform;
+  animation: noel-topbar-garland-sway-l 6.4s ease-in-out infinite;
 }
 
 html[data-festive-theme="christmas"] .noel-topbar-garland.is-right {
   right: -2px;
   transform: scaleX(-1) scaleY(0.54);
   transform-origin: center top;
+  will-change: transform;
+  animation: noel-topbar-garland-sway-r 6.9s ease-in-out -1.8s infinite;
 }
 
 html[data-ui-theme="light"][data-festive-theme="christmas"] .noel-topbar-garland.is-left {
   transform: scaleY(0.66);
+  animation-name: noel-topbar-garland-sway-l-light;
 }
 
 html[data-ui-theme="light"][data-festive-theme="christmas"] .noel-topbar-garland.is-right {
   transform: scaleX(-1) scaleY(0.66);
+  animation-name: noel-topbar-garland-sway-r-light;
+}
+
+@keyframes noel-topbar-garland-sway-l {
+  0%, 100% { transform: scaleY(0.54) rotate(-0.7deg); }
+  50% { transform: scaleY(0.54) rotate(1.15deg); }
+}
+
+@keyframes noel-topbar-garland-sway-r {
+  0%, 100% { transform: scaleX(-1) scaleY(0.54) rotate(-0.65deg); }
+  50% { transform: scaleX(-1) scaleY(0.54) rotate(0.95deg); }
+}
+
+@keyframes noel-topbar-garland-sway-l-light {
+  0%, 100% { transform: scaleY(0.66) rotate(-0.7deg); }
+  50% { transform: scaleY(0.66) rotate(1.15deg); }
+}
+
+@keyframes noel-topbar-garland-sway-r-light {
+  0%, 100% { transform: scaleX(-1) scaleY(0.66) rotate(-0.65deg); }
+  50% { transform: scaleX(-1) scaleY(0.66) rotate(0.95deg); }
 }
 
 html[data-festive-theme="christmas"] .noel-topbar-village-slot {
@@ -4653,14 +4679,20 @@ html[data-festive-theme="christmas"] .noel-wonderland.is-vault .noel-anim-gifts-
   width: 56%;
 }
 
+/* Top-Left & Top-Right Rigged Pine Corner Garlands (520x454 shared canvas) */
 html[data-festive-theme="christmas"] .noel-viewport-garland {
   position: absolute;
   top: -8px;
   width: clamp(235px, 26vw, 420px);
   aspect-ratio: 520 / 454;
-  background: url("/festive/noel/share-corner-garland.webp") left top / contain no-repeat;
   z-index: 4;
+  overflow: visible;
+  pointer-events: none;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.44));
+}
+
+html[data-ui-theme="light"][data-festive-theme="christmas"] .noel-viewport-garland {
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.22));
 }
 
 html[data-festive-theme="christmas"] .noel-viewport-garland.is-left {
@@ -4672,6 +4704,113 @@ html[data-festive-theme="christmas"] .noel-viewport-garland.is-right {
   transform: scaleX(-1);
 }
 
+/* Whole-branch gentle winter breeze sway anchored at the top-outer corner */
+html[data-festive-theme="christmas"] .noel-corner-sway-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 4% 10%;
+  will-change: transform;
+  animation: noel-share-branch-sway 6.1s ease-in-out infinite;
+}
+
+html[data-festive-theme="christmas"] .noel-viewport-garland.is-right .noel-corner-sway-wrap {
+  animation-duration: 6.7s;
+  animation-delay: -2.4s;
+}
+
+html[data-festive-theme="christmas"] .noel-corner-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+
+html[data-festive-theme="christmas"] .noel-corner-layer.is-branch {
+  z-index: 2;
+}
+
+/* Hanging Golden Bell (pivot at 42.31% 32.60%) */
+html[data-festive-theme="christmas"] .noel-corner-layer.is-charm-bell {
+  z-index: 1;
+  transform-origin: 42.31% 32.60%;
+  animation: noel-share-charm-swing-a 4.4s ease-in-out -0.5s infinite;
+}
+
+html[data-festive-theme="christmas"] .noel-corner-layer.is-charm-bell.is-phase-b {
+  animation-duration: 4.8s;
+  animation-delay: -2.3s;
+}
+
+/* Hanging Red Bauble (pivot at 67.31% 30.40%) */
+html[data-festive-theme="christmas"] .noel-corner-layer.is-charm-bauble-red {
+  z-index: 1;
+  transform-origin: 67.31% 30.40%;
+  animation: noel-share-charm-swing-b 3.9s ease-in-out -1.2s infinite;
+}
+
+html[data-festive-theme="christmas"] .noel-corner-layer.is-charm-bauble-red.is-phase-b {
+  animation-duration: 4.3s;
+  animation-delay: -3.0s;
+}
+
+/* Hanging Green Bauble (pivot at 87.50% 30.40%) */
+html[data-festive-theme="christmas"] .noel-corner-layer.is-charm-bauble-green {
+  z-index: 1;
+  transform-origin: 87.50% 30.40%;
+  animation: noel-share-charm-swing-a 3.5s ease-in-out -2.1s infinite;
+}
+
+html[data-festive-theme="christmas"] .noel-corner-layer.is-charm-bauble-green.is-phase-b {
+  animation-duration: 3.9s;
+  animation-delay: -0.9s;
+}
+
+/* Warm fairy-light twinkle glints on pine garlands (shared by /share and /login) */
+html[data-festive-theme="christmas"] .noel-garland-glint {
+  position: absolute;
+  z-index: 3;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, #fffbeb 0%, #fde68a 42%, rgba(251, 191, 36, 0.25) 72%, transparent 100%);
+  box-shadow: 0 0 10px 2px rgba(253, 224, 71, 0.65);
+  will-change: transform, opacity;
+  animation: noel-garland-glint-twinkle 3.2s ease-in-out infinite;
+}
+
+html[data-festive-theme="christmas"] .noel-garland-glint.is-s1 { left: 16%; top: 22%; animation-delay: -0.4s; }
+html[data-festive-theme="christmas"] .noel-garland-glint.is-s2 { left: 37%; top: 18%; animation-delay: -1.5s; width: 9px; height: 9px; }
+html[data-festive-theme="christmas"] .noel-garland-glint.is-s3 { left: 64%; top: 20%; animation-delay: -2.4s; width: 8px; height: 8px; }
+html[data-festive-theme="christmas"] .noel-garland-glint.is-s4 { left: 18%; top: 56%; animation-delay: -0.9s; width: 8px; height: 8px; }
+html[data-festive-theme="christmas"] .noel-garland-glint.is-phase-b { animation-duration: 3.7s; }
+
+@keyframes noel-share-branch-sway {
+  0%, 100% { transform: rotate(-1.35deg); }
+  50% { transform: rotate(1.75deg); }
+}
+
+@keyframes noel-share-charm-swing-a {
+  0%, 100% { transform: rotate(-6.8deg); }
+  50% { transform: rotate(7.2deg); }
+}
+
+@keyframes noel-share-charm-swing-b {
+  0%, 100% { transform: rotate(7.4deg); }
+  50% { transform: rotate(-6.6deg); }
+}
+
+@keyframes noel-garland-glint-twinkle {
+  0%, 100% { opacity: 0.32; transform: scale(0.72); }
+  50% { opacity: 1; transform: scale(1.24); }
+}
+
 /* Slender pine-and-fairy-light bridge extending from corner garlands toward the top-center ribbon */
 html[data-festive-theme="christmas"] .noel-viewport-top-bridge {
   position: absolute;
@@ -4681,6 +4820,7 @@ html[data-festive-theme="christmas"] .noel-viewport-top-bridge {
   background: url("/festive/noel/garland-header-left-dark.webp") right top / 115% auto no-repeat;
   opacity: 0.92;
   z-index: 3;
+  will-change: transform;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 84%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 84%, transparent 100%);
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
@@ -4688,11 +4828,25 @@ html[data-festive-theme="christmas"] .noel-viewport-top-bridge {
 
 html[data-festive-theme="christmas"] .noel-viewport-top-bridge.is-left {
   left: clamp(160px, 19vw, 310px);
+  transform-origin: left top;
+  animation: noel-bridge-sway-l 6.5s ease-in-out -0.6s infinite;
 }
 
 html[data-festive-theme="christmas"] .noel-viewport-top-bridge.is-right {
   right: clamp(160px, 19vw, 310px);
   transform: scaleX(-1);
+  transform-origin: center top;
+  animation: noel-bridge-sway-r 7.1s ease-in-out -2.2s infinite;
+}
+
+@keyframes noel-bridge-sway-l {
+  0%, 100% { transform: rotate(-0.55deg); }
+  50% { transform: rotate(0.85deg); }
+}
+
+@keyframes noel-bridge-sway-r {
+  0%, 100% { transform: scaleX(-1) rotate(-0.55deg); }
+  50% { transform: scaleX(-1) rotate(0.85deg); }
 }
 
 html[data-festive-theme="christmas"] .noel-wonderland-left {
@@ -5075,7 +5229,12 @@ html[data-reduce-animation="true"] .noel-anim-gifts-tree,
 html[data-reduce-animation="true"] .noel-reindeer-body-wrap,
 html[data-reduce-animation="true"] .noel-snowman-body-wrap,
 html[data-reduce-animation="true"] .noel-rig-part,
-html[data-reduce-animation="true"] .noel-tree-star-aura {
+html[data-reduce-animation="true"] .noel-tree-star-aura,
+html[data-reduce-animation="true"] .noel-corner-sway-wrap,
+html[data-reduce-animation="true"] .noel-corner-layer,
+html[data-reduce-animation="true"] .noel-viewport-top-bridge,
+html[data-reduce-animation="true"] .noel-topbar-garland,
+html[data-reduce-animation="true"] .noel-garland-glint {
   animation: none !important;
 }
 
@@ -5086,7 +5245,12 @@ html[data-reduce-animation="true"] .noel-tree-star-aura {
   html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-reindeer-body-wrap,
   html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-snowman-body-wrap,
   html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-rig-part,
-  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-tree-star-aura {
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-tree-star-aura,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-corner-sway-wrap,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-corner-layer,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-viewport-top-bridge,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-topbar-garland,
+  html:not([data-reduce-animation="false"]):not([data-festive-snow="on"])[data-festive-theme="christmas"] .noel-garland-glint {
     animation: none !important;
   }
 }
@@ -7117,8 +7281,10 @@ html[data-festive-theme="christmas"] .noel-login-garland {
   position: absolute;
   top: -24px;
   width: clamp(230px, 33%, 326px);
-  height: auto;
+  aspect-ratio: 780 / 506;
   user-select: none;
+  pointer-events: none;
+  overflow: visible;
   filter: drop-shadow(0 8px 16px rgba(2, 8, 22, 0.56));
 }
 
@@ -7135,6 +7301,89 @@ html[data-festive-theme="christmas"] .noel-login-garland.is-right {
 
 html[data-ui-theme="light"][data-festive-theme="christmas"] .noel-login-garland {
   filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.2));
+}
+
+/* Inner sway wrapper so scaleX(-1) on .is-right mirrors in-place cleanly */
+html[data-festive-theme="christmas"] .noel-login-garland-sway {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 6% 8%;
+  will-change: transform;
+  animation: noel-login-garland-sway 6.2s ease-in-out infinite;
+}
+
+html[data-festive-theme="christmas"] .noel-login-garland.is-right .noel-login-garland-sway {
+  animation-duration: 6.8s;
+  animation-delay: -1.9s;
+}
+
+html[data-festive-theme="christmas"] .noel-login-garland-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+
+html[data-festive-theme="christmas"] .noel-login-garland-layer.is-branch {
+  z-index: 2;
+}
+
+/* Hanging Gold Bauble (pivot at 56.35% 19.37%) */
+html[data-festive-theme="christmas"] .noel-login-garland-layer.is-bauble {
+  z-index: 1;
+  transform-origin: 56.35% 19.37%;
+  animation: noel-login-ornament-swing-a 4.1s ease-in-out -0.4s infinite;
+}
+
+html[data-festive-theme="christmas"] .noel-login-garland-layer.is-bauble.is-phase-b {
+  animation-duration: 4.5s;
+  animation-delay: -2.1s;
+}
+
+/* Hanging Top Gold Star (pivot at 65.26% 15.02%) */
+html[data-festive-theme="christmas"] .noel-login-garland-layer.is-star-top {
+  z-index: 1;
+  transform-origin: 65.26% 15.02%;
+  animation: noel-login-ornament-swing-b 3.4s ease-in-out -1.3s infinite;
+}
+
+html[data-festive-theme="christmas"] .noel-login-garland-layer.is-star-top.is-phase-b {
+  animation-duration: 3.8s;
+  animation-delay: -2.9s;
+}
+
+/* Hanging Bottom-Left Gold Star (pivot at 7.12% 86.76%) */
+html[data-festive-theme="christmas"] .noel-login-garland-layer.is-star-bottom {
+  z-index: 1;
+  transform-origin: 7.12% 86.76%;
+  animation: noel-login-ornament-swing-b 3.7s ease-in-out -0.8s infinite;
+}
+
+/* Fairy-light glints for Login Corner Pine Garlands */
+html[data-festive-theme="christmas"] .noel-garland-glint.is-g1 { left: 16%; top: 10%; animation-delay: -0.3s; width: 8px; height: 8px; }
+html[data-festive-theme="christmas"] .noel-garland-glint.is-g2 { left: 37%; top: 12%; animation-delay: -1.6s; width: 9px; height: 9px; }
+html[data-festive-theme="christmas"] .noel-garland-glint.is-g3 { left: 53%; top: 13%; animation-delay: -2.5s; width: 7px; height: 7px; }
+html[data-festive-theme="christmas"] .noel-garland-glint.is-g4 { left: 9%; top: 53%; animation-delay: -1.1s; width: 7px; height: 7px; }
+
+@keyframes noel-login-garland-sway {
+  0%, 100% { transform: rotate(-0.85deg); }
+  50% { transform: rotate(1.35deg); }
+}
+
+@keyframes noel-login-ornament-swing-a {
+  0%, 100% { transform: rotate(-6.4deg); }
+  50% { transform: rotate(6.8deg); }
+}
+
+@keyframes noel-login-ornament-swing-b {
+  0%, 100% { transform: rotate(7.6deg); }
+  50% { transform: rotate(-7.0deg); }
 }
 
 /* Flying Santa Sleigh + Two Leaping Reindeer overhanging Top-Right of Card */
@@ -7885,7 +8134,10 @@ html[data-festive-theme="christmas"] .noel-login-greeting-tree {
   html:not([data-reduce-animation="false"]) .noel-login-hohoho,
   html:not([data-reduce-animation="false"]) .noel-login-stardust-flow,
   html:not([data-reduce-animation="false"]) .noel-login-mote,
-  html:not([data-reduce-animation="false"]) .noel-login-terminal-sprig {
+  html:not([data-reduce-animation="false"]) .noel-login-terminal-sprig,
+  html:not([data-reduce-animation="false"]) .noel-login-garland-sway,
+  html:not([data-reduce-animation="false"]) .noel-login-garland-layer,
+  html:not([data-reduce-animation="false"]) .noel-garland-glint {
     animation: none !important;
   }
 }
@@ -7896,7 +8148,10 @@ html[data-reduce-animation="true"] .noel-login-deer,
 html[data-reduce-animation="true"] .noel-login-hohoho,
 html[data-reduce-animation="true"] .noel-login-stardust-flow,
 html[data-reduce-animation="true"] .noel-login-mote,
-html[data-reduce-animation="true"] .noel-login-terminal-sprig {
+html[data-reduce-animation="true"] .noel-login-terminal-sprig,
+html[data-reduce-animation="true"] .noel-login-garland-sway,
+html[data-reduce-animation="true"] .noel-login-garland-layer,
+html[data-reduce-animation="true"] .noel-garland-glint {
   animation: none !important;
 }
 
