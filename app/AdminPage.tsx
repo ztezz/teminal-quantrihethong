@@ -2597,6 +2597,7 @@ export default function Home() {
         theme: {
           ...getTerminalColors(themeRef.current),
           background: "rgba(0, 0, 0, 0)",
+          brightBlack: "#94a3b8",
         },
         scrollback: 5000,
         allowProposedApi: true,
@@ -2817,6 +2818,7 @@ export default function Home() {
       xtermInstance.current.options.theme = {
         ...getTerminalColors(theme),
         background: "rgba(0, 0, 0, 0)",
+        brightBlack: "#94a3b8",
       };
       fitTimer = window.setTimeout(() => {
         fitAddonRef.current?.fit();
