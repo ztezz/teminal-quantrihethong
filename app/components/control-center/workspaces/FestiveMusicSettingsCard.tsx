@@ -426,12 +426,12 @@ export function FestiveMusicSettingsCard() {
       </div>
 
       {/* Site-wide festive theme selector */}
-      <div className="rounded-xl border border-white/10 bg-black/40 p-4 space-y-3">
+      <div className="glass-nested rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-white">
+          <p className="text-xs font-semibold text-[var(--text-primary)]">
             Chủ đề lễ hội hiển thị trên toàn trang web
           </p>
-          <span className="font-mono text-[10px] text-slate-500">
+          <span className="font-mono text-[10px] text-[var(--text-muted)]">
             Áp dụng cho trang đăng nhập, dashboard &amp; /share
           </span>
         </div>
@@ -446,34 +446,34 @@ export function FestiveMusicSettingsCard() {
                 onClick={() => void handleSelectTheme(option.value)}
                 className={`flex flex-col items-start gap-1.5 rounded-xl border p-3 text-left transition cursor-pointer disabled:opacity-50 ${
                   selected && option.value === "new-year"
-                    ? "border-amber-400/55 bg-gradient-to-br from-rose-500/18 via-amber-500/12 to-black/50 text-amber-100 shadow-[0_0_24px_rgba(245,158,11,0.12)]"
+                    ? "border-amber-400/55 bg-amber-500/15 text-[var(--text-primary)] shadow-[0_0_20px_rgba(245,158,11,0.12)]"
                     : selected && option.value === "christmas"
-                      ? "border-sky-400/50 bg-sky-500/15 text-sky-100 shadow-[0_0_24px_rgba(56,189,248,0.12)]"
+                      ? "border-sky-400/55 bg-sky-500/15 text-[var(--text-primary)] shadow-[0_0_20px_rgba(56,189,248,0.12)]"
                       : selected && option.value === "auto"
-                        ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-100 shadow-[0_0_24px_rgba(16,185,129,0.12)]"
+                        ? "border-emerald-400/55 bg-emerald-500/15 text-[var(--text-primary)] shadow-[0_0_20px_rgba(16,185,129,0.12)]"
                         : selected
-                          ? "border-white/30 bg-white/10 text-white"
-                          : "border-white/10 bg-black/30 text-slate-300 hover:border-white/20 hover:text-white"
+                          ? "border-[var(--ios-accent)] bg-[var(--glass-nested-hover)] text-[var(--text-primary)]"
+                          : "border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] text-[var(--text-secondary)] hover:bg-[var(--glass-nested-hover)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <div className="flex w-full items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold">
                     {option.value === "christmas" ? (
-                      <Snowflake className="h-3.5 w-3.5 text-sky-300" />
+                      <Snowflake className="h-3.5 w-3.5 text-sky-400" />
                     ) : option.value === "new-year" ? (
-                      <PartyPopper className="h-3.5 w-3.5 text-amber-300" />
+                      <PartyPopper className="h-3.5 w-3.5 text-amber-400" />
                     ) : option.value === "auto" ? (
-                      <CalendarDays className="h-3.5 w-3.5 text-emerald-300" />
+                      <CalendarDays className="h-3.5 w-3.5 text-emerald-400" />
                     ) : (
-                      <Moon className="h-3.5 w-3.5 text-slate-400" />
+                      <Moon className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                     )}
                     <span>{option.label}</span>
                   </span>
                   {selected && (
-                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                   )}
                 </div>
-                <p className="text-[11px] leading-relaxed text-slate-400">
+                <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
                   {option.description}
                 </p>
               </button>
@@ -481,14 +481,14 @@ export function FestiveMusicSettingsCard() {
           })}
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-white/10 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-[var(--glass-hairline)] pt-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-2.5 min-w-0">
-            <Volume2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+            <Volume2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-white">
+              <p className="text-xs font-semibold text-[var(--text-primary)]">
                 Tự động phát nhạc khi vào web
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-400">
+              <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                 {config.autoPlay
                   ? "Tự phát ngay khi mở web; nếu trình duyệt chặn autoplay, nhạc sẽ tự bật ở lần chạm/bấm đầu tiên."
                   : "Nhạc nền sẽ ở trạng thái tạm dừng cho đến khi người dùng chủ động bấm nút phát."}
@@ -503,7 +503,7 @@ export function FestiveMusicSettingsCard() {
             className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
               config.autoPlay
                 ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
-                : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+                : "border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] text-[var(--text-secondary)] hover:bg-[var(--glass-nested-hover)]"
             }`}
           >
             {config.autoPlay ? "Đang bật tự động phát" : "Đang tắt tự động phát"}
@@ -512,9 +512,9 @@ export function FestiveMusicSettingsCard() {
       </div>
 
       {/* Active playback source selector */}
-      <div className="rounded-xl border border-white/10 bg-black/40 p-4 space-y-3">
+      <div className="glass-nested rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-white">
+          <p className="text-xs font-semibold text-[var(--text-primary)]">
             Chọn nguồn nhạc đang phát cho web
           </p>
           {saving && (
@@ -531,8 +531,8 @@ export function FestiveMusicSettingsCard() {
             onClick={() => void handleSelectActiveAlbum(null)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               !activeAlbum
-                ? "border-sky-400/45 bg-sky-500/15 text-sky-200"
-                : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/20 hover:text-white"
+                ? "border-sky-400/50 bg-sky-500/15 text-sky-200"
+                : "border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] text-[var(--text-secondary)] hover:bg-[var(--glass-nested-hover)] hover:text-[var(--text-primary)]"
             }`}
           >
             <Music2 className="h-3.5 w-3.5" />
@@ -558,12 +558,12 @@ export function FestiveMusicSettingsCard() {
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
                   isActive
                     ? "border-amber-400/50 bg-amber-500/15 text-amber-200"
-                    : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/20 hover:text-white"
+                    : "border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] text-[var(--text-secondary)] hover:bg-[var(--glass-nested-hover)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <Disc3 className={`h-3.5 w-3.5 ${isActive ? "animate-spin" : ""}`} />
                 <span className="max-w-[160px] truncate">{album.name}</span>
-                <span className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[10px] opacity-80">
+                <span className="rounded border border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
                   {album.tracks.length}
                 </span>
                 {isActive && <Check className="h-3.5 w-3.5 text-amber-300" />}
@@ -581,7 +581,7 @@ export function FestiveMusicSettingsCard() {
           onChange={(event) => setNewAlbumName(event.target.value)}
           placeholder="Tên album mới (vd: Nhạc Noel Lo-fi, Acoustic Giáng Sinh...)"
           maxLength={80}
-          className="flex-1 rounded border border-white/10 bg-black px-3 py-2.5 text-sm text-slate-200"
+          className="glass-input flex-1 min-w-0 px-3 py-2.5 text-sm"
         />
         <button
           type="submit"
@@ -613,13 +613,13 @@ export function FestiveMusicSettingsCard() {
                   }}
                   className={`w-full flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-xs transition cursor-pointer ${
                     isSelected
-                      ? "border-sky-400/40 bg-sky-500/10 text-white"
-                      : "border-white/8 bg-black/30 text-slate-400 hover:border-white/15 hover:text-slate-200"
+                      ? "border-sky-400/50 bg-sky-500/12 text-[var(--text-primary)]"
+                      : "border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] text-[var(--text-secondary)] hover:bg-[var(--glass-nested-hover)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{album.name}</span>
-                    <span className="mt-0.5 block font-mono text-[10px] text-slate-500">
+                    <span className="mt-0.5 block font-mono text-[10px] text-[var(--text-muted)]">
                       {album.tracks.length} link {isActive ? "· Đang phát" : ""}
                     </span>
                   </span>
@@ -632,8 +632,8 @@ export function FestiveMusicSettingsCard() {
           </div>
 
           {selectedAlbum && (
-            <div className="rounded-xl border border-white/10 bg-black/35 p-4 space-y-4 min-w-0">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div className="glass-nested rounded-xl p-4 space-y-4 min-w-0 overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--glass-hairline)] pb-3">
                 {editingAlbumId === selectedAlbum.id ? (
                   <div className="flex flex-1 items-center gap-2 min-w-0">
                     <input
@@ -641,7 +641,7 @@ export function FestiveMusicSettingsCard() {
                       value={editingAlbumName}
                       onChange={(event) => setEditingAlbumName(event.target.value)}
                       maxLength={80}
-                      className="flex-1 min-w-0 rounded border border-white/15 bg-black px-2.5 py-1.5 text-xs text-white"
+                      className="glass-input flex-1 min-w-0 px-2.5 py-1.5 text-xs"
                     />
                     <button
                       type="button"
@@ -719,7 +719,7 @@ export function FestiveMusicSettingsCard() {
               {/* Add YouTube link to selected album */}
               <form
                 onSubmit={(event) => void handleAddTrack(event, selectedAlbum)}
-                className="grid gap-2 sm:grid-cols-[1.35fr_1fr_auto]"
+                className="grid gap-2 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_auto]"
               >
                 <input
                   type="url"
@@ -727,7 +727,7 @@ export function FestiveMusicSettingsCard() {
                   value={trackUrlDraft}
                   onChange={(event) => setTrackUrlDraft(event.target.value)}
                   placeholder="Dán link YouTube (watch?v=..., youtu.be/..., playlist?list=...)"
-                  className="rounded border border-white/10 bg-black px-3 py-2 text-xs text-slate-200"
+                  className="glass-input w-full min-w-0 px-3 py-2 text-xs"
                 />
                 <input
                   type="text"
@@ -735,12 +735,12 @@ export function FestiveMusicSettingsCard() {
                   onChange={(event) => setTrackTitleDraft(event.target.value)}
                   placeholder="Tên bài hát (tùy chọn)"
                   maxLength={120}
-                  className="rounded border border-white/10 bg-black px-3 py-2 text-xs text-slate-200"
+                  className="glass-input w-full min-w-0 px-3 py-2 text-xs"
                 />
                 <button
                   type="submit"
                   disabled={saving || !trackUrlDraft.trim()}
-                  className="inline-flex items-center justify-center gap-1 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-400 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                  className="inline-flex items-center justify-center gap-1 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-400 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Thêm</span>
@@ -749,7 +749,7 @@ export function FestiveMusicSettingsCard() {
 
               {/* Track list */}
               {selectedAlbum.tracks.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-white/10 px-4 py-6 text-center text-xs text-slate-500">
+                <p className="rounded-lg border border-dashed border-[var(--glass-hairline)] px-4 py-6 text-center text-xs text-[var(--text-muted)]">
                   Album này chưa có link YouTube nào. Hãy dán link YouTube ở phía trên để thêm bài hát hoặc playlist.
                 </p>
               ) : (
@@ -757,21 +757,21 @@ export function FestiveMusicSettingsCard() {
                   {selectedAlbum.tracks.map((track, index) => (
                     <div
                       key={track.id}
-                      className="flex items-center gap-2.5 rounded-lg border border-white/8 bg-black/50 px-3 py-2"
+                      className="flex items-center gap-2.5 rounded-lg border border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] px-3 py-2"
                     >
-                      <span className="w-5 text-center font-mono text-[10px] text-slate-500 shrink-0">
+                      <span className="w-5 text-center font-mono text-[10px] text-[var(--text-muted)] shrink-0">
                         {index + 1}
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <p className="truncate text-xs font-semibold text-slate-100">
+                          <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                             {track.title}
                           </p>
-                          <span className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[9px] uppercase text-slate-400 shrink-0">
+                          <span className="rounded border border-[var(--glass-hairline)] bg-[var(--glass-nested-hover)] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[var(--text-muted)] shrink-0">
                             {track.videoId ? "Video" : "Playlist"}
                           </span>
                         </div>
-                        <p className="truncate font-mono text-[10px] text-slate-500">
+                        <p className="truncate font-mono text-[10px] text-[var(--text-muted)]">
                           {track.url}
                         </p>
                       </div>
