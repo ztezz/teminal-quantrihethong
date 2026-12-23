@@ -1418,7 +1418,7 @@ export function Tet2027Client() {
               <img
                 src={
                   effectsEnabled
-                    ? "/festive/tet/v2/goat-2027-animated.webp"
+                    ? "/festive/tet/v2/goat-2027-animated.webp?v=3"
                     : "/festive/tet/v2/goat-2027-body.webp"
                 }
                 alt="Linh vật Dê Vàng Tết Đinh Mùi 2027"
