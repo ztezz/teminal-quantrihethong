@@ -46,11 +46,11 @@ const RIBBON_LAYERS: RibbonLayerSpec[] = [
     normW: 0.27096,
     normH: 0.33007,
     anchor: "topLeft",
-    slices: 36,
-    ampX: 11,
-    ampY: 7.5,
-    freq: 4.8,
-    speed: 1.55,
+    slices: 80,
+    ampX: 9.5,
+    ampY: 5.5,
+    freq: 3.6,
+    speed: 1.35,
     phase: 0.2,
   },
   {
@@ -61,11 +61,11 @@ const RIBBON_LAYERS: RibbonLayerSpec[] = [
     normW: 0.30515,
     normH: 0.46601,
     anchor: "left",
-    slices: 44,
-    ampX: 14.5,
-    ampY: 9.5,
-    freq: 5.4,
-    speed: 1.42,
+    slices: 110,
+    ampX: 12,
+    ampY: 6.5,
+    freq: 4.0,
+    speed: 1.25,
     phase: 1.8,
   },
   {
@@ -76,11 +76,11 @@ const RIBBON_LAYERS: RibbonLayerSpec[] = [
     normW: 0.28787,
     normH: 1.0,
     anchor: "right",
-    slices: 60,
-    ampX: 15,
-    ampY: 8.5,
-    freq: 6.2,
-    speed: 1.38,
+    slices: 150,
+    ampX: 12.5,
+    ampY: 6.5,
+    freq: 4.4,
+    speed: 1.2,
     phase: 3.1,
   },
 ];
@@ -177,6 +177,41 @@ export function Tet2027RedSilkCanvas({
     let rafId = 0;
     let loopRunning = false;
 
+    const sampleRibbonOffset = (
+      spec: RibbonLayerSpec,
+      v: number,
+      t: number,
+      scaleFactor: number,
+    ) => {
+      // Smooth edge anchoring so ribbon ends attached to the viewport border never gap
+      let anchorMask = 1;
+      if (spec.anchor === "topLeft") {
+        anchorMask = Math.sin(v * Math.PI * 0.88) * 0.85 + 0.15 * v;
+      } else if (spec.anchor === "left") {
+        anchorMask = Math.pow(
+          Math.sin(Math.min(1, v * 0.94 + 0.06) * Math.PI),
+          0.78,
+        );
+      } else {
+        // Right full-height ribbon: anchored gently at top & bottom borders, lush wave along middle & tail
+        anchorMask = Math.pow(Math.sin(v * Math.PI), 0.75);
+      }
+
+      const wave1 = Math.sin(v * spec.freq - t * spec.speed + spec.phase);
+      const wave2 = Math.sin(
+        v * (spec.freq * 1.55) - t * (spec.speed * 1.32) + spec.phase * 1.6,
+      );
+      const waveY = Math.cos(
+        v * (spec.freq * 0.85) - t * (spec.speed * 0.85) + spec.phase,
+      );
+
+      const dx = (wave1 * 0.78 + wave2 * 0.22) * spec.ampX * scaleFactor * anchorMask;
+      const dy = (waveY * 0.76 + wave2 * 0.24) * spec.ampY * scaleFactor * anchorMask;
+      const widthBreath = 1 + wave1 * 0.014 * anchorMask;
+
+      return { dx, dy, widthBreath };
+    };
+
     const drawFlowingRibbon = (
       spec: RibbonLayerSpec,
       img: HTMLImageElement,
@@ -188,53 +223,56 @@ export function Tet2027RedSilkCanvas({
       const dstW = spec.normW * stage.stageW;
       const dstH = spec.normH * stage.stageH;
 
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
       if (!animated || reducedMotion) {
         ctx.drawImage(img, dstX, dstY, dstW, dstH);
         return;
       }
 
       const scaleFactor = Math.min(1.25, Math.max(0.65, stage.stageW / 1440));
-      const slices = width < 768 ? Math.max(22, Math.round(spec.slices * 0.65)) : spec.slices;
+      // Target ~2.5px per slice on desktop (~3.5px on mobile) so adjacent horizontal
+      // deltas stay sub-pixel (< 0.3px) with zero stair-stepping or jagged edges
+      const targetSlicePx = width < 768 ? 3.5 : 2.5;
+      const slices = Math.max(
+        spec.slices,
+        Math.min(320, Math.ceil(dstH / targetSlicePx)),
+      );
       const srcSliceH = img.naturalHeight / slices;
-      const dstSliceH = dstH / slices;
+
+      let prev = sampleRibbonOffset(spec, 0, t, scaleFactor);
+      let y0 = dstY + prev.dy;
 
       for (let i = 0; i < slices; i++) {
-        const v = (i + 0.5) / slices;
+        const v1 = (i + 1) / slices;
+        const next = sampleRibbonOffset(spec, v1, t, scaleFactor);
+        // Continuous edge-to-edge Y mapping guarantees zero horizontal cracks or double-overlap
+        const y1 = Math.max(y0 + 0.5, dstY + v1 * dstH + next.dy);
 
-        // Smooth edge anchoring so ribbon ends attached to the viewport border never gap
-        let anchorMask = 1;
-        if (spec.anchor === "topLeft") {
-          anchorMask = Math.sin(v * Math.PI * 0.85) * 0.88 + 0.12 * v;
-        } else if (spec.anchor === "left") {
-          anchorMask = Math.pow(Math.sin(Math.min(1, v * 0.92 + 0.08) * Math.PI), 0.72);
-        } else {
-          // Right full-height ribbon: anchored gently at top & bottom borders, lush wave along middle & tail
-          anchorMask = Math.pow(Math.sin(v * Math.PI), 0.68);
-        }
-
-        const wave1 = Math.sin(v * spec.freq - t * spec.speed + spec.phase);
-        const wave2 = Math.sin(v * (spec.freq * 1.85) - t * (spec.speed * 1.48) + spec.phase * 1.7);
-        const waveY = Math.cos(v * (spec.freq * 0.9) - t * (spec.speed * 0.88) + spec.phase);
-
-        const dx = (wave1 * 0.72 + wave2 * 0.28) * spec.ampX * scaleFactor * anchorMask;
-        const dy = (waveY * 0.7 + wave2 * 0.3) * spec.ampY * scaleFactor * anchorMask;
-
-        // Slight horizontal breathing on the free end of each silk strip
-        const widthBreath = 1 + wave1 * 0.018 * anchorMask;
+        const dx = (prev.dx + next.dx) * 0.5;
+        const widthBreath = (prev.widthBreath + next.widthBreath) * 0.5;
         const sliceDstW = dstW * widthBreath;
         const xAdjust = spec.anchor === "right" ? dstW - sliceDstW : 0;
+
+        const srcY = i * srcSliceH;
+        const srcH = Math.min(img.naturalHeight - srcY, srcSliceH);
+        const sliceDstH = y1 - y0 + (i < slices - 1 ? 0.6 : 0);
 
         ctx.drawImage(
           img,
           0,
-          i * srcSliceH,
+          srcY,
           img.naturalWidth,
-          srcSliceH + 0.9,
+          srcH,
           dstX + xAdjust + dx,
-          dstY + i * dstSliceH + dy - 0.4,
+          y0,
           sliceDstW,
-          dstSliceH + 1.15,
+          sliceDstH,
         );
+
+        prev = next;
+        y0 = y1;
       }
     };
 

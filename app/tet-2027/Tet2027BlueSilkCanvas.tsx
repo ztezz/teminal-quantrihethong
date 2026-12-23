@@ -212,17 +212,21 @@ export function Tet2027BlueSilkCanvas({
       // Hard right boundary so the left silk never encroaches on the center clock/player
       const maxRight = width * 0.4;
 
-      const slices = height < 640 ? 88 : 152;
+      const targetSlicePx = height < 640 ? 4 : 2.8;
+      const slices = Math.min(260, Math.max(96, Math.ceil(drawH / targetSlicePx)));
       const srcSliceH = imgH / slices;
       const dstSliceH = drawH / slices;
 
       ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.globalCompositeOperation = "screen";
       ctx.globalAlpha = cfg.opacity;
 
       for (let i = 0; i < slices; i++) {
-        const v = i / slices;
+        const v = (i + 0.5) / slices;
         const sy = i * srcSliceH;
+        const sh = Math.min(imgH - sy, srcSliceH);
 
         // Smooth vertical envelope so the top & bottom anchors stay tucked neatly
         const envelope = 0.35 + 0.65 * Math.sin(v * Math.PI);
@@ -253,11 +257,11 @@ export function Tet2027BlueSilkCanvas({
           0,
           sy,
           imgW,
-          srcSliceH,
+          sh,
           dx,
           dy,
           sliceW,
-          dstSliceH + 0.85,
+          dstSliceH + (i < slices - 1 ? 0.6 : 0),
         );
       }
 
@@ -278,17 +282,21 @@ export function Tet2027BlueSilkCanvas({
       const drawW = width * cfg.widthScale;
       const drawH = height * cfg.heightScale;
 
-      const slices = width < 640 ? 88 : 152;
+      const targetSlicePx = width < 640 ? 4 : 3.2;
+      const slices = Math.min(280, Math.max(96, Math.ceil(drawW / targetSlicePx)));
       const srcSliceW = imgW / slices;
       const dstSliceW = drawW / slices;
 
       ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.globalCompositeOperation = "screen";
       ctx.globalAlpha = cfg.opacity;
 
       for (let i = 0; i < slices; i++) {
-        const u = i / slices;
+        const u = (i + 0.5) / slices;
         const sx = i * srcSliceW;
+        const sw = Math.min(imgW - sx, srcSliceW);
 
         // Taper near the left tip (u -> 0) so the silk stays low under the navy fans
         const leftTaper = Math.min(1, 0.25 + u * 2.2);
@@ -316,11 +324,11 @@ export function Tet2027BlueSilkCanvas({
           img,
           sx,
           0,
-          srcSliceW,
+          sw,
           imgH,
           dx,
           yTop,
-          dstSliceW + 0.85,
+          dstSliceW + (i < slices - 1 ? 0.6 : 0),
           sliceH,
         );
       }
