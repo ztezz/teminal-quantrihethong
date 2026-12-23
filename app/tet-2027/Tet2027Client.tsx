@@ -1,21 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ChangeEvent,
+} from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  Disc3,
-  Music2,
   PartyPopper,
   Pause,
   Play,
   RotateCcw,
-  SkipBack,
-  SkipForward,
-  Sparkles,
-  Upload,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
 import { NewYearCanvas } from "@/app/components/festive/NewYearCanvas";
 import { TET_CELEBRATE_EVENT } from "@/app/components/festive/NewYearDecorOverlay";
@@ -35,13 +34,106 @@ import {
   type TetCountdownSnapshot,
   type TetTargetPreset,
 } from "@/lib/tet-countdown";
-import { getLunarYearCanChi, getVietnamClock } from "@/lib/vietnam-clock";
-import { Tet2027SceneBackdrop } from "./Tet2027SceneBackdrop";
+import { getVietnamClock } from "@/lib/vietnam-clock";
+import {
+  BlueTitleFlourish,
+  DateScrollFlourish,
+  FireworkBurstSvg,
+  MiniLanternSparkIcon,
+} from "./Tet2027Ornaments";
+import {
+  Tet2027SceneBackdrop,
+  type Tet2027Theme,
+} from "./Tet2027SceneBackdrop";
+import { Tet2027VinylPlayer } from "./Tet2027VinylPlayer";
 import styles from "./tet-2027.module.css";
 
 const NEW_YEAR_TRACKS = getTracksForTheme("new-year");
+const THEME_STORAGE_KEY = "tet2027_theme_variant";
+const THEME_CHANGE_EVENT = "tet2027-theme-change";
+const BUILTIN_DISPLAY_DURATION_SEC = 220; // 03:40 showcase loop duration
+
+function readClientTetTheme(): Tet2027Theme {
+  if (typeof window === "undefined") return "red";
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const queryTheme = params.get("theme");
+    if (queryTheme === "blue" || queryTheme === "red") return queryTheme;
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "blue" || saved === "red") return saved;
+  } catch {
+    // Ignore storage access restrictions
+  }
+  return "red";
+}
+
+function getServerTetTheme(): Tet2027Theme {
+  return "red";
+}
+
+function subscribeTetTheme(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => onStoreChange();
+  window.addEventListener("storage", handler);
+  window.addEventListener(THEME_CHANGE_EVENT, handler);
+  window.addEventListener("popstate", handler);
+  return () => {
+    window.removeEventListener("storage", handler);
+    window.removeEventListener(THEME_CHANGE_EVENT, handler);
+    window.removeEventListener("popstate", handler);
+  };
+}
+
+interface TrackDisplayMeta {
+  title: string;
+  subtitle: string;
+}
+
+const BUILTIN_TRACK_META: Record<string, TrackDisplayMeta> = {
+  "spring-blossom": {
+    title: "NGÀY TẾT QUÊ EM",
+    subtitle: "Nhạc Tết Đinh Mùi 2027 • Xuân Bình An",
+  },
+  "auld-lang-syne": {
+    title: "KHÚC HÁT GIAO THỪA",
+    subtitle: "Nhạc Tết Đinh Mùi 2027 • Chào Xuân Mới",
+  },
+};
+
+function getPresetBannerCopy(preset: TetTargetPreset): {
+  primaryDate: string;
+  secondaryTag: string;
+  countdownCaption: string;
+} {
+  if (preset.id === "solar-2027") {
+    return {
+      primaryDate: "Thứ Sáu, Ngày 01 Tháng 01 Năm 2027",
+      secondaryTag: "TẾT DƯƠNG LỊCH 2027 • CHÀO XUÂN 2027",
+      countdownCaption: "Còn lại đến Giao Thừa Tết Dương Lịch 2027",
+    };
+  }
+  if (preset.id === "demo-10s") {
+    return {
+      primaryDate: "Thứ Bảy, Ngày 06 Tháng 02 Năm 2027",
+      secondaryTag: "CHẾ ĐỘ THỬ NGHIỆM • ĐẾM NGƯỢC 10 GIÂY",
+      countdownCaption: "Đang mô phỏng khoảnh khắc Giao Thừa Đinh Mùi",
+    };
+  }
+  return {
+    primaryDate: "Thứ Bảy, Ngày 06 Tháng 02 Năm 2027",
+    secondaryTag: "MÙNG 1 TẾT ĐINH MÙI • XUÂN ĐINH MÙI 2027",
+    countdownCaption: "Còn lại đến Giao Thừa & Mùng 1 Tết",
+  };
+}
 
 export function Tet2027Client() {
+  const [overrideTheme, setOverrideTheme] = useState<Tet2027Theme | null>(null);
+  const storedTheme = useSyncExternalStore(
+    subscribeTetTheme,
+    readClientTetTheme,
+    getServerTetTheme,
+  );
+  const theme: Tet2027Theme = overrideTheme ?? storedTheme;
   const [preset, setPreset] = useState<TetTargetPreset>(() => getTet2027Preset());
   const [nowDate, setNowDate] = useState<Date | null>(null);
   const [countdown, setCountdown] = useState<TetCountdownSnapshot>(() => ({
@@ -54,13 +146,21 @@ export function Tet2027Client() {
   }));
   const [effectsEnabled, setEffectsEnabled] = useState(true);
 
-  // Built-in synth + optional local audio file player state
-  const [trackIndex, setTrackIndex] = useState(0);
+  // Music player state — default to Spring Blossom ("NGÀY TẾT QUÊ EM") if available
+  const [trackIndex, setTrackIndex] = useState(() => {
+    const springIdx = NEW_YEAR_TRACKS.findIndex((t) => t.id === "spring-blossom");
+    return springIdx >= 0 ? springIdx : 0;
+  });
   const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolume] = useState(0.55);
+  const [shuffleEnabled, setShuffleEnabled] = useState(false);
+  const [repeatEnabled, setRepeatEnabled] = useState(true);
+  const [liked, setLiked] = useState(true);
+  const [volume, setVolume] = useState(0.58);
   const [muted, setMuted] = useState(false);
   const [customAudio, setCustomAudio] = useState<{ name: string; url: string } | null>(null);
   const [audioStatus, setAudioStatus] = useState<string | null>(null);
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [durationSec, setDurationSec] = useState(BUILTIN_DISPLAY_DURATION_SEC);
 
   const engineRef = useRef<ChristmasAudioEngine | null>(null);
   const customAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -68,6 +168,16 @@ export function Tet2027Client() {
 
   const currentTrack = NEW_YEAR_TRACKS[trackIndex] ?? NEW_YEAR_TRACKS[0];
   const effectiveVolume = muted ? 0 : volume;
+
+  const handleChangeTheme = useCallback((nextTheme: Tet2027Theme) => {
+    setOverrideTheme(nextTheme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+      window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const triggerFireworks = useCallback(
     (rockets = 6) => {
@@ -82,7 +192,7 @@ export function Tet2027Client() {
     [effectiveVolume],
   );
 
-  // Live Vietnam date & time clock (updates every second)
+  // Live Vietnam date & time clock
   useEffect(() => {
     const syncClock = () => setNowDate(new Date());
     syncClock();
@@ -128,13 +238,21 @@ export function Tet2027Client() {
     };
   }, [preset.targetMs, effectiveVolume]);
 
+  // Progress timer for built-in Web Audio synth playback
   useEffect(() => {
+    if (!isPlaying || customAudio) return;
+    const timer = window.setInterval(() => {
+      setElapsedSec((prev) => (prev + 1) % BUILTIN_DISPLAY_DURATION_SEC);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isPlaying, customAudio]);
+
+  useEffect(() => {
+    const audioElement = customAudioRef.current;
     return () => {
       engineRef.current?.dispose();
       engineRef.current = null;
-      if (customAudioRef.current) {
-        customAudioRef.current.pause();
-      }
+      audioElement?.pause();
     };
   }, []);
 
@@ -154,19 +272,25 @@ export function Tet2027Client() {
     }
   }, [effectiveVolume]);
 
+  useEffect(() => {
+    engineRef.current?.setShuffle(shuffleEnabled);
+  }, [shuffleEnabled]);
+
   const ensureEngine = useCallback(() => {
     if (!engineRef.current) {
       engineRef.current = new ChristmasAudioEngine((nextId: FestiveTrackId) => {
         const nextIdx = NEW_YEAR_TRACKS.findIndex((t) => t.id === nextId);
         if (nextIdx >= 0) {
           setTrackIndex(nextIdx);
+          setElapsedSec(0);
         }
       });
       engineRef.current.setTheme("new-year");
+      engineRef.current.setShuffle(shuffleEnabled);
       engineRef.current.setVolume(effectiveVolume);
     }
     return engineRef.current;
-  }, [effectiveVolume]);
+  }, [effectiveVolume, shuffleEnabled]);
 
   const stopAllPlayback = useCallback(() => {
     engineRef.current?.pause();
@@ -213,6 +337,8 @@ export function Tet2027Client() {
       ((nextIndex % NEW_YEAR_TRACKS.length) + NEW_YEAR_TRACKS.length) %
       NEW_YEAR_TRACKS.length;
     setTrackIndex(safeIndex);
+    setElapsedSec(0);
+    setDurationSec(BUILTIN_DISPLAY_DURATION_SEC);
     setAudioStatus(null);
 
     if (customAudio) {
@@ -239,9 +365,10 @@ export function Tet2027Client() {
     engineRef.current?.pause();
     const objectUrl = URL.createObjectURL(file);
     setCustomAudio({
-      name: file.name.replace(/\.[^.]+$/, ""),
+      name: file.name.replace(/\.[^.]+$/, "").toUpperCase(),
       url: objectUrl,
     });
+    setElapsedSec(0);
     setAudioStatus(null);
 
     window.setTimeout(async () => {
@@ -255,6 +382,23 @@ export function Tet2027Client() {
         setAudioStatus("Đã nạp file nhạc — hãy bấm Phát để nghe.");
       }
     }, 60);
+  };
+
+  const handleSeek = (nextSeconds: number) => {
+    setElapsedSec(nextSeconds);
+    if (customAudio && customAudioRef.current) {
+      customAudioRef.current.currentTime = nextSeconds;
+    }
+  };
+
+  const handleToggleLike = () => {
+    setLiked((prev) => {
+      const next = !prev;
+      if (next) {
+        triggerFireworks(3);
+      }
+      return next;
+    });
   };
 
   const handleSelectTet2027 = () => {
@@ -273,296 +417,324 @@ export function Tet2027Client() {
   };
 
   const clock = nowDate ? getVietnamClock(nowDate) : null;
-  const fullSolarDate = nowDate ? formatVietnamFullDate(nowDate) : "Đang cập nhật...";
-  const currentLunarYear = clock ? Number(clock.lunar.split("/")[2]?.slice(0, 4)) : 2026;
-  const currentCanChi = Number.isFinite(currentLunarYear)
-    ? getLunarYearCanChi(currentLunarYear)
-    : "Bính Ngọ";
+  const liveSolarDate = nowDate ? formatVietnamFullDate(nowDate) : "";
+  const bannerCopy = getPresetBannerCopy(preset);
 
-  const activeTrackTitle = customAudio ? customAudio.name : currentTrack.subtitle;
-  const activeTrackSub = customAudio ? "Nhạc từ máy" : currentTrack.title;
+  const builtInMeta = BUILTIN_TRACK_META[currentTrack.id] ?? {
+    title: currentTrack.subtitle.toUpperCase(),
+    subtitle: `Nhạc Tết Đinh Mùi 2027 • ${currentTrack.title}`,
+  };
+  const activeTrackTitle = customAudio ? customAudio.name : builtInMeta.title;
+  const activeTrackSubtitle = customAudio
+    ? "Nhạc từ thiết bị • Xuân Đinh Mùi 2027"
+    : builtInMeta.subtitle;
 
   return (
-    <div className={styles.page}>
-      {/* Full-bleed living painting + clouds + lanterns + hoa mai / hoa đào */}
-      <Tet2027SceneBackdrop animated={effectsEnabled} />
-      <NewYearCanvas enabled={effectsEnabled} intensity={countdown.isArrived ? "heavy" : "normal"} />
+    <div
+      className={`${styles.page} ${
+        theme === "blue" ? styles.pageBlue : styles.pageRed
+      }`}
+    >
+      {/* Multi-layered animated dual-theme backdrop */}
+      <Tet2027SceneBackdrop theme={theme} animated={effectsEnabled} />
+
+      {/* Interactive falling spring blossoms, gold stardust & fireworks canvas */}
+      <NewYearCanvas
+        enabled={effectsEnabled}
+        intensity={countdown.isArrived ? "heavy" : "gentle"}
+      />
 
       {customAudio && (
         <audio
           ref={customAudioRef}
           src={customAudio.url}
-          loop
-          onEnded={() => setIsPlaying(false)}
+          loop={repeatEnabled}
+          onLoadedMetadata={(event) => {
+            const dur = event.currentTarget.duration;
+            if (Number.isFinite(dur) && dur > 0) {
+              setDurationSec(dur);
+            }
+          }}
+          onTimeUpdate={(event) => {
+            setElapsedSec(event.currentTarget.currentTime);
+          }}
+          onEnded={() => {
+            if (!repeatEnabled) {
+              setIsPlaying(false);
+            }
+          }}
           aria-hidden="true"
         />
       )}
 
-      <main className={styles.stage}>
-        {/* Floating Top Bar: Back + Live Date/Time + Controls */}
-        <header className={styles.topBar}>
-          <Link href="/" className={styles.ghostPill}>
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Trang Chủ</span>
+      {/* Subtle Floating Edge Controls (cleanly tucked away from branches & centerpiece) */}
+      <nav className={styles.utilityBar} aria-label="Điều khiển giao diện Tết 2027">
+        <div className={styles.utilityGroup}>
+          <Link href="/" className={styles.utilPill} aria-label="Quay về Trang Chủ">
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className={styles.hideOnMobile}>Trang Chủ</span>
           </Link>
 
-          <div
-            className={styles.floatingClock}
-            aria-label={
-              clock
-                ? `Giờ Việt Nam ${clock.time}, ${fullSolarDate}, âm lịch ${clock.lunar}`
-                : "Ngày giờ hiện tại"
-            }
+          {clock && (
+            <div
+              className={`${styles.utilPill} ${styles.utilClock}`}
+              aria-label={`Giờ Việt Nam ${clock.time}, ${liveSolarDate}, âm lịch ${clock.lunar}`}
+            >
+              <span className={styles.utilClockTime}>{clock.time}</span>
+              <span className={styles.utilClockSep} aria-hidden="true">·</span>
+              <span className={styles.utilClockLunar}>ÂL {clock.lunar}</span>
+            </div>
+          )}
+        </div>
+
+        <div className={styles.utilityGroup}>
+          {/* Dual Template Switcher: Mẫu Đỏ & Mẫu Xanh */}
+          <div className={styles.themeSwitcher} role="group" aria-label="Chọn giao diện mẫu Tết">
+            <button
+              type="button"
+              onClick={() => handleChangeTheme("red")}
+              aria-pressed={theme === "red"}
+              className={`${styles.themeBtn} ${
+                theme === "red" ? styles.themeBtnActiveRed : ""
+              }`}
+            >
+              <span className={`${styles.themeSwatch} ${styles.swatchRed}`} aria-hidden="true" />
+              <span>Mẫu Đỏ</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleChangeTheme("blue")}
+              aria-pressed={theme === "blue"}
+              className={`${styles.themeBtn} ${
+                theme === "blue" ? styles.themeBtnActiveBlue : ""
+              }`}
+            >
+              <span className={`${styles.themeSwatch} ${styles.swatchBlue}`} aria-hidden="true" />
+              <span>Mẫu Xanh</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setEffectsEnabled((prev) => !prev)}
+            className={styles.utilPill}
+            aria-label={effectsEnabled ? "Tạm dừng chuyển động nền" : "Tiếp tục chuyển động nền"}
+            title={effectsEnabled ? "Tạm dừng chuyển động nền" : "Tiếp tục chuyển động nền"}
           >
-            <span className={styles.clockTime}>
-              {clock ? clock.time : "--:--:--"}
+            {effectsEnabled ? (
+              <Pause className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <Play className="h-3 w-3" aria-hidden="true" />
+            )}
+            <span className={styles.hideOnMobile}>
+              {effectsEnabled ? "Dừng nền" : "Chạy nền"}
             </span>
-            <span className={styles.clockDivider} aria-hidden="true">·</span>
-            <span className={styles.clockDate}>{fullSolarDate}</span>
-            <span className={styles.clockDivider} aria-hidden="true">·</span>
-            <span className={styles.clockLunar}>
-              Âm lịch {clock ? `${clock.lunar} (${currentCanChi})` : "--/--/----"}
-            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => triggerFireworks(6)}
+            className={`${styles.utilPill} ${styles.utilGoldPill}`}
+            aria-label="Bắn pháo hoa chào Xuân"
+            title="Bắn pháo hoa chào Xuân"
+          >
+            <PartyPopper className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className={styles.hideOnMobile}>Pháo hoa</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Main Poster-Fidelity Stage */}
+      <main className={styles.stage}>
+        {/* 1. Monumental Greeting Title */}
+        <header className={styles.heroHeader}>
+          <div className={styles.heroLineOneWrap}>
+            {theme === "blue" && (
+              <FireworkBurstSvg className={styles.blueTitleSpark} />
+            )}
+            <h1 className={styles.heroMainTitle}>
+              CHÚC MỪNG NĂM MỚI 2027
+            </h1>
+            {theme === "blue" && (
+              <FireworkBurstSvg className={styles.blueTitleSpark} />
+            )}
           </div>
 
-          <div className={styles.topActions}>
-            <button
-              type="button"
-              onClick={() => setEffectsEnabled((prev) => !prev)}
-              aria-pressed={effectsEnabled}
-              className={styles.ghostPill}
-            >
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-              <span className={styles.hideOnMobile}>
-                {effectsEnabled ? "Tắt hiệu ứng" : "Bật hiệu ứng"}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => triggerFireworks(6)}
-              className={`${styles.ghostPill} ${styles.goldPill}`}
-            >
-              <PartyPopper className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Pháo hoa</span>
-            </button>
-          </div>
+          {theme === "blue" ? (
+            <div className={styles.blueSubtitleRow}>
+              <BlueTitleFlourish className={styles.blueFlourish} />
+              <p className={styles.heroSubTitleBlue}>Tết Đinh Mùi</p>
+              <BlueTitleFlourish flip className={styles.blueFlourish} />
+            </div>
+          ) : (
+            <p className={styles.heroSubTitleRed}>TẾT ĐINH MÙI</p>
+          )}
         </header>
 
-        {/* Centerpiece Floating Directly Over the Full-Bleed Painting */}
-        <section className={styles.centerpiece} aria-label="Đếm ngược Tết 2027">
-          <p className={styles.eyebrow}>
-            ✦ {preset.label} · {preset.canChi} {preset.year} · {preset.solarDateLabel} ✦
-          </p>
+        {/* 2. Majestic Golden Goat Mascot on Auspicious Clouds */}
+        <div
+          className={`${styles.mascotWrap} ${
+            effectsEnabled ? styles.mascotFloating : ""
+          }`}
+        >
+          <span className={styles.mascotGlow} aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/goat-mascot.webp"
+            alt="Linh vật Dê Vàng Tết Đinh Mùi 2027"
+            fetchPriority={theme === "red" ? "high" : undefined}
+            draggable={false}
+            className={styles.mascotImg}
+          />
+          {theme === "red" && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src="/festive/tet/v2/red-seal-phuc.webp"
+              alt="Ấn triện Phúc"
+              draggable={false}
+              className={styles.redSealPhuc}
+            />
+          )}
+        </div>
 
-          <h1 className={styles.mainTitle}>
-            {countdown.isArrived
-              ? `CHÚC MỪNG NĂM MỚI ${preset.year}`
-              : `Đếm Ngược Tết ${preset.canChi} ${preset.year}`}
-          </h1>
+        {/* 3. Date Banner Flanked by Ornate Gold Scrollwork */}
+        <section className={styles.dateBanner} aria-label="Ngày Mùng 1 Tết Đinh Mùi 2027">
+          <DateScrollFlourish className={styles.dateFlourish} />
+          <div className={styles.dateBannerText}>
+            <p className={styles.datePrimary}>{bannerCopy.primaryDate}</p>
+            <p className={styles.dateSecondary}>{bannerCopy.secondaryTag}</p>
+          </div>
+          <DateScrollFlourish flip className={styles.dateFlourish} />
+        </section>
 
-          {/* Open-Air Monumental Countdown (No Boxes!) */}
+        {/* 4. Open-Air Monumental Golden Countdown */}
+        <section className={styles.countdownSection} aria-label="Đồng hồ đếm ngược Tết 2027">
+          <div className={styles.countdownHeader}>
+            <h2 className={styles.countdownHeading}>
+              ĐỒNG HỒ ĐẾM NGƯỢC TẾT 2027
+            </h2>
+            <MiniLanternSparkIcon className={styles.countdownMiniLantern} />
+          </div>
+
           <div
-            className={`${styles.openCountdown} ${
-              countdown.isArrived ? styles.openCountdownStopped : ""
+            className={`${styles.countdownRow} ${
+              countdown.isArrived ? styles.countdownArrived : ""
             }`}
             role="timer"
             aria-live="polite"
             aria-atomic="true"
           >
-            <div className={styles.unitGroup}>
-              <span className={styles.unitNumber}>{padTwo(countdown.days)}</span>
-              <span className={styles.unitLabel}>Ngày</span>
+            <div className={styles.unitCol}>
+              <span className={styles.unitDigits}>{padTwo(countdown.days)}</span>
+              <span className={styles.unitLabel}>NGÀY</span>
             </div>
 
-            <span className={styles.colon} aria-hidden="true">:</span>
+            <span className={styles.colonSep} aria-hidden="true">:</span>
 
-            <div className={styles.unitGroup}>
-              <span className={styles.unitNumber}>{padTwo(countdown.hours)}</span>
-              <span className={styles.unitLabel}>Giờ</span>
+            <div className={styles.unitCol}>
+              <span className={styles.unitDigits}>{padTwo(countdown.hours)}</span>
+              <span className={styles.unitLabel}>GIỜ</span>
             </div>
 
-            <span className={styles.colon} aria-hidden="true">:</span>
+            <span className={styles.colonSep} aria-hidden="true">:</span>
 
-            <div className={styles.unitGroup}>
-              <span className={styles.unitNumber}>{padTwo(countdown.minutes)}</span>
-              <span className={styles.unitLabel}>Phút</span>
+            <div className={styles.unitCol}>
+              <span className={styles.unitDigits}>{padTwo(countdown.minutes)}</span>
+              <span className={styles.unitLabel}>PHÚT</span>
             </div>
 
-            <span className={styles.colon} aria-hidden="true">:</span>
+            <span className={styles.colonSep} aria-hidden="true">:</span>
 
-            <div className={styles.unitGroup}>
-              <span className={styles.unitNumber}>{padTwo(countdown.seconds)}</span>
-              <span className={styles.unitLabel}>Giây</span>
+            <div className={styles.unitCol}>
+              <span className={styles.unitDigits}>{padTwo(countdown.seconds)}</span>
+              <span className={styles.unitLabel}>GIÂY</span>
             </div>
           </div>
 
-          {countdown.isArrived ? (
-            <div className={styles.celebrationText} role="status">
-              <p className={styles.celebrationLine}>
-                🎆 Xuân {preset.canChi} {preset.year} đã về — Đồng hồ đã dừng ở 00:00:00:00 🎆
-              </p>
-              <p className={styles.wishPoetic}>
-                Kính chúc An Khang Thịnh Vượng · Tấn Tài Tấn Lộc · Vạn Sự Như Ý!
-              </p>
-            </div>
-          ) : (
-            <p className={styles.wishPoetic}>
-              An Khang Thịnh Vượng · Tấn Tài Tấn Lộc · Vạn Sự Như Ý
-            </p>
-          )}
+          <p
+            className={
+              countdown.isArrived
+                ? styles.countdownArrivedCaption
+                : styles.countdownCaption
+            }
+            role={countdown.isArrived ? "status" : undefined}
+          >
+            {countdown.isArrived
+              ? "🎆 Chúc Mừng Năm Mới Đinh Mùi 2027 — Thời khắc Giao Thừa đã điểm! 🎆"
+              : bannerCopy.countdownCaption}
+          </p>
 
-          {/* Delicate Floating Target Switcher */}
-          <div className={styles.modeStrip}>
+          {/* Subtle Preset Switcher */}
+          <div className={styles.presetStrip}>
             <button
               type="button"
               onClick={handleSelectTet2027}
-              className={`${styles.modeLink} ${
-                preset.id === "tet-2027" ? styles.modeLinkActive : ""
+              className={`${styles.presetBtn} ${
+                preset.id === "tet-2027" ? styles.presetBtnActive : ""
               }`}
             >
-              Tết Nguyên Đán 2027 (06/02)
+              Tết Đinh Mùi (06/02)
             </button>
-            <span className={styles.modeDot} aria-hidden="true">•</span>
+            <span className={styles.presetDot} aria-hidden="true">•</span>
             <button
               type="button"
               onClick={handleSelectSolar2027}
-              className={`${styles.modeLink} ${
-                preset.id === "solar-2027" ? styles.modeLinkActive : ""
+              className={`${styles.presetBtn} ${
+                preset.id === "solar-2027" ? styles.presetBtnActive : ""
               }`}
             >
-              Tết Dương Lịch 2027 (01/01)
+              Tết Dương Lịch (01/01)
             </button>
-            <span className={styles.modeDot} aria-hidden="true">•</span>
+            <span className={styles.presetDot} aria-hidden="true">•</span>
             <button
               type="button"
               onClick={handleStartDemo}
-              className={`${styles.modeLink} ${
-                preset.id === "demo-10s" ? styles.modeLinkActive : ""
+              className={`${styles.presetBtn} ${
+                preset.id === "demo-10s" ? styles.presetBtnActive : ""
               }`}
             >
-              <RotateCcw className="h-3 w-3 inline-block mr-1" aria-hidden="true" />
-              Thử đếm ngược 10 giây
+              <RotateCcw className="inline-block h-3 w-3 mr-1" aria-hidden="true" />
+              Thử 10s
             </button>
           </div>
         </section>
 
-        {/* Sleek Floating Bottom Music Dock */}
-        <footer className={styles.musicDockWrap} aria-label="Trình phát nhạc Xuân">
-          <div className={styles.musicDock}>
-            <div className={styles.dockTrackInfo}>
-              <span className={styles.dockDisc} aria-hidden="true">
-                <Disc3 className={`h-4 w-4 ${isPlaying ? styles.discSpin : ""}`} />
-              </span>
-              <div className={styles.dockMeta}>
-                <span className={styles.dockTitle}>{activeTrackTitle}</span>
-                <span className={styles.dockSubtitle}>{activeTrackSub}</span>
-              </div>
-              <div className={styles.equalizer} aria-hidden="true">
-                <span className={`${styles.eqBar} ${isPlaying ? styles.eqBarActive : ""}`} />
-                <span className={`${styles.eqBar} ${isPlaying ? styles.eqBarActive : ""}`} />
-                <span className={`${styles.eqBar} ${isPlaying ? styles.eqBarActive : ""}`} />
-              </div>
-            </div>
+        {/* 5. Signature Vinyl Record Music Player */}
+        <Tet2027VinylPlayer
+          theme={theme}
+          trackTitle={activeTrackTitle}
+          trackSubtitle={activeTrackSubtitle}
+          isPlaying={isPlaying}
+          animated={effectsEnabled}
+          shuffleEnabled={shuffleEnabled}
+          repeatEnabled={repeatEnabled}
+          liked={liked}
+          muted={muted}
+          volume={volume}
+          currentTimeSec={elapsedSec}
+          durationSec={durationSec}
+          canSeek={Boolean(customAudio)}
+          audioStatus={audioStatus}
+          onTogglePlay={() => void handleTogglePlay()}
+          onPrevTrack={() => void handleSelectBuiltInTrack(trackIndex - 1)}
+          onNextTrack={() => void handleSelectBuiltInTrack(trackIndex + 1)}
+          onToggleShuffle={() => setShuffleEnabled((prev) => !prev)}
+          onToggleRepeat={() => setRepeatEnabled((prev) => !prev)}
+          onToggleLike={handleToggleLike}
+          onToggleMute={() => setMuted((prev) => !prev)}
+          onVolumeChange={(next) => {
+            setVolume(next);
+            if (next > 0 && muted) setMuted(false);
+          }}
+          onSeek={handleSeek}
+          onUploadCustomAudio={(event) => void handleUploadCustomAudio(event)}
+        />
 
-            <div className={styles.dockControls}>
-              <button
-                type="button"
-                onClick={() => void handleSelectBuiltInTrack(trackIndex - 1)}
-                aria-label="Bài trước"
-                className={styles.dockIconBtn}
-              >
-                <SkipBack className="h-3.5 w-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleTogglePlay()}
-                aria-label={isPlaying ? "Tạm dừng nhạc" : "Phát nhạc"}
-                className={styles.dockPlayBtn}
-              >
-                {isPlaying ? (
-                  <Pause className="h-4 w-4" />
-                ) : (
-                  <Play className="h-4 w-4 translate-x-0.5" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleSelectBuiltInTrack(trackIndex + 1)}
-                aria-label="Bài tiếp theo"
-                className={styles.dockIconBtn}
-              >
-                <SkipForward className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            <div className={styles.dockExtras}>
-              <div className={styles.dockVolume}>
-                <button
-                  type="button"
-                  onClick={() => setMuted((prev) => !prev)}
-                  aria-label={muted ? "Bật tiếng" : "Tắt tiếng"}
-                  className={styles.dockIconBtn}
-                >
-                  {muted || volume === 0 ? (
-                    <VolumeX className="h-3.5 w-3.5" />
-                  ) : (
-                    <Volume2 className="h-3.5 w-3.5" />
-                  )}
-                </button>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={muted ? 0 : volume}
-                  onChange={(event) => {
-                    const next = Number(event.target.value);
-                    setVolume(next);
-                    if (next > 0 && muted) setMuted(false);
-                  }}
-                  aria-label="Âm lượng nhạc Xuân"
-                  className={styles.volumeSlider}
-                />
-              </div>
-
-              {NEW_YEAR_TRACKS.map((track, idx) => {
-                const active = !customAudio && idx === trackIndex;
-                return (
-                  <button
-                    key={track.id}
-                    type="button"
-                    onClick={() => void handleSelectBuiltInTrack(idx)}
-                    className={`${styles.trackPill} ${
-                      active ? styles.trackPillActive : ""
-                    }`}
-                  >
-                    <Music2 className="h-3 w-3" aria-hidden="true" />
-                    <span>{track.subtitle}</span>
-                  </button>
-                );
-              })}
-
-              <label className={styles.uploadPill} title="Chọn nhạc MP3 từ máy">
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>MP3</span>
-                <input
-                  type="file"
-                  accept="audio/*"
-                  onChange={(event) => void handleUploadCustomAudio(event)}
-                  className={styles.hiddenInput}
-                />
-              </label>
-            </div>
-          </div>
-
-          {audioStatus && (
-            <p className={styles.audioNotice} role="status">
-              {audioStatus}
-            </p>
-          )}
+        {/* 6. Calligraphic Bottom Blessing */}
+        <footer className={styles.blessingFooter}>
+          <p className={styles.blessingScript}>
+            Vạn Sự Như Ý • An Khang Thịnh Vượng • Tấn Tài Tấn Lộc
+          </p>
         </footer>
       </main>
     </div>

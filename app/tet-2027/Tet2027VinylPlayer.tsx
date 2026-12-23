@@ -1,0 +1,357 @@
+"use client";
+
+import type { ChangeEvent, CSSProperties } from "react";
+import {
+  Heart,
+  Pause,
+  Play,
+  Repeat,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Upload,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import type { Tet2027Theme } from "./Tet2027SceneBackdrop";
+import styles from "./tet-2027.module.css";
+
+// 52-bar natural tapered waveform profile matching both reference screenshots
+const WAVEFORM_WEIGHTS: readonly number[] = [
+  0.14, 0.18, 0.22, 0.16, 0.24, 0.28, 0.20, 0.26, 0.34, 0.42,
+  0.28, 0.36, 0.56, 0.44, 0.72, 0.96, 0.62, 0.84, 0.52, 0.38,
+  0.46, 0.34, 0.48, 0.64, 0.42, 0.30, 0.38, 0.52, 0.36, 0.28,
+  0.24, 0.32, 0.26, 0.22, 0.28, 0.20, 0.24, 0.18, 0.22, 0.16,
+  0.20, 0.16, 0.18, 0.14, 0.16, 0.14, 0.16, 0.13, 0.15, 0.13,
+  0.12, 0.12,
+];
+
+function formatDuration(seconds: number): string {
+  const safe = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+export interface Tet2027VinylPlayerProps {
+  theme: Tet2027Theme;
+  trackTitle: string;
+  trackSubtitle: string;
+  isPlaying: boolean;
+  animated: boolean;
+  shuffleEnabled: boolean;
+  repeatEnabled: boolean;
+  liked: boolean;
+  muted: boolean;
+  volume: number;
+  currentTimeSec: number;
+  durationSec: number;
+  canSeek: boolean;
+  audioStatus: string | null;
+  onTogglePlay: () => void;
+  onPrevTrack: () => void;
+  onNextTrack: () => void;
+  onToggleShuffle: () => void;
+  onToggleRepeat: () => void;
+  onToggleLike: () => void;
+  onToggleMute: () => void;
+  onVolumeChange: (nextVolume: number) => void;
+  onSeek: (nextSeconds: number) => void;
+  onUploadCustomAudio: (event: ChangeEvent<HTMLInputElement>) => void;
+}
+
+export function Tet2027VinylPlayer({
+  theme,
+  trackTitle,
+  trackSubtitle,
+  isPlaying,
+  animated,
+  shuffleEnabled,
+  repeatEnabled,
+  liked,
+  muted,
+  volume,
+  currentTimeSec,
+  durationSec,
+  canSeek,
+  audioStatus,
+  onTogglePlay,
+  onPrevTrack,
+  onNextTrack,
+  onToggleShuffle,
+  onToggleRepeat,
+  onToggleLike,
+  onToggleMute,
+  onVolumeChange,
+  onSeek,
+  onUploadCustomAudio,
+}: Tet2027VinylPlayerProps) {
+  const safeDuration = Math.max(1, durationSec);
+  const progressRatio = Math.max(0, Math.min(1, currentTimeSec / safeDuration));
+  const progressPercent = `${(progressRatio * 100).toFixed(2)}%`;
+
+  return (
+    <section
+      className={`${styles.vinylSection} ${
+        theme === "blue" ? styles.vinylSectionBlue : styles.vinylSectionRed
+      }`}
+      aria-label="Trình phát nhạc Xuân Đinh Mùi 2027"
+    >
+      {/* Left: Realistic Spinning Vinyl Record + Animated Metallic Gold Tonearm */}
+      <div className={styles.vinylStage}>
+        <button
+          type="button"
+          onClick={onTogglePlay}
+          aria-label={isPlaying ? "Tạm dừng đĩa nhạc Xuân" : "Phát đĩa nhạc Xuân"}
+          className={styles.vinylButton}
+        >
+          <span className={styles.vinylHalo} aria-hidden="true" />
+
+          <span
+            className={`${styles.vinylDisc} ${
+              isPlaying && animated ? styles.vinylDiscSpinning : ""
+            }`}
+            aria-hidden="true"
+          >
+            {/* Concentric glossy grooves & light sheen */}
+            <span className={styles.vinylGrooves} />
+            <span className={styles.vinylSheen} />
+
+            {/* Center circular Tet 2027 art label */}
+            <span
+              className={`${styles.vinylLabel} ${
+                theme === "blue" ? styles.vinylLabelBlue : styles.vinylLabelRed
+              }`}
+            >
+              <span className={styles.vinylLabelTitle}>Tết</span>
+              <span className={styles.vinylLabelYear}>2027</span>
+              <span className={styles.vinylSpindle} />
+            </span>
+          </span>
+        </button>
+
+        {/* Metallic Gold Tonearm pivoting smoothly onto the record when playing */}
+        <svg
+          viewBox="0 0 44 102"
+          fill="none"
+          aria-hidden="true"
+          className={`${styles.tonearm} ${
+            isPlaying ? styles.tonearmActive : styles.tonearmParked
+          }`}
+        >
+          <defs>
+            <linearGradient id="tonearm-gold" x1="22" y1="0" x2="22" y2="100" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#fff3b8" />
+              <stop offset="50%" stopColor="#eab308" />
+              <stop offset="100%" stopColor="#b45309" />
+            </linearGradient>
+          </defs>
+          {/* Pivot gimbal mount */}
+          <circle cx="29" cy="14" r="7.5" fill="url(#tonearm-gold)" />
+          <circle cx="29" cy="14" r="3.2" fill="#451a03" />
+          {/* Curved metallic arm */}
+          <path
+            d="M29 18 L27 68 L14 88"
+            stroke="url(#tonearm-gold)"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Cartridge headshell */}
+          <path
+            d="M16 83 L10 92 L15 95 L21 86 Z"
+            fill="url(#tonearm-gold)"
+          />
+        </svg>
+      </div>
+
+      {/* Right: Track Info, Animated Waveform, Golden Progress Scrubber, Transport Row */}
+      <div className={styles.vinylInfo}>
+        <div className={styles.vinylHeader}>
+          <p className={styles.vinylNowPlaying}>
+            {isPlaying ? "ĐANG PHÁT: " : "NHẠC XUÂN: "}
+            <span>{trackTitle}</span>
+          </p>
+          <p className={styles.vinylSubtitle}>{trackSubtitle}</p>
+        </div>
+
+        {/* 52-bar Animated Golden Waveform */}
+        <div className={styles.waveformRow} aria-hidden="true">
+          {WAVEFORM_WEIGHTS.map((weight, idx) => {
+            const passed = idx / WAVEFORM_WEIGHTS.length <= progressRatio;
+            return (
+              <span
+                key={idx}
+                className={`${styles.waveBar} ${
+                  passed ? styles.waveBarPlayed : ""
+                } ${isPlaying && animated ? styles.waveBarLive : ""}`}
+                style={
+                  {
+                    "--bar-h": `${Math.max(18, Math.round(weight * 100))}%`,
+                    "--bar-delay": `${((idx * 73) % 11) * -0.11}s`,
+                    "--bar-dur": `${0.68 + ((idx * 37) % 7) * 0.1}s`,
+                  } as CSSProperties
+                }
+              />
+            );
+          })}
+        </div>
+
+        {/* Golden Progress Bar + Time Readout */}
+        <div className={styles.scrubberRow}>
+          <div className={styles.scrubberTrackWrap}>
+            <div className={styles.scrubberTrack}>
+              <div
+                className={styles.scrubberFill}
+                style={{ width: progressPercent }}
+              />
+              <span
+                className={styles.scrubberThumb}
+                style={{ left: progressPercent }}
+              />
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={safeDuration}
+              step={1}
+              value={Math.min(safeDuration, Math.floor(currentTimeSec))}
+              disabled={!canSeek}
+              onChange={(event) => onSeek(Number(event.target.value))}
+              aria-label="Tiến độ bài hát"
+              className={styles.scrubberInput}
+            />
+          </div>
+          <span className={styles.timeReadout}>
+            {formatDuration(currentTimeSec)} / {formatDuration(safeDuration)}
+          </span>
+        </div>
+
+        {/* Exact 6-Button Gold Transport Row + Compact Volume & MP3 Upload */}
+        <div className={styles.transportRow}>
+          <div className={styles.transportPrimary}>
+            <button
+              type="button"
+              onClick={onToggleShuffle}
+              aria-label="Phát ngẫu nhiên"
+              aria-pressed={shuffleEnabled}
+              className={`${styles.transportBtn} ${
+                shuffleEnabled ? styles.transportBtnActive : ""
+              }`}
+              title="Phát ngẫu nhiên"
+            >
+              <Shuffle className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onPrevTrack}
+              aria-label="Bài trước"
+              className={styles.transportBtn}
+              title="Bài trước"
+            >
+              <SkipBack className="h-4 w-4 fill-current" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onTogglePlay}
+              aria-label={isPlaying ? "Tạm dừng nhạc" : "Phát nhạc"}
+              className={styles.transportPlayBtn}
+              title={isPlaying ? "Tạm dừng" : "Phát nhạc"}
+            >
+              {isPlaying ? (
+                <Pause className="h-5 w-5 fill-current" aria-hidden="true" />
+              ) : (
+                <Play className="h-5 w-5 translate-x-0.5 fill-current" aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onNextTrack}
+              aria-label="Bài tiếp theo"
+              className={styles.transportBtn}
+              title="Bài tiếp theo"
+            >
+              <SkipForward className="h-4 w-4 fill-current" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleRepeat}
+              aria-label="Lặp lại bài hát"
+              aria-pressed={repeatEnabled}
+              className={`${styles.transportBtn} ${
+                repeatEnabled ? styles.transportBtnActive : ""
+              }`}
+              title="Lặp lại"
+            >
+              <Repeat className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleLike}
+              aria-label={liked ? "Bỏ yêu thích" : "Yêu thích và bắn pháo hoa"}
+              aria-pressed={liked}
+              className={`${styles.transportBtn} ${
+                liked ? styles.transportHeartActive : ""
+              }`}
+              title="Yêu thích"
+            >
+              <Heart
+                className={`h-4 w-4 ${liked ? "fill-current" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+
+          <div className={styles.transportExtras}>
+            <button
+              type="button"
+              onClick={onToggleMute}
+              aria-label={muted || volume === 0 ? "Bật tiếng" : "Tắt tiếng"}
+              className={styles.transportMiniBtn}
+              title={muted || volume === 0 ? "Bật tiếng" : "Tắt tiếng"}
+            >
+              {muted || volume === 0 ? (
+                <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={muted ? 0 : volume}
+              onChange={(event) => onVolumeChange(Number(event.target.value))}
+              aria-label="Âm lượng nhạc Xuân"
+              className={styles.miniVolumeSlider}
+            />
+
+            <label className={styles.mp3Btn} title="Tải nhạc MP3 từ máy">
+              <Upload className="h-3 w-3" aria-hidden="true" />
+              <span>MP3</span>
+              <input
+                type="file"
+                accept="audio/*"
+                onChange={onUploadCustomAudio}
+                className={styles.hiddenInput}
+              />
+            </label>
+          </div>
+        </div>
+
+        {audioStatus && (
+          <p className={styles.audioNotice} role="status">
+            {audioStatus}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
