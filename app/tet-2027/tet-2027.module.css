@@ -58,28 +58,167 @@
 }
 
 /* ============================================================================
-   THEME 1: RED IMPERIAL CRIMSON & DONG SON DRUMS (mau_do.png)
+   THEME 1: RED IMPERIAL BROCADE & SILK RIBBONS (mau_do_v2.png)
    ============================================================================ */
 
-.redBaseGradient {
+.redLandscapeImg {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 64% 58% at 50% 42%, #9d1a20 0%, #831217 44%, #640b10 82%, #4a060a 100%);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  scale: 1;
+  will-change: scale;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .redLandscapeImg {
+    animation: blueLandscapeBreathe 26s ease-in-out infinite alternate;
+  }
 }
 
 .redAmbientGlow {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 46% 36% at 50% 34%, rgba(251, 191, 36, 0.14) 0%, transparent 72%),
-    radial-gradient(ellipse 48% 34% at 50% 60%, rgba(245, 158, 11, 0.1) 0%, transparent 74%);
+    radial-gradient(ellipse 46% 36% at 50% 34%, rgba(251, 191, 36, 0.13) 0%, transparent 72%),
+    radial-gradient(ellipse 48% 34% at 50% 60%, rgba(245, 158, 11, 0.09) 0%, transparent 74%);
   opacity: 0.78;
+  mix-blend-mode: screen;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .redAmbientGlow {
     animation: gentleGlowBreathe 8s ease-in-out infinite alternate;
+  }
+}
+
+.redSilkSheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(254, 232, 148, 0.11) 46%,
+    rgba(255, 248, 214, 0.04) 55%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  translate: -100% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .redSilkSheen {
+    animation: silkSweep 11.5s ease-in-out infinite;
+  }
+}
+
+.redMistA,
+.redMistB {
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  height: 32%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  translate: 0 0;
+}
+
+.redMistA {
+  top: 28%;
+  background:
+    radial-gradient(ellipse 30% 56% at 20% 55%, rgba(251, 191, 36, 0.11), transparent 72%),
+    radial-gradient(ellipse 32% 52% at 80% 52%, rgba(245, 158, 11, 0.1), transparent 72%);
+}
+
+.redMistB {
+  bottom: 18%;
+  background:
+    radial-gradient(ellipse 34% 52% at 24% 60%, rgba(253, 224, 71, 0.08), transparent 74%),
+    radial-gradient(ellipse 34% 52% at 76% 58%, rgba(251, 191, 36, 0.09), transparent 74%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .redMistA {
+    animation: mistGlideA 20s ease-in-out infinite alternate;
+  }
+  .redMistB {
+    animation: mistGlideB 26s ease-in-out -5s infinite alternate;
+  }
+}
+
+/* Warm Candlelight Halos Aligned Over Red V2 Silk Lanterns */
+.redV2LanternGlow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 236, 158, 0.62) 0%,
+    rgba(249, 115, 22, 0.24) 50%,
+    transparent 76%
+  );
+  filter: blur(12px);
+  mix-blend-mode: screen;
+  scale: 1;
+}
+
+.redV2LanternLeftA {
+  left: 2.2%;
+  top: 22.5%;
+  width: clamp(64px, 7.6vw, 128px);
+  aspect-ratio: 1;
+}
+
+.redV2LanternLeftB {
+  left: 8.6%;
+  top: 19%;
+  width: clamp(50px, 5.8vw, 96px);
+  aspect-ratio: 1;
+}
+
+.redV2LanternRight {
+  right: 6.4%;
+  top: 19.5%;
+  width: clamp(64px, 7.4vw, 124px);
+  aspect-ratio: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .redV2LanternLeftA {
+    animation: lanternPulse 3.5s ease-in-out infinite alternate;
+  }
+  .redV2LanternLeftB {
+    animation: lanternPulse 3.1s ease-in-out -1.4s infinite alternate;
+  }
+  .redV2LanternRight {
+    animation: lanternPulse 3.8s ease-in-out -0.8s infinite alternate;
+  }
+}
+
+.fwRedV2Left {
+  left: 18.2%;
+  top: 16.5%;
+  width: clamp(82px, 9.4vw, 152px);
+  opacity: 0.45;
+  mix-blend-mode: screen;
+}
+
+.fwRedV2Right {
+  right: 19.6%;
+  top: 17.5%;
+  width: clamp(82px, 9.2vw, 148px);
+  opacity: 0.45;
+  mix-blend-mode: screen;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fwRedV2Left {
+    animation: fireworkBloom 5.8s ease-in-out infinite alternate;
+  }
+  .fwRedV2Right {
+    animation: fireworkBloom 6.4s ease-in-out -2.2s infinite alternate;
   }
 }
 
@@ -1057,13 +1196,102 @@
   flex-shrink: 0;
 }
 
-/* 2. Golden Goat Mascot on Auspicious Clouds */
-.mascotWrap {
+/* 2. Golden Goat Mascot + Pair of Flying Celestial Cranes (Red V2) */
+.mascotEnsemble {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   margin-top: clamp(-4px, -0.4vh, 0px);
+}
+
+.craneSide {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  translate: 0 0;
+  rotate: 0deg;
+  will-change: translate, rotate;
+}
+
+.craneSideLeft {
+  margin-right: clamp(-26px, -2.6vw, -10px);
+  margin-top: clamp(-30px, -2.9vh, -14px);
+}
+
+.craneSideRight {
+  margin-left: clamp(-26px, -2.6vw, -10px);
+  margin-top: clamp(-30px, -2.9vh, -14px);
+}
+
+.craneImg {
+  position: relative;
+  z-index: 2;
+  width: clamp(60px, 7.2vw, 114px);
+  height: auto;
+  user-select: none;
+  filter: drop-shadow(0 6px 12px rgba(45, 4, 8, 0.55));
+}
+
+.craneMiniCloud {
+  position: relative;
+  z-index: 1;
+  width: clamp(30px, 3.2vw, 50px);
+  height: auto;
+  margin-top: -24%;
+  opacity: 0.94;
+  user-select: none;
+  filter: drop-shadow(0 4px 8px rgba(45, 4, 8, 0.45));
+}
+
+.craneMiniCloudLeft {
+  align-self: flex-end;
+  margin-right: -8%;
+}
+
+.craneMiniCloudRight {
+  align-self: flex-start;
+  margin-left: -8%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .craneGlideLeft {
+    animation: craneSoarLeft 4.8s ease-in-out infinite alternate;
+  }
+  .craneGlideRight {
+    animation: craneSoarRight 5.2s ease-in-out -1.4s infinite alternate;
+  }
+}
+
+@keyframes craneSoarLeft {
+  0% {
+    translate: -4px 4px;
+    rotate: -2.6deg;
+  }
+  100% {
+    translate: 4px -6px;
+    rotate: 2.2deg;
+  }
+}
+
+@keyframes craneSoarRight {
+  0% {
+    translate: 4px 4px;
+    rotate: 2.6deg;
+  }
+  100% {
+    translate: -4px -6px;
+    rotate: -2.2deg;
+  }
+}
+
+.mascotWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   translate: 0 0;
   will-change: translate;
 }
@@ -1790,7 +2018,7 @@
 .blessingScript {
   margin: 0;
   font-family: var(--font-tet-script), "Dancing Script", cursive;
-  font-size: clamp(1.2rem, 2.1vw, 2.05rem);
+  font-size: clamp(1.08rem, 1.78vw, 1.72rem);
   font-weight: 600;
   line-height: 1.18;
   letter-spacing: 0.02em;

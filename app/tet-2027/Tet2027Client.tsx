@@ -571,29 +571,79 @@ export function Tet2027Client() {
           )}
         </header>
 
-        {/* 2. Majestic Golden Goat Mascot on Auspicious Clouds */}
-        <div
-          className={`${styles.mascotWrap} ${
-            effectsEnabled ? styles.mascotFloating : ""
-          }`}
-        >
-          <span className={styles.mascotGlow} aria-hidden="true" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/festive/tet/v2/goat-mascot.webp"
-            alt="Linh vật Dê Vàng Tết Đinh Mùi 2027"
-            fetchPriority={theme === "red" ? "high" : undefined}
-            draggable={false}
-            className={styles.mascotImg}
-          />
+        {/* 2. Majestic Golden Goat Mascot on Auspicious Clouds (+ Pair of Flying Cranes in Red V2) */}
+        <div className={styles.mascotEnsemble}>
           {theme === "red" && (
-            /* eslint-disable-next-line @next/next/no-img-element */
+            <div
+              className={`${styles.craneSide} ${styles.craneSideLeft} ${
+                effectsEnabled ? styles.craneGlideLeft : ""
+              }`}
+              aria-hidden="true"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/festive/tet/v2/crane-left.webp"
+                alt=""
+                draggable={false}
+                className={styles.craneImg}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/festive/tet/v2/gold-cloud.webp"
+                alt=""
+                draggable={false}
+                className={`${styles.craneMiniCloud} ${styles.craneMiniCloudLeft}`}
+              />
+            </div>
+          )}
+
+          <div
+            className={`${styles.mascotWrap} ${
+              effectsEnabled ? styles.mascotFloating : ""
+            }`}
+          >
+            <span className={styles.mascotGlow} aria-hidden="true" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/festive/tet/v2/red-seal-phuc.webp"
-              alt="Ấn triện Phúc"
+              src="/festive/tet/v2/goat-mascot.webp"
+              alt="Linh vật Dê Vàng Tết Đinh Mùi 2027"
+              fetchPriority={theme === "red" ? "high" : undefined}
               draggable={false}
-              className={styles.redSealPhuc}
+              className={styles.mascotImg}
             />
+            {theme === "red" && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src="/festive/tet/v2/red-seal-phuc.webp"
+                alt="Ấn triện Phúc"
+                draggable={false}
+                className={styles.redSealPhuc}
+              />
+            )}
+          </div>
+
+          {theme === "red" && (
+            <div
+              className={`${styles.craneSide} ${styles.craneSideRight} ${
+                effectsEnabled ? styles.craneGlideRight : ""
+              }`}
+              aria-hidden="true"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/festive/tet/v2/crane-right.webp"
+                alt=""
+                draggable={false}
+                className={styles.craneImg}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/festive/tet/v2/gold-cloud.webp"
+                alt=""
+                draggable={false}
+                className={`${styles.craneMiniCloud} ${styles.craneMiniCloudRight}`}
+              />
+            </div>
           )}
         </div>
 
