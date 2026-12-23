@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { FireworkBurstSvg, SkyLanternSvg } from "./Tet2027Ornaments";
+import { Tet2027BlueSilkCanvas } from "./Tet2027BlueSilkCanvas";
 import styles from "./tet-2027.module.css";
 
 export type Tet2027Theme = "red" | "blue";
@@ -25,14 +26,30 @@ const RED_GOLD_FLAKES = [
 ];
 
 const BLUE_STARS = [
-  { id: "bs-1", left: "24%", top: "10%", size: "4px", dur: "3.6s", delay: "-0.5s" },
-  { id: "bs-2", left: "34%", top: "19%", size: "3px", dur: "4.4s", delay: "-1.8s" },
-  { id: "bs-3", left: "66%", top: "16%", size: "4px", dur: "3.9s", delay: "-2.6s" },
-  { id: "bs-4", left: "75%", top: "9%", size: "3px", dur: "4.8s", delay: "-1.1s" },
-  { id: "bs-5", left: "19%", top: "34%", size: "3px", dur: "5.2s", delay: "-3.0s" },
-  { id: "bs-6", left: "79%", top: "36%", size: "4px", dur: "4.1s", delay: "-0.9s" },
-  { id: "bs-7", left: "62%", top: "31%", size: "3px", dur: "4.6s", delay: "-2.2s" },
-  { id: "bs-8", left: "38%", top: "8%", size: "3px", dur: "3.8s", delay: "-1.5s" },
+  { id: "bs-1", left: "22%", top: "9%", size: "4px", dur: "3.6s", delay: "-0.5s", glint: true },
+  { id: "bs-2", left: "34%", top: "18%", size: "3px", dur: "4.4s", delay: "-1.8s", glint: false },
+  { id: "bs-3", left: "66%", top: "15%", size: "4px", dur: "3.9s", delay: "-2.6s", glint: true },
+  { id: "bs-4", left: "74%", top: "8%", size: "3px", dur: "4.8s", delay: "-1.1s", glint: false },
+  { id: "bs-5", left: "18%", top: "33%", size: "3px", dur: "5.2s", delay: "-3.0s", glint: false },
+  { id: "bs-6", left: "79%", top: "35%", size: "4px", dur: "4.1s", delay: "-0.9s", glint: true },
+  { id: "bs-7", left: "61%", top: "30%", size: "3px", dur: "4.6s", delay: "-2.2s", glint: false },
+  { id: "bs-8", left: "39%", top: "7%", size: "3px", dur: "3.8s", delay: "-1.5s", glint: false },
+  { id: "bs-9", left: "51%", top: "11%", size: "3.5px", dur: "4.3s", delay: "-2.1s", glint: true },
+  { id: "bs-10", left: "28%", top: "27%", size: "2.5px", dur: "5.0s", delay: "-0.4s", glint: false },
+  { id: "bs-11", left: "70%", top: "24%", size: "3px", dur: "3.7s", delay: "-3.2s", glint: false },
+  { id: "bs-12", left: "13%", top: "21%", size: "3.5px", dur: "4.9s", delay: "-1.9s", glint: false },
+  { id: "bs-13", left: "46%", top: "22%", size: "2.5px", dur: "4.2s", delay: "-2.8s", glint: false },
+  { id: "bs-14", left: "86%", top: "29%", size: "3px", dur: "3.5s", delay: "-1.3s", glint: true },
+];
+
+const BLUE_PETALS = [
+  { id: "bp-1", left: "10%", top: "14%", size: "18px", dur: "14s", delay: "-1s", driftX: "22vw", driftY: "52vh", rot: "210deg" },
+  { id: "bp-2", left: "18%", top: "8%", size: "14px", dur: "17s", delay: "-5.5s", driftX: "28vw", driftY: "60vh", rot: "-185deg" },
+  { id: "bp-3", left: "6%", top: "26%", size: "16px", dur: "15.5s", delay: "-9s", driftX: "24vw", driftY: "46vh", rot: "160deg" },
+  { id: "bp-4", left: "26%", top: "12%", size: "13px", dur: "18.5s", delay: "-3.2s", driftX: "20vw", driftY: "56vh", rot: "-240deg" },
+  { id: "bp-5", left: "68%", top: "16%", size: "14px", dur: "16.5s", delay: "-7.8s", driftX: "16vw", driftY: "48vh", rot: "190deg" },
+  { id: "bp-6", left: "54%", top: "10%", size: "12px", dur: "19s", delay: "-12s", driftX: "18vw", driftY: "54vh", rot: "-170deg" },
+  { id: "bp-7", left: "14%", top: "38%", size: "15px", dur: "13.5s", delay: "-4.4s", driftX: "26vw", driftY: "42vh", rot: "225deg" },
 ];
 
 export function Tet2027SceneBackdrop({
@@ -132,7 +149,7 @@ export function Tet2027SceneBackdrop({
           theme === "blue" ? styles.themeLayerVisible : styles.themeLayerHidden
         }`}
       >
-        {/* Full-bleed clean moonlit mountains, full moon, pavilion, golden ribbon & fans */}
+        {/* 1. Full-bleed moonlit mountains, full moon, pavilion, golden ribbon & fans */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/festive/tet/v2/blue-backdrop.webp"
@@ -142,25 +159,11 @@ export function Tet2027SceneBackdrop({
           className={styles.blueLandscapeImg}
         />
 
-        {/* Luminous pulsing moonlight halo over top-right full moon */}
-        <div className={styles.moonGlowPulse} />
-
-        {/* Soft valley mist gliding smoothly across the blue mountain ranges */}
-        <div className={styles.valleyMistA} />
-        <div className={styles.valleyMistB} />
-
-        {/* Flowing golden silk light shimmer sweep */}
-        <div className={styles.silkRibbonSheen} />
-
-        {/* Subtle warm candlelight flicker over the right royal pavilion lanterns */}
-        <span className={`${styles.pavilionGlow} ${styles.pavilionGlowA}`} />
-        <span className={`${styles.pavilionGlow} ${styles.pavilionGlowB}`} />
-
-        {/* Twinkling celestial starlight sparkles */}
+        {/* 2. Twinkling celestial starfield & occasional golden shooting stars */}
         {BLUE_STARS.map((star) => (
           <span
             key={star.id}
-            className={styles.blueStar}
+            className={`${styles.blueStar} ${star.glint ? styles.blueStarGlint : ""}`}
             style={
               {
                 left: star.left,
@@ -173,8 +176,72 @@ export function Tet2027SceneBackdrop({
             }
           />
         ))}
+        <span className={`${styles.blueShootingStar} ${styles.blueShootingStarA}`} />
+        <span className={`${styles.blueShootingStar} ${styles.blueShootingStarB}`} />
 
-        {/* Top-Left Swaying Hoa Đào Branch + 2 Independently Swinging Golden Silk Lanterns */}
+        {/* 3. Luminous pulsing moonlight halo over top-right full moon */}
+        <div className={styles.moonGlowPulse} />
+
+        {/* 4. Drifting 3D metallic gold auspicious clouds matching mau_xanh.png */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/blue-cloud-gold.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.blueCloud} ${styles.blueCloudMoon}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/blue-cloud-gold.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.blueCloud} ${styles.blueCloudTop}`}
+        />
+
+        {/* 5. Soft atmospheric mountain valley mist gliding in parallax */}
+        <div className={styles.valleyMistA} />
+        <div className={styles.valleyMistB} />
+
+        {/* 6. Royal pavilion warm lantern flicker & rising golden light wisps */}
+        <span className={`${styles.pavilionGlow} ${styles.pavilionGlowA}`} />
+        <span className={`${styles.pavilionGlow} ${styles.pavilionGlowB}`} />
+        <span className={`${styles.pavilionGlow} ${styles.pavilionGlowC}`} />
+        <span className={`${styles.pavilionWisp} ${styles.pavilionWispA}`} />
+        <span className={`${styles.pavilionWisp} ${styles.pavilionWispB}`} />
+
+        {/* 7. Hero Flowing Golden Silk Ribbons (translucent golden organza silk warped at 60fps) */}
+        <Tet2027BlueSilkCanvas
+          active={theme === "blue"}
+          animated={animated}
+          className={styles.blueSilkCanvas}
+        />
+        <div className={styles.silkRibbonSheen} />
+
+        {/* 8. Drifting 3D champagne-gold petals floating on the night breeze */}
+        {BLUE_PETALS.map((petal) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={petal.id}
+            src="/festive/tet/v2/blue-petal-gold.webp"
+            alt=""
+            draggable={false}
+            className={styles.bluePetal}
+            style={
+              {
+                left: petal.left,
+                top: petal.top,
+                width: petal.size,
+                "--petal-dur": petal.dur,
+                "--petal-delay": petal.delay,
+                "--petal-dx": petal.driftX,
+                "--petal-dy": petal.driftY,
+                "--petal-rot": petal.rot,
+              } as CSSProperties
+            }
+          />
+        ))}
+
+        {/* 11. Top-Left Swaying Hoa Đào Branch + 2 Independently Swinging Golden Silk Lanterns */}
         <div className={`${styles.cornerBranchGroup} ${styles.topLeftBranchGroup}`}>
           <div
             className={`${styles.hangingLanternSlot} ${styles.daoLanternPrimary}`}
