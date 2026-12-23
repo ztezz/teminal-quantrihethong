@@ -2787,69 +2787,14 @@
   will-change: transform;
 }
 
-.mascotGoatStage {
-  position: relative;
+.mascotGoatImg {
   height: 100%;
   width: auto;
-  aspect-ratio: 562 / 720;
+  max-width: none;
+  display: block;
   user-select: none;
   filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5))
     drop-shadow(0 0 12px rgba(254, 224, 130, 0.24));
-}
-
-.mascotGoatLayer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  display: block;
-  object-fit: contain;
-  user-select: none;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-.mascotGoatLegFL {
-  z-index: 1;
-  transform-origin: 27% 64.2%;
-}
-
-.mascotGoatLegBL {
-  z-index: 1;
-  transform-origin: 60% 94%;
-}
-
-.mascotGoatHeadWrap {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  transform-origin: 33.5% 47%;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.mascotGoatHeadRight {
-  opacity: 1;
-}
-
-.mascotGoatHeadCenter,
-.mascotGoatHeadLeft {
-  opacity: 0;
-}
-
-.mascotGoatTorso {
-  z-index: 3;
-}
-
-.mascotGoatLegFR {
-  z-index: 4;
-  transform-origin: 38% 96%;
-}
-
-.mascotGoatLegBR {
-  z-index: 4;
-  transform-origin: 92% 96%;
 }
 
 /* Layer 4: Pair of Soaring Celestial Cranes */
@@ -2896,36 +2841,6 @@
 
   .mascotAnimated .mascotCloudsWrap {
     animation: mascotCloudsDrift 6.4s ease-in-out infinite alternate;
-  }
-
-  .mascotAnimated .mascotGoatWrap {
-    animation: mascotGoatAlive 3.6s ease-in-out infinite;
-  }
-
-  .mascotAnimated .mascotGoatLegFL {
-    animation: mascotGoatLegFLStomp 3.6s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
-  }
-
-  .mascotAnimated .mascotGoatLegFR,
-  .mascotAnimated .mascotGoatLegBL,
-  .mascotAnimated .mascotGoatLegBR {
-    animation: mascotGoatLegPlanted 3.6s ease-in-out infinite;
-  }
-
-  .mascotAnimated .mascotGoatHeadWrap {
-    animation: mascotGoatHeadSway 8s ease-in-out infinite;
-  }
-
-  .mascotAnimated .mascotGoatHeadRight {
-    animation: mascotGoatHeadRightCycle 8s linear infinite;
-  }
-
-  .mascotAnimated .mascotGoatHeadCenter {
-    animation: mascotGoatHeadCenterCycle 8s linear infinite;
-  }
-
-  .mascotAnimated .mascotGoatHeadLeft {
-    animation: mascotGoatHeadLeftCycle 8s linear infinite;
   }
 
   .mascotAnimated .mascotCraneLeftWrap {
@@ -2975,163 +2890,6 @@
   }
   100% {
     transform: translate3d(4px, 1px, 0) scale(1.012);
-  }
-}
-
-@keyframes mascotGoatAlive {
-  0%,
-  38%,
-  88%,
-  100% {
-    transform: translateX(-52%) translateY(0px) scale(1);
-  }
-  20% {
-    transform: translateX(-52%) translateY(-2.5px) scale(1.004);
-  }
-  49% {
-    transform: translateX(-52%) translateY(-3.5px) rotate(0.4deg) scale(1.006);
-  }
-  56% {
-    transform: translateX(-52%) translateY(2.5px) rotate(-0.5deg) scale(0.996);
-  }
-  63% {
-    transform: translateX(-52%) translateY(-2.5px) rotate(0.3deg) scale(1.004);
-  }
-  70% {
-    transform: translateX(-52%) translateY(2px) rotate(-0.4deg) scale(0.997);
-  }
-}
-
-@keyframes mascotGoatLegFLStomp {
-  0%,
-  38%,
-  86%,
-  100% {
-    transform: rotate(0deg) translate3d(0, 0, 0);
-  }
-  20% {
-    transform: rotate(1.4deg) translate3d(0, -0.3%, 0);
-  }
-  48% {
-    transform: rotate(7.5deg) translate3d(-0.5%, -1.6%, 0);
-  }
-  55% {
-    transform: rotate(-14deg) translate3d(0.7%, 2.2%, 0);
-  }
-  59% {
-    transform: rotate(-12.5deg) translate3d(0.6%, 1.9%, 0);
-  }
-  65% {
-    transform: rotate(5deg) translate3d(-0.3%, -1%, 0);
-  }
-  71% {
-    transform: rotate(-12deg) translate3d(0.5%, 1.8%, 0);
-  }
-  75% {
-    transform: rotate(-10.5deg) translate3d(0.4%, 1.5%, 0);
-  }
-}
-
-@keyframes mascotGoatLegPlanted {
-  0%,
-  48%,
-  78%,
-  100% {
-    transform: scaleY(1);
-  }
-  56% {
-    transform: scaleY(0.986);
-  }
-  63% {
-    transform: scaleY(1.004);
-  }
-  71% {
-    transform: scaleY(0.989);
-  }
-}
-
-@keyframes mascotGoatHeadSway {
-  0%,
-  21%,
-  95%,
-  100% {
-    transform: rotate(0deg) translate3d(0, 0, 0);
-  }
-  25% {
-    transform: rotate(-1.6deg) translate3d(-0.2%, -0.4%, 0);
-  }
-  34%,
-  40% {
-    transform: rotate(-0.5deg) translate3d(0, -0.3%, 0);
-  }
-  46% {
-    transform: rotate(-3.2deg) translate3d(-0.6%, -0.2%, 0);
-  }
-  54%,
-  66% {
-    transform: rotate(-2.2deg) translate3d(-0.5%, -0.2%, 0);
-  }
-  74% {
-    transform: rotate(-0.4deg) translate3d(0, -0.3%, 0);
-  }
-  84% {
-    transform: rotate(-0.5deg) translate3d(0, -0.3%, 0);
-  }
-  91% {
-    transform: rotate(0.8deg) translate3d(0.2%, 0, 0);
-  }
-}
-
-@keyframes mascotGoatHeadRightCycle {
-  0%,
-  23% {
-    opacity: 1;
-  }
-  25.5%,
-  88.5% {
-    opacity: 0;
-  }
-  91%,
-  100% {
-    opacity: 1;
-  }
-}
-
-@keyframes mascotGoatHeadCenterCycle {
-  0%,
-  22.5% {
-    opacity: 0;
-  }
-  25%,
-  42% {
-    opacity: 1;
-  }
-  44.5%,
-  69.5% {
-    opacity: 0;
-  }
-  72%,
-  88.5% {
-    opacity: 1;
-  }
-  91%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes mascotGoatHeadLeftCycle {
-  0%,
-  42% {
-    opacity: 0;
-  }
-  44.5%,
-  69.5% {
-    opacity: 1;
-  }
-  72%,
-  100% {
-    opacity: 0;
   }
 }
 
