@@ -1,8 +1,20 @@
 "use client";
 
-import type { ChangeEvent, CSSProperties } from "react";
 import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type CSSProperties,
+} from "react";
+import {
+  Disc3,
+  Eye,
+  EyeOff,
   Heart,
+  ListMusic,
+  Music2,
   Pause,
   Play,
   Repeat,
@@ -12,6 +24,7 @@ import {
   Upload,
   Volume2,
   VolumeX,
+  X,
 } from "lucide-react";
 import type { Tet2027Theme } from "./Tet2027SceneBackdrop";
 import styles from "./tet-2027.module.css";
@@ -33,6 +46,20 @@ function formatDuration(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
+export interface Tet2027PlaylistTrackItem {
+  id: string;
+  title: string;
+  badge: string;
+  isCurrent: boolean;
+}
+
+export interface Tet2027PlaylistAlbumOption {
+  id: string;
+  name: string;
+  trackCount: number;
+  isActiveInSettings: boolean;
+}
+
 export interface Tet2027VinylPlayerProps {
   theme: Tet2027Theme;
   trackTitle: string;
@@ -48,6 +75,13 @@ export interface Tet2027VinylPlayerProps {
   durationSec: number;
   canSeek: boolean;
   audioStatus: string | null;
+  playlistLabel: string;
+  playlistSource: "settings" | "builtin" | "local";
+  playlistItems: Tet2027PlaylistTrackItem[];
+  albums: Tet2027PlaylistAlbumOption[];
+  selectedAlbumId: string | null;
+  canToggleYouTubeVideo: boolean;
+  showYouTubeVideo: boolean;
   onTogglePlay: () => void;
   onPrevTrack: () => void;
   onNextTrack: () => void;
@@ -58,6 +92,9 @@ export interface Tet2027VinylPlayerProps {
   onVolumeChange: (nextVolume: number) => void;
   onSeek: (nextSeconds: number) => void;
   onUploadCustomAudio: (event: ChangeEvent<HTMLInputElement>) => void;
+  onSelectTrack: (index: number) => void;
+  onSelectAlbum: (albumId: string | null) => void;
+  onToggleYouTubeVideo: () => void;
 }
 
 export function Tet2027VinylPlayer({
@@ -75,6 +112,13 @@ export function Tet2027VinylPlayer({
   durationSec,
   canSeek,
   audioStatus,
+  playlistLabel,
+  playlistSource,
+  playlistItems,
+  albums,
+  selectedAlbumId,
+  canToggleYouTubeVideo,
+  showYouTubeVideo,
   onTogglePlay,
   onPrevTrack,
   onNextTrack,
@@ -85,18 +129,196 @@ export function Tet2027VinylPlayer({
   onVolumeChange,
   onSeek,
   onUploadCustomAudio,
+  onSelectTrack,
+  onSelectAlbum,
+  onToggleYouTubeVideo,
 }: Tet2027VinylPlayerProps) {
+  const [playlistOpen, setPlaylistOpen] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const playlistPanelId = useId();
+
+  useEffect(() => {
+    if (!playlistOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        sectionRef.current &&
+        !sectionRef.current.contains(event.target as Node)
+      ) {
+        setPlaylistOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPlaylistOpen(false);
+      }
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [playlistOpen]);
+
   const safeDuration = Math.max(1, durationSec);
-  const progressRatio = Math.max(0, Math.min(1, currentTimeSec / safeDuration));
+  const hasKnownDuration = Number.isFinite(durationSec) && durationSec > 0;
+  const progressRatio = hasKnownDuration
+    ? Math.max(0, Math.min(1, currentTimeSec / safeDuration))
+    : 0;
   const progressPercent = `${(progressRatio * 100).toFixed(2)}%`;
 
   return (
     <section
+      ref={sectionRef}
       className={`${styles.vinylSection} ${
         theme === "blue" ? styles.vinylSectionBlue : styles.vinylSectionRed
       }`}
       aria-label="Trình phát nhạc Xuân Đinh Mùi 2027"
     >
+      {/* Floating Playlist Drawer anchored cleanly above the vinyl player */}
+      {playlistOpen && (
+        <div
+          id={playlistPanelId}
+          className={`${styles.playlistPopover} ${
+            theme === "blue"
+              ? styles.playlistPopoverBlue
+              : styles.playlistPopoverRed
+          }`}
+          role="region"
+          aria-label="Danh sách phát nhạc Tết 2027"
+        >
+          <div className={styles.playlistHeader}>
+            <div className={styles.playlistTitleWrap}>
+              {playlistSource === "settings" ? (
+                <Disc3 className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+              ) : (
+                <Music2 className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+              )}
+              <span className={styles.playlistTitle}>{playlistLabel}</span>
+              <span className={styles.playlistSourceBadge}>
+                {playlistSource === "settings"
+                  ? "Từ Cài đặt"
+                  : playlistSource === "local"
+                    ? "Từ máy"
+                    : "Mặc định"}
+              </span>
+            </div>
+
+            <div className={styles.playlistHeaderActions}>
+              {canToggleYouTubeVideo && (
+                <button
+                  type="button"
+                  onClick={onToggleYouTubeVideo}
+                  className={styles.playlistIconBtn}
+                  title={
+                    showYouTubeVideo
+                      ? "Ẩn khung video YouTube"
+                      : "Hiện khung video YouTube"
+                  }
+                  aria-label={
+                    showYouTubeVideo
+                      ? "Ẩn khung video YouTube"
+                      : "Hiện khung video YouTube"
+                  }
+                  aria-pressed={showYouTubeVideo}
+                >
+                  {showYouTubeVideo ? (
+                    <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setPlaylistOpen(false)}
+                className={styles.playlistIconBtn}
+                aria-label="Đóng danh sách nhạc"
+                title="Đóng"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          {albums.length > 0 && (
+            <div
+              className={styles.playlistAlbumRow}
+              role="group"
+              aria-label="Chọn album từ Cài đặt"
+            >
+              {albums.map((album) => {
+                const isSelected = selectedAlbumId === album.id;
+                return (
+                  <button
+                    key={album.id}
+                    type="button"
+                    onClick={() => onSelectAlbum(album.id)}
+                    aria-pressed={isSelected}
+                    className={`${styles.playlistAlbumPill} ${
+                      isSelected ? styles.playlistAlbumPillActive : ""
+                    }`}
+                  >
+                    <span className={styles.playlistAlbumName}>{album.name}</span>
+                    <span className={styles.playlistAlbumCount}>
+                      {album.trackCount}
+                    </span>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={() => onSelectAlbum(null)}
+                aria-pressed={selectedAlbumId === null}
+                className={`${styles.playlistAlbumPill} ${
+                  selectedAlbumId === null ? styles.playlistAlbumPillActive : ""
+                }`}
+              >
+                <span className={styles.playlistAlbumName}>Nhạc mặc định</span>
+              </button>
+            </div>
+          )}
+
+          <div className={styles.playlistTrackList}>
+            {playlistItems.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTrack(idx)}
+                aria-current={item.isCurrent ? "true" : undefined}
+                className={`${styles.playlistTrackBtn} ${
+                  item.isCurrent ? styles.playlistTrackBtnActive : ""
+                }`}
+              >
+                <span className={styles.playlistTrackIndex} aria-hidden="true">
+                  {item.isCurrent && isPlaying ? (
+                    <span className={styles.playlistEq}>
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  ) : (
+                    String(idx + 1).padStart(2, "0")
+                  )}
+                </span>
+                <span className={styles.playlistTrackTitle}>{item.title}</span>
+                <span className={styles.playlistTrackBadge}>{item.badge}</span>
+              </button>
+            ))}
+          </div>
+
+          {albums.length === 0 && (
+            <p className={styles.playlistEmptyHint}>
+              Chưa có album YouTube trong Cài đặt — đang dùng nhạc Xuân mặc định.
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Left: Realistic Spinning Vinyl Record + Animated Metallic Gold Tonearm */}
       <div className={styles.vinylStage}>
         <button
@@ -223,11 +445,12 @@ export function Tet2027VinylPlayer({
             />
           </div>
           <span className={styles.timeReadout}>
-            {formatDuration(currentTimeSec)} / {formatDuration(safeDuration)}
+            {formatDuration(currentTimeSec)} /{" "}
+            {hasKnownDuration ? formatDuration(durationSec) : "--:--"}
           </span>
         </div>
 
-        {/* Exact 6-Button Gold Transport Row + Compact Volume & MP3 Upload */}
+        {/* Exact 6-Button Gold Transport Row + Compact Volume, Playlist & MP3 Upload */}
         <div className={styles.transportRow}>
           <div className={styles.transportPrimary}>
             <button
@@ -280,12 +503,16 @@ export function Tet2027VinylPlayer({
             <button
               type="button"
               onClick={onToggleRepeat}
-              aria-label="Lặp lại bài hát"
+              aria-label="Lặp lại bài hiện tại"
               aria-pressed={repeatEnabled}
               className={`${styles.transportBtn} ${
                 repeatEnabled ? styles.transportBtnActive : ""
               }`}
-              title="Lặp lại"
+              title={
+                repeatEnabled
+                  ? "Đang lặp lại bài hiện tại"
+                  : "Lặp lại bài hiện tại"
+              }
             >
               <Repeat className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -332,6 +559,20 @@ export function Tet2027VinylPlayer({
               aria-label="Âm lượng nhạc Xuân"
               className={styles.miniVolumeSlider}
             />
+
+            <button
+              type="button"
+              onClick={() => setPlaylistOpen((prev) => !prev)}
+              aria-expanded={playlistOpen}
+              aria-controls={playlistPanelId}
+              className={`${styles.playlistTriggerBtn} ${
+                playlistOpen ? styles.playlistTriggerBtnActive : ""
+              }`}
+              title={`Mở danh sách phát (${playlistItems.length} bài)`}
+            >
+              <ListMusic className="h-3 w-3" aria-hidden="true" />
+              <span>{playlistItems.length}</span>
+            </button>
 
             <label className={styles.mp3Btn} title="Tải nhạc MP3 từ máy">
               <Upload className="h-3 w-3" aria-hidden="true" />

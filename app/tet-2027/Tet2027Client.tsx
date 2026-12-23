@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -22,8 +23,21 @@ import {
   ChristmasAudioEngine,
   getTracksForTheme,
 } from "@/lib/client/christmas-audio";
+import {
+  fetchPublicFestiveMusicConfig,
+  subscribeFestiveMusicConfig,
+} from "@/lib/client/festive-music-client";
 import type { FestiveTrackId } from "@/lib/client/festive-preferences";
 import { playNewYearChime } from "@/lib/client/festive-sfx";
+import {
+  buildYouTubeEmbedUrl,
+  getPlayableFestiveAlbums,
+  pickRandomTrackIndex,
+  resolveTetPlaylistAlbum,
+  type FestiveMusicAlbum,
+  type FestiveMusicConfig,
+  type FestiveMusicTrack,
+} from "@/lib/festive-music";
 import {
   calculateTetCountdown,
   createDemoTet2027Preset,
@@ -45,7 +59,11 @@ import {
   Tet2027SceneBackdrop,
   type Tet2027Theme,
 } from "./Tet2027SceneBackdrop";
-import { Tet2027VinylPlayer } from "./Tet2027VinylPlayer";
+import {
+  Tet2027VinylPlayer,
+  type Tet2027PlaylistAlbumOption,
+  type Tet2027PlaylistTrackItem,
+} from "./Tet2027VinylPlayer";
 import styles from "./tet-2027.module.css";
 
 const NEW_YEAR_TRACKS = getTracksForTheme("new-year");
@@ -82,6 +100,58 @@ function subscribeTetTheme(onStoreChange: () => void): () => void {
     window.removeEventListener(THEME_CHANGE_EVENT, handler);
     window.removeEventListener("popstate", handler);
   };
+}
+
+function postYouTubeCommand(
+  iframe: HTMLIFrameElement | null,
+  func: string,
+  args: unknown[] = [],
+): void {
+  if (!iframe?.contentWindow) return;
+  try {
+    iframe.contentWindow.postMessage(
+      JSON.stringify({ event: "command", func, args }),
+      "https://www.youtube.com",
+    );
+  } catch {
+    // Ignore cross-origin postMessage errors while iframe is initializing
+  }
+}
+
+function loadYouTubeTrackInIframe(
+  iframe: HTMLIFrameElement | null,
+  track: Pick<FestiveMusicTrack, "videoId" | "playlistId">,
+  volumePct: number,
+  shuffleEnabled: boolean,
+  isSingleTrackAlbum: boolean,
+  autoStart: boolean,
+): void {
+  if (!iframe?.contentWindow) return;
+  if (track.videoId && (!track.playlistId || !isSingleTrackAlbum)) {
+    postYouTubeCommand(
+      iframe,
+      autoStart ? "loadVideoById" : "cueVideoById",
+      [track.videoId],
+    );
+  } else if (track.playlistId) {
+    postYouTubeCommand(
+      iframe,
+      autoStart ? "loadPlaylist" : "cuePlaylist",
+      [
+        {
+          list: track.playlistId,
+          listType: "playlist",
+          index: 0,
+        },
+      ],
+    );
+    postYouTubeCommand(iframe, "setShuffle", [shuffleEnabled]);
+  }
+  postYouTubeCommand(iframe, "setVolume", [volumePct]);
+  postYouTubeCommand(iframe, volumePct === 0 ? "mute" : "unMute");
+  if (autoStart) {
+    postYouTubeCommand(iframe, "playVideo");
+  }
 }
 
 interface TrackDisplayMeta {
@@ -146,14 +216,34 @@ export function Tet2027Client() {
   }));
   const [effectsEnabled, setEffectsEnabled] = useState(true);
 
-  // Music player state — default to Spring Blossom ("NGÀY TẾT QUÊ EM") if available
-  const [trackIndex, setTrackIndex] = useState(() => {
+  // Settings music config (loaded from /api/festive/music + live updates from Settings)
+  const [musicConfig, setMusicConfig] = useState<FestiveMusicConfig>({
+    theme: "new-year",
+    autoPlay: true,
+    activeAlbumId: null,
+    albums: [],
+  });
+  // undefined = automatically follow Settings; string = chosen Settings album; null = built-in fallback
+  const [albumSelection, setAlbumSelection] = useState<string | null | undefined>(
+    undefined,
+  );
+
+  // Playback state — built-in fallback index & Settings YouTube playlist index
+  const [builtInTrackIndex, setBuiltInTrackIndex] = useState(() => {
     const springIdx = NEW_YEAR_TRACKS.findIndex((t) => t.id === "spring-blossom");
     return springIdx >= 0 ? springIdx : 0;
   });
+  const [ytTrackIndex, setYtTrackIndex] = useState(0);
+  const [ytSessionActive, setYtSessionActive] = useState(false);
+  const [ytBootstrapTrackId, setYtBootstrapTrackId] = useState<string | null>(
+    null,
+  );
+  const [ytLiveVideoTitle, setYtLiveVideoTitle] = useState<string | null>(null);
+  const [showYouTubeVideo, setShowYouTubeVideo] = useState(false);
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [shuffleEnabled, setShuffleEnabled] = useState(false);
-  const [repeatEnabled, setRepeatEnabled] = useState(true);
+  const [repeatEnabled, setRepeatEnabled] = useState(false);
   const [liked, setLiked] = useState(true);
   const [volume, setVolume] = useState(0.58);
   const [muted, setMuted] = useState(false);
@@ -164,10 +254,118 @@ export function Tet2027Client() {
 
   const engineRef = useRef<ChristmasAudioEngine | null>(null);
   const customAudioRef = useRef<HTMLAudioElement | null>(null);
+  const ytIframeRef = useRef<HTMLIFrameElement | null>(null);
   const celebratedTargetRef = useRef<number | null>(null);
 
-  const currentTrack = NEW_YEAR_TRACKS[trackIndex] ?? NEW_YEAR_TRACKS[0];
+  const activeAlbumRef = useRef<FestiveMusicAlbum | null>(null);
+  const safeYtIndexRef = useRef(0);
+  const currentYtTrackRef = useRef<FestiveMusicTrack | null>(null);
+  const ytPlayerReadyRef = useRef(false);
+  const ytLoadedTrackIdRef = useRef<string | null>(null);
+  const pendingYtTrackRef = useRef<FestiveMusicTrack | null>(null);
+  const lastEndedTrackIdRef = useRef<string | null>(null);
+  const ytWantPlayRef = useRef(false);
+  const effectiveVolumeRef = useRef(0.58);
+  const shuffleRef = useRef(false);
+  const repeatRef = useRef(false);
+
+  const playableAlbums = useMemo(
+    () => getPlayableFestiveAlbums(musicConfig),
+    [musicConfig],
+  );
+  const activeSettingsAlbum = useMemo(
+    () => resolveTetPlaylistAlbum(musicConfig, albumSelection),
+    [musicConfig, albumSelection],
+  );
+  const isYouTubeMode = activeSettingsAlbum !== null && !customAudio;
+
+  const safeYtIndex =
+    activeSettingsAlbum && activeSettingsAlbum.tracks.length > 0
+      ? ((ytTrackIndex % activeSettingsAlbum.tracks.length) +
+          activeSettingsAlbum.tracks.length) %
+        activeSettingsAlbum.tracks.length
+      : 0;
+  const currentYtTrack = activeSettingsAlbum
+    ? (activeSettingsAlbum.tracks[safeYtIndex] ?? null)
+    : null;
+  const ytBootstrapTrack =
+    activeSettingsAlbum && ytBootstrapTrackId
+      ? (activeSettingsAlbum.tracks.find((t) => t.id === ytBootstrapTrackId) ??
+        currentYtTrack)
+      : currentYtTrack;
+
+  const ytEmbedUrl =
+    typeof window !== "undefined" &&
+    isYouTubeMode &&
+    ytSessionActive &&
+    ytBootstrapTrack
+      ? buildYouTubeEmbedUrl(ytBootstrapTrack, window.location.origin, {
+          loopSingle: false,
+        })
+      : null;
+
+  const currentBuiltInTrack =
+    NEW_YEAR_TRACKS[builtInTrackIndex] ?? NEW_YEAR_TRACKS[0];
   const effectiveVolume = muted ? 0 : volume;
+
+  useEffect(() => {
+    activeAlbumRef.current = activeSettingsAlbum;
+    safeYtIndexRef.current = safeYtIndex;
+    currentYtTrackRef.current = currentYtTrack;
+  }, [activeSettingsAlbum, safeYtIndex, currentYtTrack]);
+
+  useEffect(() => {
+    effectiveVolumeRef.current = effectiveVolume;
+    shuffleRef.current = shuffleEnabled;
+    repeatRef.current = repeatEnabled;
+  }, [effectiveVolume, shuffleEnabled, repeatEnabled]);
+
+  // Load Settings music albums & subscribe to live updates from Settings
+  useEffect(() => {
+    let active = true;
+
+    const applyConfig = (loaded: FestiveMusicConfig, fromUpdate: boolean) => {
+      const nextAlbum = resolveTetPlaylistAlbum(loaded);
+      setMusicConfig(loaded);
+      if (fromUpdate) {
+        setAlbumSelection(undefined);
+        setYtTrackIndex(0);
+        setYtBootstrapTrackId(nextAlbum?.tracks[0]?.id ?? null);
+        setYtLiveVideoTitle(null);
+        setElapsedSec(0);
+        setDurationSec(nextAlbum ? 0 : BUILTIN_DISPLAY_DURATION_SEC);
+        setAudioStatus(null);
+        ytPlayerReadyRef.current = false;
+        ytLoadedTrackIdRef.current = null;
+        pendingYtTrackRef.current = null;
+        lastEndedTrackIdRef.current = null;
+        if (!nextAlbum) {
+          setYtSessionActive(false);
+          ytWantPlayRef.current = false;
+          setIsPlaying(false);
+        }
+      } else {
+        setYtBootstrapTrackId(nextAlbum?.tracks[0]?.id ?? null);
+        if (nextAlbum) {
+          setDurationSec(0);
+        }
+      }
+    };
+
+    void fetchPublicFestiveMusicConfig().then((loaded) => {
+      if (!active) return;
+      applyConfig(loaded, false);
+    });
+
+    const unsubscribe = subscribeFestiveMusicConfig((nextConfig) => {
+      applyConfig(nextConfig, true);
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
 
   const handleChangeTheme = useCallback((nextTheme: Tet2027Theme) => {
     setOverrideTheme(nextTheme);
@@ -218,8 +416,8 @@ export function Tet2027Client() {
           window.dispatchEvent(
             new CustomEvent(TET_CELEBRATE_EVENT, { detail: { rockets: 6 } }),
           );
-          if (effectiveVolume > 0.01) {
-            playNewYearChime(effectiveVolume);
+          if (effectiveVolumeRef.current > 0.01) {
+            playNewYearChime(effectiveVolumeRef.current);
           }
         }
       }
@@ -236,16 +434,16 @@ export function Tet2027Client() {
         window.clearInterval(intervalId);
       }
     };
-  }, [preset.targetMs, effectiveVolume]);
+  }, [preset.targetMs]);
 
-  // Progress timer for built-in Web Audio synth playback
+  // Progress timer for built-in Web Audio synth playback only
   useEffect(() => {
-    if (!isPlaying || customAudio) return;
+    if (!isPlaying || customAudio || isYouTubeMode) return;
     const timer = window.setInterval(() => {
       setElapsedSec((prev) => (prev + 1) % BUILTIN_DISPLAY_DURATION_SEC);
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [isPlaying, customAudio]);
+  }, [isPlaying, customAudio, isYouTubeMode]);
 
   useEffect(() => {
     const audioElement = customAudioRef.current;
@@ -265,23 +463,253 @@ export function Tet2027Client() {
     };
   }, [customAudio?.url]);
 
+  // Sync volume across Web Audio engine, local <audio>, and YouTube iframe
   useEffect(() => {
     engineRef.current?.setVolume(effectiveVolume);
     if (customAudioRef.current) {
       customAudioRef.current.volume = effectiveVolume;
     }
-  }, [effectiveVolume]);
+    if (isYouTubeMode && ytSessionActive && ytIframeRef.current) {
+      const pct = Math.round(effectiveVolume * 100);
+      postYouTubeCommand(ytIframeRef.current, "setVolume", [pct]);
+      postYouTubeCommand(ytIframeRef.current, pct === 0 ? "mute" : "unMute");
+    }
+  }, [effectiveVolume, isYouTubeMode, ytSessionActive]);
 
   useEffect(() => {
     engineRef.current?.setShuffle(shuffleEnabled);
-  }, [shuffleEnabled]);
+    if (
+      isYouTubeMode &&
+      ytSessionActive &&
+      activeSettingsAlbum &&
+      activeSettingsAlbum.tracks.length <= 1
+    ) {
+      postYouTubeCommand(ytIframeRef.current, "setShuffle", [shuffleEnabled]);
+    }
+  }, [shuffleEnabled, isYouTubeMode, ytSessionActive, activeSettingsAlbum]);
+
+  // Reset YouTube iframe tracking when session stops or album changes
+  useEffect(() => {
+    if (!ytSessionActive || !isYouTubeMode) {
+      ytPlayerReadyRef.current = false;
+      ytLoadedTrackIdRef.current = null;
+      pendingYtTrackRef.current = null;
+      lastEndedTrackIdRef.current = null;
+    }
+  }, [ytSessionActive, isYouTubeMode, activeSettingsAlbum?.id]);
+
+  // Switch YouTube tracks inside the existing unlocked iframe
+  useEffect(() => {
+    if (!isYouTubeMode || !ytSessionActive || !currentYtTrack) return;
+
+    if (ytLoadedTrackIdRef.current === null) {
+      ytLoadedTrackIdRef.current = currentYtTrack.id;
+      return;
+    }
+    if (ytLoadedTrackIdRef.current === currentYtTrack.id) {
+      return;
+    }
+
+    ytLoadedTrackIdRef.current = currentYtTrack.id;
+    lastEndedTrackIdRef.current = null;
+    const isSingleTrackAlbum =
+      (activeAlbumRef.current?.tracks.length ?? 0) <= 1;
+    const pct = Math.round(effectiveVolumeRef.current * 100);
+
+    if (ytPlayerReadyRef.current && ytIframeRef.current) {
+      loadYouTubeTrackInIframe(
+        ytIframeRef.current,
+        currentYtTrack,
+        pct,
+        shuffleRef.current,
+        isSingleTrackAlbum,
+        ytWantPlayRef.current,
+      );
+    } else {
+      pendingYtTrackRef.current = currentYtTrack;
+    }
+  }, [isYouTubeMode, ytSessionActive, currentYtTrack]);
+
+  // Listen to YouTube embed postMessage events (state, real progress, duration, title, errors)
+  useEffect(() => {
+    if (!isYouTubeMode || !ytSessionActive) return;
+
+    const handleMessage = (event: MessageEvent) => {
+      if (
+        event.origin !== "https://www.youtube.com" &&
+        event.origin !== "https://www.youtube-nocookie.com"
+      ) {
+        return;
+      }
+
+      let payload: Record<string, unknown> | null = null;
+      if (typeof event.data === "string") {
+        try {
+          payload = JSON.parse(event.data) as Record<string, unknown>;
+        } catch {
+          return;
+        }
+      } else if (event.data && typeof event.data === "object") {
+        payload = event.data as Record<string, unknown>;
+      }
+      if (!payload) return;
+
+      if (payload.event === "onReady") {
+        ytPlayerReadyRef.current = true;
+        const pct = Math.round(effectiveVolumeRef.current * 100);
+        const pending = pendingYtTrackRef.current;
+        const album = activeAlbumRef.current;
+        const isSingleTrackAlbum = (album?.tracks.length ?? 0) <= 1;
+
+        if (pending) {
+          pendingYtTrackRef.current = null;
+          loadYouTubeTrackInIframe(
+            ytIframeRef.current,
+            pending,
+            pct,
+            shuffleRef.current,
+            isSingleTrackAlbum,
+            ytWantPlayRef.current,
+          );
+        } else {
+          if (isSingleTrackAlbum && currentYtTrackRef.current?.playlistId) {
+            postYouTubeCommand(ytIframeRef.current, "setShuffle", [
+              shuffleRef.current,
+            ]);
+          }
+          postYouTubeCommand(ytIframeRef.current, "setVolume", [pct]);
+          postYouTubeCommand(ytIframeRef.current, pct === 0 ? "mute" : "unMute");
+          if (ytWantPlayRef.current) {
+            postYouTubeCommand(ytIframeRef.current, "playVideo");
+          }
+        }
+        return;
+      }
+
+      const info =
+        payload.info && typeof payload.info === "object"
+          ? (payload.info as Record<string, unknown>)
+          : null;
+
+      if (info) {
+        if (
+          typeof info.currentTime === "number" &&
+          Number.isFinite(info.currentTime) &&
+          info.currentTime >= 0
+        ) {
+          setElapsedSec(info.currentTime);
+        }
+        if (
+          typeof info.duration === "number" &&
+          Number.isFinite(info.duration) &&
+          info.duration > 0
+        ) {
+          setDurationSec(info.duration);
+        }
+        const videoData =
+          info.videoData && typeof info.videoData === "object"
+            ? (info.videoData as Record<string, unknown>)
+            : null;
+        if (typeof videoData?.title === "string" && videoData.title.trim()) {
+          setYtLiveVideoTitle(videoData.title.trim());
+        }
+      }
+
+      const stateValue =
+        payload.event === "onStateChange" ? payload.info : info?.playerState;
+
+      if (typeof stateValue === "number") {
+        if (stateValue === 1) {
+          ytPlayerReadyRef.current = true;
+          lastEndedTrackIdRef.current = null;
+          setIsPlaying(true);
+          setAudioStatus(null);
+          const pct = Math.round(effectiveVolumeRef.current * 100);
+          postYouTubeCommand(ytIframeRef.current, "setVolume", [pct]);
+          postYouTubeCommand(ytIframeRef.current, pct === 0 ? "mute" : "unMute");
+        } else if (stateValue === 2) {
+          setIsPlaying(false);
+        } else if (stateValue === 5) {
+          ytPlayerReadyRef.current = true;
+          if (ytWantPlayRef.current) {
+            const pct = Math.round(effectiveVolumeRef.current * 100);
+            postYouTubeCommand(ytIframeRef.current, "setVolume", [pct]);
+            postYouTubeCommand(ytIframeRef.current, pct === 0 ? "mute" : "unMute");
+            postYouTubeCommand(ytIframeRef.current, "playVideo");
+          }
+        } else if (stateValue === 0) {
+          if (repeatRef.current) {
+            postYouTubeCommand(ytIframeRef.current, "seekTo", [0, true]);
+            postYouTubeCommand(ytIframeRef.current, "playVideo");
+            return;
+          }
+
+          const album = activeAlbumRef.current;
+          const endedId = currentYtTrackRef.current?.id ?? null;
+          if (
+            album &&
+            album.tracks.length > 1 &&
+            endedId !== null &&
+            lastEndedTrackIdRef.current !== endedId
+          ) {
+            lastEndedTrackIdRef.current = endedId;
+            const currentIdx = safeYtIndexRef.current;
+            const nextIdx = shuffleRef.current
+              ? pickRandomTrackIndex(album.tracks.length, currentIdx)
+              : (currentIdx + 1) % album.tracks.length;
+            setYtTrackIndex(nextIdx);
+            setElapsedSec(0);
+            setDurationSec(0);
+            setYtLiveVideoTitle(null);
+          } else {
+            setIsPlaying(false);
+            ytWantPlayRef.current = false;
+          }
+        }
+      }
+
+      if (payload.event === "onError") {
+        setIsPlaying(false);
+        ytWantPlayRef.current = false;
+        setAudioStatus(
+          "Video YouTube này không cho phép nhúng hoặc bị lỗi — hãy chọn bài khác trong danh sách.",
+        );
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [isYouTubeMode, ytSessionActive]);
+
+  const handleYouTubeIframeLoad = () => {
+    const iframe = ytIframeRef.current;
+    if (!iframe?.contentWindow) return;
+    try {
+      iframe.contentWindow.postMessage(
+        JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
+        "https://www.youtube.com",
+      );
+    } catch {
+      // Ignore postMessage handshake error
+    }
+    const pct = Math.round(effectiveVolumeRef.current * 100);
+    postYouTubeCommand(iframe, "setVolume", [pct]);
+    postYouTubeCommand(iframe, pct === 0 ? "mute" : "unMute");
+    if (ytWantPlayRef.current) {
+      postYouTubeCommand(iframe, "playVideo");
+    }
+  };
 
   const ensureEngine = useCallback(() => {
     if (!engineRef.current) {
       engineRef.current = new ChristmasAudioEngine((nextId: FestiveTrackId) => {
+        if (repeatRef.current) {
+          setElapsedSec(0);
+          return;
+        }
         const nextIdx = NEW_YEAR_TRACKS.findIndex((t) => t.id === nextId);
         if (nextIdx >= 0) {
-          setTrackIndex(nextIdx);
+          setBuiltInTrackIndex(nextIdx);
           setElapsedSec(0);
         }
       });
@@ -297,6 +725,10 @@ export function Tet2027Client() {
     if (customAudioRef.current) {
       customAudioRef.current.pause();
     }
+    if (ytIframeRef.current) {
+      postYouTubeCommand(ytIframeRef.current, "pauseVideo");
+    }
+    ytWantPlayRef.current = false;
     setIsPlaying(false);
   }, []);
 
@@ -319,9 +751,26 @@ export function Tet2027Client() {
       return;
     }
 
+    if (isYouTubeMode && currentYtTrack) {
+      engineRef.current?.pause();
+      ytWantPlayRef.current = true;
+      if (!ytSessionActive) {
+        setYtBootstrapTrackId(currentYtTrack.id);
+        setYtSessionActive(true);
+        setAudioStatus("Đang kết nối nhạc từ Cài đặt...");
+        return;
+      }
+      const pct = Math.round(effectiveVolume * 100);
+      postYouTubeCommand(ytIframeRef.current, "setVolume", [pct]);
+      postYouTubeCommand(ytIframeRef.current, pct === 0 ? "mute" : "unMute");
+      postYouTubeCommand(ytIframeRef.current, "playVideo");
+      setAudioStatus("Đang phát nhạc từ Cài đặt...");
+      return;
+    }
+
     const engine = ensureEngine();
     engine.setTheme("new-year");
-    engine.setTrack(currentTrack.id, false);
+    engine.setTrack(currentBuiltInTrack.id, false);
     engine.setVolume(effectiveVolume);
     const started = await engine.start();
     if (started) {
@@ -336,7 +785,7 @@ export function Tet2027Client() {
     const safeIndex =
       ((nextIndex % NEW_YEAR_TRACKS.length) + NEW_YEAR_TRACKS.length) %
       NEW_YEAR_TRACKS.length;
-    setTrackIndex(safeIndex);
+    setBuiltInTrackIndex(safeIndex);
     setElapsedSec(0);
     setDurationSec(BUILTIN_DISPLAY_DURATION_SEC);
     setAudioStatus(null);
@@ -357,12 +806,157 @@ export function Tet2027Client() {
     setIsPlaying(started);
   };
 
+  const handleSelectYouTubeTrack = (nextIndex: number) => {
+    if (!activeSettingsAlbum || activeSettingsAlbum.tracks.length === 0) return;
+    const total = activeSettingsAlbum.tracks.length;
+    const safeIndex = ((nextIndex % total) + total) % total;
+    const targetTrack = activeSettingsAlbum.tracks[safeIndex];
+    if (!targetTrack) return;
+
+    engineRef.current?.pause();
+    if (customAudio) {
+      customAudioRef.current?.pause();
+      setCustomAudio(null);
+    }
+
+    setAudioStatus(null);
+    lastEndedTrackIdRef.current = null;
+    ytWantPlayRef.current = true;
+
+    const isSameTrack =
+      !customAudio && ytSessionActive && safeIndex === safeYtIndex;
+    if (isSameTrack) {
+      const pct = Math.round(effectiveVolume * 100);
+      postYouTubeCommand(ytIframeRef.current, "setVolume", [pct]);
+      postYouTubeCommand(ytIframeRef.current, pct === 0 ? "mute" : "unMute");
+      postYouTubeCommand(ytIframeRef.current, "playVideo");
+      return;
+    }
+
+    setYtTrackIndex(safeIndex);
+    setElapsedSec(0);
+    setDurationSec(0);
+    setYtLiveVideoTitle(null);
+
+    if (!ytSessionActive) {
+      setYtBootstrapTrackId(targetTrack.id);
+      setYtSessionActive(true);
+      setAudioStatus("Đang kết nối nhạc từ Cài đặt...");
+    }
+  };
+
+  const handleSelectPlaylistTrack = (index: number) => {
+    if (activeSettingsAlbum) {
+      handleSelectYouTubeTrack(index);
+      return;
+    }
+    void handleSelectBuiltInTrack(index);
+  };
+
+  const handleSwitchTrack = (direction: "prev" | "next") => {
+    if (activeSettingsAlbum && activeSettingsAlbum.tracks.length > 0) {
+      const total = activeSettingsAlbum.tracks.length;
+      if (total <= 1) {
+        if (customAudio) {
+          handleSelectYouTubeTrack(0);
+          return;
+        }
+        if (!ytSessionActive) {
+          handleSelectYouTubeTrack(0);
+          return;
+        }
+        if (currentYtTrack?.playlistId) {
+          ytWantPlayRef.current = true;
+          postYouTubeCommand(
+            ytIframeRef.current,
+            direction === "next" ? "nextVideo" : "previousVideo",
+          );
+          return;
+        }
+        ytWantPlayRef.current = true;
+        setElapsedSec(0);
+        postYouTubeCommand(ytIframeRef.current, "seekTo", [0, true]);
+        postYouTubeCommand(ytIframeRef.current, "playVideo");
+        return;
+      }
+
+      const nextIndex = shuffleEnabled
+        ? pickRandomTrackIndex(total, safeYtIndex)
+        : direction === "next"
+          ? (safeYtIndex + 1) % total
+          : (safeYtIndex - 1 + total) % total;
+      handleSelectYouTubeTrack(nextIndex);
+      return;
+    }
+
+    const total = NEW_YEAR_TRACKS.length;
+    const nextIndex = shuffleEnabled
+      ? pickRandomTrackIndex(total, builtInTrackIndex)
+      : direction === "next"
+        ? (builtInTrackIndex + 1) % total
+        : (builtInTrackIndex - 1 + total) % total;
+    void handleSelectBuiltInTrack(nextIndex);
+  };
+
+  const handleSelectAlbum = (nextAlbumId: string | null) => {
+    const wasPlaying = isPlaying || ytSessionActive;
+    engineRef.current?.pause();
+    if (customAudio) {
+      customAudioRef.current?.pause();
+      setCustomAudio(null);
+    }
+
+    setAudioStatus(null);
+    setElapsedSec(0);
+    setYtLiveVideoTitle(null);
+    lastEndedTrackIdRef.current = null;
+    ytPlayerReadyRef.current = false;
+    ytLoadedTrackIdRef.current = null;
+    pendingYtTrackRef.current = null;
+
+    if (nextAlbumId === null) {
+      setAlbumSelection(null);
+      setYtSessionActive(false);
+      ytWantPlayRef.current = false;
+      setDurationSec(BUILTIN_DISPLAY_DURATION_SEC);
+      if (wasPlaying) {
+        void handleSelectBuiltInTrack(builtInTrackIndex);
+      } else {
+        setIsPlaying(false);
+      }
+      return;
+    }
+
+    const targetAlbum = playableAlbums.find((item) => item.id === nextAlbumId);
+    if (!targetAlbum) return;
+
+    setAlbumSelection(targetAlbum.id);
+    setYtTrackIndex(0);
+    setYtBootstrapTrackId(targetAlbum.tracks[0]?.id ?? null);
+    setDurationSec(0);
+
+    if (wasPlaying) {
+      ytWantPlayRef.current = true;
+      setYtSessionActive(true);
+      setAudioStatus("Đang kết nối nhạc từ Cài đặt...");
+    } else {
+      ytWantPlayRef.current = false;
+      setYtSessionActive(false);
+      setIsPlaying(false);
+    }
+  };
+
   const handleUploadCustomAudio = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
 
     engineRef.current?.pause();
+    if (ytIframeRef.current) {
+      postYouTubeCommand(ytIframeRef.current, "pauseVideo");
+    }
+    ytWantPlayRef.current = false;
+
     const objectUrl = URL.createObjectURL(file);
     setCustomAudio({
       name: file.name.replace(/\.[^.]+$/, "").toUpperCase(),
@@ -388,6 +982,10 @@ export function Tet2027Client() {
     setElapsedSec(nextSeconds);
     if (customAudio && customAudioRef.current) {
       customAudioRef.current.currentTime = nextSeconds;
+      return;
+    }
+    if (isYouTubeMode && ytSessionActive && ytIframeRef.current) {
+      postYouTubeCommand(ytIframeRef.current, "seekTo", [nextSeconds, true]);
     }
   };
 
@@ -420,14 +1018,64 @@ export function Tet2027Client() {
   const liveSolarDate = nowDate ? formatVietnamFullDate(nowDate) : "";
   const bannerCopy = getPresetBannerCopy(preset);
 
-  const builtInMeta = BUILTIN_TRACK_META[currentTrack.id] ?? {
-    title: currentTrack.subtitle.toUpperCase(),
-    subtitle: `Nhạc Tết Đinh Mùi 2027 • ${currentTrack.title}`,
+  const builtInMeta = BUILTIN_TRACK_META[currentBuiltInTrack.id] ?? {
+    title: currentBuiltInTrack.subtitle.toUpperCase(),
+    subtitle: `Nhạc Tết Đinh Mùi 2027 • ${currentBuiltInTrack.title}`,
   };
-  const activeTrackTitle = customAudio ? customAudio.name : builtInMeta.title;
+
+  const activeTrackTitle = customAudio
+    ? customAudio.name
+    : activeSettingsAlbum && currentYtTrack
+      ? (!currentYtTrack.videoId && ytLiveVideoTitle
+          ? ytLiveVideoTitle
+          : currentYtTrack.title)
+      : builtInMeta.title;
+
   const activeTrackSubtitle = customAudio
     ? "Nhạc từ thiết bị • Xuân Đinh Mùi 2027"
-    : builtInMeta.subtitle;
+    : activeSettingsAlbum && currentYtTrack
+      ? `Album: ${activeSettingsAlbum.name} • Bài ${safeYtIndex + 1}/${activeSettingsAlbum.tracks.length}`
+      : builtInMeta.subtitle;
+
+  const playlistAlbumOptions: Tet2027PlaylistAlbumOption[] = useMemo(
+    () =>
+      playableAlbums.map((album) => ({
+        id: album.id,
+        name: album.name,
+        trackCount: album.tracks.length,
+        isActiveInSettings: musicConfig.activeAlbumId === album.id,
+      })),
+    [playableAlbums, musicConfig.activeAlbumId],
+  );
+
+  const playlistItems: Tet2027PlaylistTrackItem[] = useMemo(() => {
+    if (activeSettingsAlbum) {
+      return activeSettingsAlbum.tracks.map((track, idx) => ({
+        id: track.id,
+        title: track.title,
+        badge: track.videoId ? "YT" : "Playlist",
+        isCurrent: !customAudio && idx === safeYtIndex,
+      }));
+    }
+    return NEW_YEAR_TRACKS.map((track, idx) => ({
+      id: track.id,
+      title: BUILTIN_TRACK_META[track.id]?.title ?? track.subtitle,
+      badge: "Hộp nhạc",
+      isCurrent: !customAudio && idx === builtInTrackIndex,
+    }));
+  }, [activeSettingsAlbum, customAudio, safeYtIndex, builtInTrackIndex]);
+
+  const playlistLabel = customAudio
+    ? customAudio.name
+    : activeSettingsAlbum
+      ? activeSettingsAlbum.name
+      : "Nhạc Xuân mặc định";
+
+  const playlistSource: "settings" | "builtin" | "local" = customAudio
+    ? "local"
+    : activeSettingsAlbum
+      ? "settings"
+      : "builtin";
 
   return (
     <div
@@ -443,6 +1091,27 @@ export function Tet2027Client() {
         enabled={effectsEnabled}
         intensity={countdown.isArrived ? "heavy" : "gentle"}
       />
+
+      {ytEmbedUrl && (
+        <div
+          className={
+            showYouTubeVideo
+              ? `${styles.tetYtStage} ${styles.tetYtStageVisible}`
+              : styles.tetYtStage
+          }
+        >
+          <iframe
+            key={activeSettingsAlbum?.id ?? "tet-yt-player"}
+            ref={ytIframeRef}
+            src={ytEmbedUrl}
+            title={activeTrackTitle}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+            onLoad={handleYouTubeIframeLoad}
+            className={styles.tetYtFrame}
+          />
+        </div>
+      )}
 
       {customAudio && (
         <audio
@@ -763,11 +1432,20 @@ export function Tet2027Client() {
           volume={volume}
           currentTimeSec={elapsedSec}
           durationSec={durationSec}
-          canSeek={Boolean(customAudio)}
+          canSeek={Boolean(
+            customAudio || (isYouTubeMode && ytSessionActive && durationSec > 0),
+          )}
           audioStatus={audioStatus}
+          playlistLabel={playlistLabel}
+          playlistSource={playlistSource}
+          playlistItems={playlistItems}
+          albums={playlistAlbumOptions}
+          selectedAlbumId={activeSettingsAlbum?.id ?? null}
+          canToggleYouTubeVideo={Boolean(isYouTubeMode && ytSessionActive)}
+          showYouTubeVideo={showYouTubeVideo}
           onTogglePlay={() => void handleTogglePlay()}
-          onPrevTrack={() => void handleSelectBuiltInTrack(trackIndex - 1)}
-          onNextTrack={() => void handleSelectBuiltInTrack(trackIndex + 1)}
+          onPrevTrack={() => handleSwitchTrack("prev")}
+          onNextTrack={() => handleSwitchTrack("next")}
           onToggleShuffle={() => setShuffleEnabled((prev) => !prev)}
           onToggleRepeat={() => setRepeatEnabled((prev) => !prev)}
           onToggleLike={handleToggleLike}
@@ -778,6 +1456,9 @@ export function Tet2027Client() {
           }}
           onSeek={handleSeek}
           onUploadCustomAudio={(event) => void handleUploadCustomAudio(event)}
+          onSelectTrack={handleSelectPlaylistTrack}
+          onSelectAlbum={handleSelectAlbum}
+          onToggleYouTubeVideo={() => setShowYouTubeVideo((prev) => !prev)}
         />
 
         {/* 6. Calligraphic Bottom Blessing */}

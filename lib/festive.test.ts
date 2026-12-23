@@ -17,11 +17,13 @@ import {
 import {
   buildYouTubeEmbedUrl,
   getActiveFestiveAlbum,
+  getPlayableFestiveAlbums,
   normalizeFestiveMusicConfig,
   normalizeFestiveTheme,
   parseYouTubeUrl,
   pickRandomTrackIndex,
   resolveFestiveTheme,
+  resolveTetPlaylistAlbum,
 } from "./festive-music";
 
 test("provides valid Christmas and New Year tracks with playable beats and cycling navigation", () => {
@@ -179,6 +181,73 @@ test("normalizes festive theme, albums, builds safe embed URLs, and resolves act
 
   assert.equal(
     getActiveFestiveAlbum({ ...normalized, activeAlbumId: "album-empty" }),
+    null,
+  );
+});
+
+test("resolves playable Settings albums for Tet 2027 playlist with sensible priority", () => {
+  const multiConfig = normalizeFestiveMusicConfig({
+    theme: "new-year",
+    autoPlay: true,
+    activeAlbumId: "album-noel",
+    albums: [
+      {
+        id: "album-empty",
+        name: "Album Rỗng",
+        tracks: [],
+      },
+      {
+        id: "album-noel",
+        name: "Nhạc Noel",
+        tracks: [
+          { id: "n1", title: "Last Christmas", url: "https://youtu.be/dQw4w9WgXcQ" },
+        ],
+      },
+      {
+        id: "album-tet",
+        name: "Nhạc Tết Đinh Mùi 2027",
+        tracks: [
+          { id: "t1", title: "Ngày Tết Quê Em", url: "https://youtu.be/dQw4w9WgXcQ" },
+          { id: "t2", title: "Đón Xuân", url: "https://youtu.be/oHg5SJYRHA0" },
+        ],
+      },
+    ],
+  });
+
+  assert.deepEqual(
+    getPlayableFestiveAlbums(multiConfig).map((album) => album.id),
+    ["album-noel", "album-tet"],
+  );
+
+  // Default follows activeAlbumId from Settings
+  assert.equal(resolveTetPlaylistAlbum(multiConfig)?.id, "album-noel");
+
+  // Explicit preferred album ID switches to that album
+  assert.equal(resolveTetPlaylistAlbum(multiConfig, "album-tet")?.id, "album-tet");
+
+  // Explicit null requests built-in fallback
+  assert.equal(resolveTetPlaylistAlbum(multiConfig, null), null);
+
+  // When activeAlbumId is null in Settings, prefers Tet/Spring album, else first playable
+  const noActiveConfig = { ...multiConfig, activeAlbumId: null };
+  assert.equal(resolveTetPlaylistAlbum(noActiveConfig)?.id, "album-tet");
+
+  const nonTetOnlyConfig = normalizeFestiveMusicConfig({
+    theme: "christmas",
+    activeAlbumId: null,
+    albums: [
+      {
+        id: "album-chill",
+        name: "Lo-fi Chill",
+        tracks: [{ id: "c1", title: "Chill 1", url: "https://youtu.be/dQw4w9WgXcQ" }],
+      },
+    ],
+  });
+  assert.equal(resolveTetPlaylistAlbum(nonTetOnlyConfig)?.id, "album-chill");
+
+  // No playable albums returns null (fallback to built-in)
+  assert.equal(
+    resolveTetPlaylistAlbum(normalizeFestiveMusicConfig({ albums: [] })),
     null,
   );
 });

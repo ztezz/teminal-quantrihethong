@@ -1,8 +1,9 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { FireworkBurstSvg, SkyLanternSvg } from "./Tet2027Ornaments";
+import { FireworkBurstSvg, RedLuckyKnotSvg, SkyLanternSvg } from "./Tet2027Ornaments";
 import { Tet2027BlueSilkCanvas } from "./Tet2027BlueSilkCanvas";
+import { Tet2027RedSilkCanvas } from "./Tet2027RedSilkCanvas";
 import styles from "./tet-2027.module.css";
 
 export type Tet2027Theme = "red" | "blue";
@@ -13,16 +14,31 @@ interface Tet2027SceneBackdropProps {
 }
 
 const RED_SKY_LANTERNS = [
-  { id: "rsl-1", left: "27.4%", top: "14.5%", width: "clamp(26px, 2.8vw, 44px)", dur: "14s", delay: "-2s", drift: "9px", rise: "-24px", rotate: "-5deg" },
-  { id: "rsl-2", left: "70%", top: "14%", width: "clamp(18px, 1.8vw, 30px)", dur: "16s", delay: "-6s", drift: "-8px", rise: "-20px", rotate: "4deg" },
-  { id: "rsl-3", left: "77.6%", top: "31.5%", width: "clamp(30px, 3.4vw, 52px)", dur: "13s", delay: "-4s", drift: "-11px", rise: "-28px", rotate: "6deg" },
+  { id: "rsl-1", left: "26.5%", top: "14%", width: "clamp(26px, 2.8vw, 44px)", dur: "14s", delay: "-2s", drift: "10px", rise: "-24px", rotate: "-5deg" },
+  { id: "rsl-2", left: "70.5%", top: "13.5%", width: "clamp(18px, 1.9vw, 30px)", dur: "16s", delay: "-6s", drift: "-9px", rise: "-22px", rotate: "4deg" },
+  { id: "rsl-3", left: "78.2%", top: "30.5%", width: "clamp(30px, 3.4vw, 52px)", dur: "13s", delay: "-4s", drift: "-12px", rise: "-28px", rotate: "6deg" },
+  { id: "rsl-4", left: "19.5%", top: "28%", width: "clamp(20px, 2.1vw, 34px)", dur: "15.5s", delay: "-8.5s", drift: "8px", rise: "-20px", rotate: "-4deg" },
+  { id: "rsl-5", left: "84%", top: "19%", width: "clamp(16px, 1.6vw, 26px)", dur: "17.5s", delay: "-11s", drift: "-7px", rise: "-18px", rotate: "5deg" },
 ];
 
 const RED_GOLD_FLAKES = [
   { id: "gf-1", left: "26.5%", top: "48%", size: "13px", dur: "7.5s", delay: "-1.2s", rot: "25deg" },
   { id: "gf-2", left: "73%", top: "52%", size: "12px", dur: "8.4s", delay: "-3.4s", rot: "-22deg" },
-  { id: "gf-3", left: "24%", top: "74%", size: "14px", dur: "7.8s", delay: "-4.5s", rot: "-32deg" },
-  { id: "gf-4", left: "71%", top: "95%", size: "12px", dur: "8.2s", delay: "-0.8s", rot: "16deg" },
+  { id: "gf-3", left: "23%", top: "74%", size: "14px", dur: "7.8s", delay: "-4.5s", rot: "-32deg" },
+  { id: "gf-4", left: "71%", top: "86%", size: "12px", dur: "8.2s", delay: "-0.8s", rot: "16deg" },
+  { id: "gf-5", left: "16%", top: "36%", size: "11px", dur: "9.1s", delay: "-5.2s", rot: "38deg" },
+  { id: "gf-6", left: "82%", top: "42%", size: "13px", dur: "7.2s", delay: "-2.6s", rot: "-18deg" },
+];
+
+const RED_PETALS = [
+  { id: "rp-1", left: "8%", top: "12%", size: "18px", dur: "13.5s", delay: "-0.8s", driftX: "22vw", driftY: "54vh", rot: "215deg" },
+  { id: "rp-2", left: "21%", top: "6%", size: "14px", dur: "16.5s", delay: "-4.9s", driftX: "26vw", driftY: "62vh", rot: "-190deg" },
+  { id: "rp-3", left: "4%", top: "30%", size: "16px", dur: "15s", delay: "-8.4s", driftX: "24vw", driftY: "48vh", rot: "165deg" },
+  { id: "rp-4", left: "72%", top: "10%", size: "15px", dur: "14.8s", delay: "-2.7s", driftX: "-20vw", driftY: "56vh", rot: "-230deg" },
+  { id: "rp-5", left: "86%", top: "18%", size: "13px", dur: "17.2s", delay: "-7.2s", driftX: "-24vw", driftY: "52vh", rot: "195deg" },
+  { id: "rp-6", left: "62%", top: "8%", size: "12px", dur: "18.4s", delay: "-11.5s", driftX: "-16vw", driftY: "58vh", rot: "-175deg" },
+  { id: "rp-7", left: "15%", top: "44%", size: "15px", dur: "13s", delay: "-3.8s", driftX: "22vw", driftY: "44vh", rot: "220deg" },
+  { id: "rp-8", left: "80%", top: "38%", size: "14px", dur: "15.8s", delay: "-9.6s", driftX: "-18vw", driftY: "46vh", rot: "180deg" },
 ];
 
 const BLUE_STARS = [
@@ -62,43 +78,108 @@ export function Tet2027SceneBackdrop({
       aria-hidden="true"
     >
       {/* ====================================================================
-          THEME 1: IMPERIAL CRIMSON BROCADE & SILK RIBBONS (MẪU ĐỎ V2 — mau_do_v2.png)
+          THEME 1: IMPERIAL CRIMSON BROCADE & FLOWING SILK RIBBONS (MẪU ĐỎ TÁCH LỚP)
           ==================================================================== */}
       <div
         className={`${styles.themeLayer} ${
           theme === "red" ? styles.themeLayerVisible : styles.themeLayerHidden
         }`}
       >
-        {/* Full-bleed crimson silk brocade, flowing red-gold ribbons, gold clouds, branches & treasures */}
+        {/* 1. Clean separated 2K imperial crimson brocade silk backdrop */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/festive/tet/v2/red-v2-backdrop.webp"
+          src="/festive/tet/v2/red-bg-brocade-2k.webp"
           alt=""
           fetchPriority={theme === "red" ? "high" : "low"}
           draggable={false}
           className={styles.redLandscapeImg}
         />
 
-        {/* Warm breathing golden central aura behind the mascot & countdown */}
+        {/* 2. Subtle counter-rotating Dong Son bronze drum mandalas in corners */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/dong-son-drum.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.drumMandala} ${styles.drumTopLeft} ${styles.redDrumSoft}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/dong-son-drum.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.drumMandala} ${styles.drumTopRight} ${styles.redDrumSoft}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/dong-son-drum.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.drumMandala} ${styles.drumBottomLeft} ${styles.redDrumSoft}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/dong-son-drum.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.drumMandala} ${styles.drumBottomRight} ${styles.redDrumSoft}`}
+        />
+
+        {/* 3. Warm breathing golden central aura & drifting atmospheric mist */}
         <div className={styles.redAmbientGlow} />
-
-        {/* Flowing golden light sheen sweeping smoothly across the crimson silk ribbons */}
-        <div className={styles.redSilkSheen} />
-
-        {/* Soft warm golden atmospheric mist gliding across the clouds */}
         <div className={styles.redMistA} />
         <div className={styles.redMistB} />
 
-        {/* Pulsing warm candlelight glow halos aligned over the 3 red lanterns */}
-        <span className={`${styles.redV2LanternGlow} ${styles.redV2LanternLeftA}`} />
-        <span className={`${styles.redV2LanternGlow} ${styles.redV2LanternLeftB}`} />
-        <span className={`${styles.redV2LanternGlow} ${styles.redV2LanternRight}`} />
+        {/* 4. Drifting metallic gold auspicious clouds & gliding imperial cranes */}
+        <div className={`${styles.goldCloudWrap} ${styles.goldCloudLeft}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/gold-cloud.webp"
+            alt=""
+            draggable={false}
+            className={styles.goldCloudImg}
+          />
+        </div>
+        <div className={`${styles.goldCloudWrap} ${styles.goldCloudRightSm}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/gold-cloud.webp"
+            alt=""
+            draggable={false}
+            className={styles.goldCloudImg}
+          />
+        </div>
+        <div className={`${styles.goldCloudWrap} ${styles.goldCloudRightLg}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/gold-cloud.webp"
+            alt=""
+            draggable={false}
+            className={styles.goldCloudImg}
+          />
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/crane-left.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.redCrane} ${styles.redCraneLeft}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/crane-right.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.redCrane} ${styles.redCraneRight}`}
+        />
 
-        {/* Living twinkling golden starburst overlay over the upper fireworks */}
-        <FireworkBurstSvg className={`${styles.ambientFirework} ${styles.fwRedV2Left}`} />
-        <FireworkBurstSvg className={`${styles.ambientFirework} ${styles.fwRedV2Right}`} />
+        {/* 5. Blooming ambient golden starburst fireworks */}
+        <FireworkBurstSvg className={`${styles.ambientFirework} ${styles.fwRedLeftLg}`} />
+        <FireworkBurstSvg className={`${styles.ambientFirework} ${styles.fwRedLeftSm}`} />
+        <FireworkBurstSvg className={`${styles.ambientFirework} ${styles.fwRedRightLg}`} />
+        <FireworkBurstSvg className={`${styles.ambientFirework} ${styles.fwRedRightSm}`} />
 
-        {/* Independently floating glowing paper sky lanterns */}
+        {/* 6. Independently floating glowing paper sky lanterns */}
         {RED_SKY_LANTERNS.map((sl) => (
           <div
             key={sl.id}
@@ -121,7 +202,81 @@ export function Tet2027SceneBackdrop({
           </div>
         ))}
 
-        {/* Shimmering floating gold-leaf flakes */}
+        {/* 7. Hero 60fps Flowing Crimson-Gold Silk Ribbons + Twinkling Gold Dust Motes */}
+        <Tet2027RedSilkCanvas
+          active={theme === "red"}
+          animated={animated}
+          className={styles.redSilkCanvas}
+        />
+        <div className={styles.redSilkSheen} />
+
+        {/* 8. Bottom-Corner Swaying Crimson Imperial Folding Fans & Breathing Golden-Red Flowers */}
+        <div className={`${styles.redFanWrap} ${styles.redFanLeft}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/red-fan-crimson.webp"
+            alt=""
+            draggable={false}
+            className={styles.redFanImg}
+          />
+        </div>
+        <div className={`${styles.redFanWrap} ${styles.redFanRightBack}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/red-fan-crimson.webp"
+            alt=""
+            draggable={false}
+            className={styles.redFanImg}
+          />
+        </div>
+        <div className={`${styles.redFanWrap} ${styles.redFanRightFront}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/red-fan-crimson.webp"
+            alt=""
+            draggable={false}
+            className={styles.redFanImg}
+          />
+        </div>
+
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/red-flowers-gold.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.redFlowersCluster} ${styles.redFlowersLeft}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/red-flowers-gold.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.redFlowersCluster} ${styles.redFlowersRight}`}
+        />
+
+        {/* 9. Drifting 3D golden petals & shimmering gold-leaf flakes */}
+        {RED_PETALS.map((petal) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={petal.id}
+            src="/festive/tet/v2/blue-petal-gold.webp"
+            alt=""
+            draggable={false}
+            className={styles.redPetal}
+            style={
+              {
+                left: petal.left,
+                top: petal.top,
+                width: petal.size,
+                "--petal-dur": petal.dur,
+                "--petal-delay": petal.delay,
+                "--petal-dx": petal.driftX,
+                "--petal-dy": petal.driftY,
+                "--petal-rot": petal.rot,
+              } as CSSProperties
+            }
+          />
+        ))}
         {RED_GOLD_FLAKES.map((flake) => (
           <span
             key={flake.id}
@@ -139,6 +294,84 @@ export function Tet2027SceneBackdrop({
             }
           />
         ))}
+
+        {/* 10. Top-Left Swaying Hoa Đào Branch + 2 Independently Swinging Crimson Lanterns */}
+        <div className={`${styles.cornerBranchGroup} ${styles.topLeftBranchGroup}`}>
+          <div
+            className={`${styles.hangingLanternSlot} ${styles.daoLanternPrimary}`}
+            style={{ "--sway-deg": "3.8deg", "--sway-dur": "4.9s", "--sway-delay": "-0.6s" } as CSSProperties}
+          >
+            <span className={styles.redLanternHalo} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/tet/v2/red-lantern.webp"
+              alt=""
+              draggable={false}
+              className={styles.lanternImg}
+            />
+          </div>
+
+          <div
+            className={`${styles.hangingLanternSlot} ${styles.daoLanternSecondary}`}
+            style={{ "--sway-deg": "4.6deg", "--sway-dur": "4.2s", "--sway-delay": "-2.1s" } as CSSProperties}
+          >
+            <span className={styles.redLanternHalo} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/tet/v2/red-lantern.webp"
+              alt=""
+              draggable={false}
+              className={styles.lanternImg}
+            />
+          </div>
+
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/hoa-dao-branch.webp"
+            alt=""
+            draggable={false}
+            className={`${styles.branchSprite} ${styles.branchSwayLeft}`}
+          />
+        </div>
+
+        {/* 11. Top-Right Swaying Hoa Mai Branch + Swinging Crimson Lantern & Lucky Knots */}
+        <div className={`${styles.cornerBranchGroup} ${styles.topRightBranchGroup}`}>
+          <div
+            className={`${styles.hangingKnotSlot} ${styles.maiKnotInner}`}
+            style={{ "--sway-deg": "5.2deg", "--sway-dur": "4.4s", "--sway-delay": "-1.1s" } as CSSProperties}
+          >
+            <RedLuckyKnotSvg className={styles.knotSvg} />
+          </div>
+
+          <div
+            className={`${styles.hangingLanternSlot} ${styles.maiLanternMain}`}
+            style={{ "--sway-deg": "3.6deg", "--sway-dur": "5.3s", "--sway-delay": "-1.7s" } as CSSProperties}
+          >
+            <span className={styles.redLanternHalo} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/tet/v2/red-lantern.webp"
+              alt=""
+              draggable={false}
+              className={styles.lanternImg}
+            />
+          </div>
+
+          <div
+            className={`${styles.hangingKnotSlot} ${styles.maiKnotOuter}`}
+            style={{ "--sway-deg": "4.8deg", "--sway-dur": "3.9s", "--sway-delay": "-2.8s" } as CSSProperties}
+          >
+            <RedLuckyKnotSvg className={styles.knotSvg} />
+          </div>
+
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/hoa-mai-branch.webp"
+            alt=""
+            draggable={false}
+            className={`${styles.branchSprite} ${styles.branchSwayRight}`}
+          />
+        </div>
       </div>
 
       {/* ====================================================================

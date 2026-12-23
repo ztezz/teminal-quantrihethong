@@ -353,3 +353,44 @@ export function getActiveFestiveAlbum(
   if (!album || album.tracks.length === 0) return null;
   return album;
 }
+
+export function getPlayableFestiveAlbums(
+  config: FestiveMusicConfig | null | undefined,
+): FestiveMusicAlbum[] {
+  if (!config || !Array.isArray(config.albums)) return [];
+  return config.albums.filter((album) => album.tracks.length > 0);
+}
+
+const TET_ALBUM_NAME_RE = /t[eế]t|xu[aâ]n|n[aă]m\s*m[oớ]i|new\s*year|2027/i;
+
+/**
+ * Resolves which Settings album should power the Tet 2027 playlist:
+ * - `preferredAlbumId === null`: explicitly use built-in fallback tracks
+ * - `preferredAlbumId` string: use that playable album if it still exists
+ * - `preferredAlbumId === undefined`: prefer the active album configured in Settings,
+ *   otherwise prefer a Tet/Spring-named playable album, otherwise the first playable album.
+ */
+export function resolveTetPlaylistAlbum(
+  config: FestiveMusicConfig | null | undefined,
+  preferredAlbumId?: string | null,
+): FestiveMusicAlbum | null {
+  const playableAlbums = getPlayableFestiveAlbums(config);
+  if (playableAlbums.length === 0) return null;
+
+  if (preferredAlbumId === null) {
+    return null;
+  }
+
+  if (typeof preferredAlbumId === "string") {
+    const chosen = playableAlbums.find((album) => album.id === preferredAlbumId);
+    if (chosen) return chosen;
+  }
+
+  const active = getActiveFestiveAlbum(config);
+  if (active) return active;
+
+  const tetAlbum = playableAlbums.find((album) =>
+    TET_ALBUM_NAME_RE.test(album.name),
+  );
+  return tetAlbum ?? playableAlbums[0] ?? null;
+}
