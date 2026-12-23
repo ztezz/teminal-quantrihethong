@@ -216,6 +216,11 @@ export function Tet2027Client() {
     isArrived: false,
   }));
   const [effectsEnabled, setEffectsEnabled] = useState(true);
+  const [goatAnimatedReady, setGoatAnimatedReady] = useState(false);
+  const [mascotBlessing, setMascotBlessing] = useState<string | null>(null);
+  const [mascotBurstKey, setMascotBurstKey] = useState(0);
+  const mascotBlessingTimerRef = useRef<number | null>(null);
+  const lastBlessingIndexRef = useRef<number>(-1);
 
   // Settings music config (loaded from /api/festive/music + live updates from Settings)
   const [musicConfig, setMusicConfig] = useState<FestiveMusicConfig>({
@@ -248,6 +253,45 @@ export function Tet2027Client() {
   const [xinXamOpen, setXinXamOpen] = useState(false);
   const [controlsHidden, setControlsHidden] = useState(false);
   const menusHidden = controlsHidden && !xinXamOpen;
+
+  useEffect(() => {
+    return () => {
+      if (mascotBlessingTimerRef.current !== null) {
+        window.clearTimeout(mascotBlessingTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleMascotClick = () => {
+    const blessings = [
+      "Đinh Mùi 2027: Vạn Sự Như Ý – An Khang Thịnh Vượng",
+      "Dê Vàng mang lộc: Tài Lộc Dồi Dào – Phát Tài Phát Lộc",
+      "Xuân Đinh Mùi: Gia Đạo Bình An – Hạnh Phúc Viên Mãn",
+      "Cát Tường Như Ý – Công Danh Rạng Rỡ Suốt Năm Mới",
+      "Mã Đáo Thành Công – Mọi Dự Định Đều Hanh Thông",
+      "Phúc Lộc Thọ Toàn – Sức Khỏe Dồi Dào, Tâm An Lạc",
+      "Khai Xuân Đắc Lộc – Buôn May Bán Đắt, Tiền Vào Như Nước",
+      "Năm Mới Bứt Phá – Sự Nghiệp Thăng Hoa, Quý Nhân Phù Trợ",
+      "Tết Đoàn Viên – Sum Vầy Ấm Áp, Niềm Vui Trọn Vẹn",
+      "Đinh Mùi Đại Cát – Bình An May Mắn Gõ Cửa Mỗi Ngày",
+    ];
+    let nextIdx = Math.floor(Math.random() * blessings.length);
+    if (nextIdx === lastBlessingIndexRef.current) {
+      nextIdx = (nextIdx + 1) % blessings.length;
+    }
+    lastBlessingIndexRef.current = nextIdx;
+    setMascotBlessing(blessings[nextIdx]);
+    setMascotBurstKey((k) => k + 1);
+    if (effectsEnabled) {
+      triggerFireworks(2);
+    }
+    if (mascotBlessingTimerRef.current !== null) {
+      window.clearTimeout(mascotBlessingTimerRef.current);
+    }
+    mascotBlessingTimerRef.current = window.setTimeout(() => {
+      setMascotBlessing(null);
+    }, 4600);
+  };
 
   useEffect(() => {
     if (xinXamOpen) {
@@ -1357,7 +1401,11 @@ export function Tet2027Client() {
       {/* Main Poster-Fidelity Stage */}
       <main className={styles.stage}>
         {/* 1. Monumental Greeting Title */}
-        <header className={styles.heroHeader}>
+        <header
+          className={`${styles.heroHeader} ${
+            effectsEnabled ? styles.heroHeaderAnimated : ""
+          }`}
+        >
           <div className={styles.heroLineOneWrap}>
             {theme === "blue" && (
               <FireworkBurstSvg className={styles.blueTitleSpark} />
@@ -1412,21 +1460,76 @@ export function Tet2027Client() {
               />
             </div>
 
-            {/* Layer 3: Animated Golden Goat Mascot (Smooth Transparent Animated WebP) */}
+            {/* Layer 3: Interactive Golden Goat Mascot (Instant First Paint + Click Blessing) */}
             <div className={styles.mascotGoatWrap}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={
-                  effectsEnabled
-                    ? "/festive/tet/v2/goat-2027-animated.webp?v=3"
-                    : "/festive/tet/v2/goat-2027-body.webp"
-                }
-                alt="Linh vật Dê Vàng Tết Đinh Mùi 2027"
-                fetchPriority="high"
-                draggable={false}
-                className={styles.mascotGoatImg}
-              />
+              <button
+                type="button"
+                onClick={handleMascotClick}
+                className={styles.mascotGoatButton}
+                aria-label="Chạm vào linh vật Dê Vàng nhận lời chúc Tết Đinh Mùi 2027"
+                title="Chạm vào linh vật Dê Vàng để nhận lời chúc Tết"
+              >
+                {/* Instant static first-paint image */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/festive/tet/v2/goat-2027-body.webp"
+                  alt="Linh vật Dê Vàng Tết Đinh Mùi 2027"
+                  fetchPriority="high"
+                  draggable={false}
+                  className={`${styles.mascotGoatImg} ${
+                    effectsEnabled && goatAnimatedReady
+                      ? styles.mascotGoatStaticHidden
+                      : ""
+                  }`}
+                />
+                {/* Smooth animated WebP fades in immediately once loaded */}
+                {effectsEnabled && (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src="/festive/tet/v2/goat-2027-animated.webp?v=3"
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    onLoad={() => setGoatAnimatedReady(true)}
+                    className={`${styles.mascotGoatAnimatedImg} ${
+                      goatAnimatedReady ? styles.mascotGoatAnimatedVisible : ""
+                    }`}
+                  />
+                )}
+              </button>
             </div>
+
+            {/* Golden Aura Burst & Floating Blessing Pill on Mascot Tap */}
+            {mascotBurstKey > 0 && (
+              <div
+                key={mascotBurstKey}
+                className={styles.mascotBurstWrap}
+                aria-hidden="true"
+              >
+                <span className={styles.mascotBurstRing} />
+                <span className={`${styles.mascotSpark} ${styles.mascotSpark1}`} />
+                <span className={`${styles.mascotSpark} ${styles.mascotSpark2}`} />
+                <span className={`${styles.mascotSpark} ${styles.mascotSpark3}`} />
+                <span className={`${styles.mascotSpark} ${styles.mascotSpark4}`} />
+                <span className={`${styles.mascotSpark} ${styles.mascotSpark5}`} />
+                <span className={`${styles.mascotSpark} ${styles.mascotSpark6}`} />
+                <span className={`${styles.mascotSpark} ${styles.mascotSpark7}`} />
+                <span className={`${styles.mascotSpark} ${styles.mascotSpark8}`} />
+              </div>
+            )}
+            {mascotBlessing && (
+              <div
+                key={`blessing-${mascotBurstKey}`}
+                className={styles.mascotBlessingToast}
+                role="status"
+                aria-live="polite"
+              >
+                <span className={styles.mascotBlessingStar} aria-hidden="true">
+                  ✦
+                </span>
+                <span>{mascotBlessing}</span>
+              </div>
+            )}
 
             {/* Layer 4: Pair of Soaring Celestial Cranes */}
             <div className={styles.mascotCraneLeftWrap} aria-hidden="true">

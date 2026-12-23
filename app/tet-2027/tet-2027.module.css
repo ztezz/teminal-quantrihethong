@@ -2740,8 +2740,25 @@
   top: 9.47%;
   width: 71.05%;
   height: 71.05%;
+  border-radius: 50%;
+  overflow: hidden;
   pointer-events: none;
   will-change: transform;
+}
+
+.mascotRingWrap::after {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 250, 220, 0.34) 50%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+  opacity: 0;
 }
 
 .mascotRingImg {
@@ -2774,7 +2791,7 @@
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.48));
 }
 
-/* Layer 3: Animated Golden Goat Mascot */
+/* Layer 3: Interactive Golden Goat Mascot */
 .mascotGoatWrap {
   position: absolute;
   z-index: 3;
@@ -2783,8 +2800,35 @@
   height: 73.7%;
   transform: translateX(-52%);
   transform-origin: 50% 82%;
-  pointer-events: none;
   will-change: transform;
+}
+
+.mascotGoatButton {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.mascotGoatButton:hover {
+  transform: scale(1.022);
+  filter: brightness(1.05);
+}
+
+.mascotGoatButton:active {
+  transform: scale(0.985);
+}
+
+.mascotGoatButton:focus-visible {
+  outline: 2px solid rgba(254, 224, 130, 0.8);
+  outline-offset: 6px;
+  border-radius: 18px;
 }
 
 .mascotGoatImg {
@@ -2793,8 +2837,113 @@
   max-width: none;
   display: block;
   user-select: none;
+  opacity: 1;
+  transition: opacity 0.35s ease;
   filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5))
     drop-shadow(0 0 12px rgba(254, 224, 130, 0.24));
+}
+
+.mascotGoatStaticHidden {
+  opacity: 0;
+}
+
+.mascotGoatAnimatedImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 12px rgba(254, 224, 130, 0.24));
+}
+
+.mascotGoatAnimatedVisible {
+  opacity: 1;
+}
+
+/* Mascot Tap Golden Aura Burst & Floating Blessing */
+.mascotBurstWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.mascotBurstRing {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 52%;
+  height: 52%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 232, 148, 0.88);
+  box-shadow: 0 0 22px rgba(255, 214, 102, 0.72),
+    inset 0 0 18px rgba(255, 235, 165, 0.45);
+  transform: translate(-50%, -50%) scale(0.45);
+  animation: mascotAuraBurst 0.85s cubic-bezier(0.18, 0.82, 0.28, 1) forwards;
+}
+
+.mascotSpark {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffef2 0%, #ffd86b 58%, transparent 100%);
+  box-shadow: 0 0 10px rgba(255, 220, 110, 0.95);
+  animation: mascotSparkFly 0.85s cubic-bezier(0.16, 0.86, 0.32, 1) forwards;
+}
+
+.mascotSpark1 { --sx: -92px; --sy: -72px; }
+.mascotSpark2 { --sx: 0px; --sy: -108px; }
+.mascotSpark3 { --sx: 94px; --sy: -68px; }
+.mascotSpark4 { --sx: 112px; --sy: 8px; }
+.mascotSpark5 { --sx: 82px; --sy: 76px; }
+.mascotSpark6 { --sx: -8px; --sy: 96px; }
+.mascotSpark7 { --sx: -88px; --sy: 72px; }
+.mascotSpark8 { --sx: -112px; --sy: 4px; }
+
+.mascotBlessingToast {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  z-index: 6;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(88vw, 390px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 221, 128, 0.72);
+  background: linear-gradient(
+    135deg,
+    rgba(64, 10, 14, 0.92) 0%,
+    rgba(116, 18, 22, 0.92) 100%
+  );
+  color: #fff6d4;
+  font-size: clamp(0.74rem, 1.05vw, 0.86rem);
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(254, 215, 102, 0.28);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  animation: mascotBlessingPop 4.6s ease forwards;
+}
+
+.mascotBlessingStar {
+  color: #ffd966;
+  font-size: 0.9em;
+  flex-shrink: 0;
 }
 
 /* Layer 4: Pair of Soaring Celestial Cranes */
@@ -2827,12 +2976,55 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .heroHeaderAnimated .heroMainTitle {
+    background-image:
+      linear-gradient(
+        110deg,
+        transparent 38%,
+        rgba(255, 254, 240, 0.88) 50%,
+        transparent 62%
+      ),
+      linear-gradient(180deg, #fff9d6 0%, #f7d674 48%, #c98f29 100%);
+    background-size: 240% 100%, 100% 100%;
+    animation: heroGoldShimmer 6.8s ease-in-out infinite;
+  }
+
+  .heroHeaderAnimated .heroSubTitleRed {
+    background-image:
+      linear-gradient(
+        110deg,
+        transparent 38%,
+        rgba(255, 254, 240, 0.88) 50%,
+        transparent 62%
+      ),
+      linear-gradient(180deg, #fff9d8 0%, #f8d878 46%, #c68a24 100%);
+    background-size: 240% 100%, 100% 100%;
+    animation: heroGoldShimmer 6.8s ease-in-out 0.9s infinite;
+  }
+
+  .heroHeaderAnimated .heroSubTitleBlue {
+    background-image:
+      linear-gradient(
+        110deg,
+        transparent 38%,
+        rgba(255, 254, 240, 0.88) 50%,
+        transparent 62%
+      ),
+      linear-gradient(180deg, #fff8d4 0%, #f7d26a 52%, #c38a26 100%);
+    background-size: 240% 100%, 100% 100%;
+    animation: heroGoldShimmer 6.8s ease-in-out 0.9s infinite;
+  }
+
   .mascotAnimated .mascotGlow {
     animation: mascotGlowPulse 5.6s ease-in-out infinite alternate;
   }
 
   .mascotAnimated .mascotRingWrap {
     animation: mascotRingBreath 6.2s ease-in-out infinite alternate;
+  }
+
+  .mascotAnimated .mascotRingWrap::after {
+    animation: mascotRingSheen 7.4s ease-in-out infinite;
   }
 
   .mascotAnimated .mascotRingImg {
@@ -2849,6 +3041,79 @@
 
   .mascotAnimated .mascotCraneRightWrap {
     animation: mascotCraneRightFly 5.1s ease-in-out -1.5s infinite alternate;
+  }
+}
+
+@keyframes heroGoldShimmer {
+  0%,
+  58% {
+    background-position: 145% 0, 0 0;
+  }
+  100% {
+    background-position: -65% 0, 0 0;
+  }
+}
+
+@keyframes mascotRingSheen {
+  0%,
+  60% {
+    opacity: 0;
+    transform: translateX(-125%);
+  }
+  72% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0;
+    transform: translateX(125%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(125%);
+  }
+}
+
+@keyframes mascotAuraBurst {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.65);
+  }
+}
+
+@keyframes mascotSparkFly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.25);
+  }
+}
+
+@keyframes mascotBlessingPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.92);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(-50%, 0px) scale(1);
+  }
+  86% {
+    opacity: 1;
+    transform: translate(-50%, -2px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.96);
   }
 }
 
