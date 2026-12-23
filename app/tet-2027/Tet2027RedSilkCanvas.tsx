@@ -8,38 +8,8 @@ interface Tet2027RedSilkCanvasProps {
   className?: string;
 }
 
-interface LeftRibbonConfig {
-  left: number;
-  top: number;
-  widthScale: number;
-  heightScale: number;
-  opacity: number;
-  blend: GlobalCompositeOperation;
-  ampX: number;
-  ampX2: number;
-  speed: number;
-  freq: number;
-  phase: number;
-  billowScale: number;
-}
-
-interface RightRibbonConfig {
-  left: number;
-  top: number;
-  widthScale: number;
-  heightScale: number;
-  opacity: number;
-  blend: GlobalCompositeOperation;
-  ampY: number;
-  ampY2: number;
-  speed: number;
-  freq: number;
-  phase: number;
-  billowScale: number;
-}
-
 interface GoldSparkMote {
-  branch: "left" | "right";
+  zone: "left" | "right" | "lower";
   u: number;
   speedU: number;
   spread: number;
@@ -48,91 +18,27 @@ interface GoldSparkMote {
   twinkleSpeed: number;
 }
 
-const RED_SILK_LEFT_SRC = "/festive/tet/v2/red-silk-left.webp";
-const RED_SILK_RIGHT_SRC = "/festive/tet/v2/red-silk-right.webp";
+const RED_V2_BACKDROP_SRC = "/festive/tet/v2/red-v2-backdrop.webp";
 
-// Left S-curved crimson-gold silk ribbon: primary rich satin pass + luminous trailing screen veil
-const LEFT_RIBBON_LAYERS: LeftRibbonConfig[] = [
-  {
-    left: -0.055,
-    top: 0.16,
-    widthScale: 0.35,
-    heightScale: 0.72,
-    opacity: 0.96,
-    blend: "source-over",
-    ampX: 0.018,
-    ampX2: 0.007,
-    speed: 1.15,
-    freq: 5.0,
-    phase: 0.0,
-    billowScale: 0.045,
-  },
-  {
-    left: -0.068,
-    top: 0.178,
-    widthScale: 0.34,
-    heightScale: 0.70,
-    opacity: 0.22,
-    blend: "screen",
-    ampX: 0.023,
-    ampX2: 0.009,
-    speed: 0.88,
-    freq: 4.4,
-    phase: 2.2,
-    billowScale: 0.056,
-  },
-];
-
-// Right sweeping crimson-gold silk ribbon: billowing across lower-right flank
-const RIGHT_RIBBON_LAYERS: RightRibbonConfig[] = [
-  {
-    left: 0.50,
-    top: 0.45,
-    widthScale: 0.54,
-    heightScale: 0.50,
-    opacity: 0.96,
-    blend: "source-over",
-    ampY: 0.021,
-    ampY2: 0.0085,
-    speed: 1.18,
-    freq: 5.2,
-    phase: 0.5,
-    billowScale: 0.048,
-  },
-  {
-    left: 0.515,
-    top: 0.475,
-    widthScale: 0.525,
-    heightScale: 0.48,
-    opacity: 0.22,
-    blend: "screen",
-    ampY: 0.026,
-    ampY2: 0.011,
-    speed: 0.9,
-    freq: 4.6,
-    phase: 2.6,
-    billowScale: 0.058,
-  },
-];
-
-function createGoldMotes(perBranchCount: number): GoldSparkMote[] {
+function createGoldMotes(count: number): GoldSparkMote[] {
   const motes: GoldSparkMote[] = [];
-  const total = perBranchCount * 2;
-  for (let i = 0; i < total; i++) {
+  for (let i = 0; i < count; i++) {
     const s1 = Math.sin(i * 131.7 + 293.3) * 43758.5453;
     const f1 = s1 - Math.floor(s1);
     const s2 = Math.sin(i * 277.3 + 179.9) * 43758.5453;
     const f2 = s2 - Math.floor(s2);
     const s3 = Math.sin(i * 433.1 + 89.7) * 43758.5453;
     const f3 = s3 - Math.floor(s3);
+    const zone: GoldSparkMote["zone"] =
+      i % 5 === 0 ? "lower" : i % 2 === 0 ? "left" : "right";
     motes.push({
-      branch: i < perBranchCount ? "left" : "right",
+      zone,
       u: f1,
-      speedU: 0.018 + f2 * 0.024,
-      spread: (f3 - 0.5) * 0.11,
+      speedU: 0.016 + f2 * 0.024,
+      spread: (f3 - 0.5) * 0.14,
       phase: f1 * Math.PI * 2,
-      size: 1.2 + f2 * 2.1,
-      twinkleSpeed: 2.1 + f3 * 2.8,
+      size: 1.2 + f2 * 2.3,
+      twinkleSpeed: 2.0 + f3 * 3.0,
     });
   }
   return motes;
@@ -142,14 +48,39 @@ function isImageReady(img: HTMLImageElement | null): img is HTMLImageElement {
   return Boolean(img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
 }
 
+/**
+ * Smooth spatial mask controlling how strongly each region of mau_do_v2.png ripples:
+ * - Zero at viewport borders (prevents any edge gaps)
+ * - Strong along the flowing left, right, and lower red-gold silk ribbons
+ * - Subtle breeze on upper branches/lanterns
+ * - Calm in the center so the countdown & mascot remain razor-sharp
+ */
+function silkMotionMask(u: number, v: number): number {
+  const edgeFade =
+    Math.sin(Math.PI * Math.min(1, Math.max(0, u))) *
+    Math.sin(Math.PI * Math.min(1, Math.max(0, v)));
+  if (edgeFade <= 0.001) return 0;
+
+  // Distance from the central countdown focus area (u ~ 0.5, v ~ 0.44)
+  const cx = (u - 0.5) / 0.22;
+  const cy = (v - 0.44) / 0.24;
+  const centerQuiet = 1 - 0.82 * Math.exp(-(cx * cx + cy * cy));
+
+  // Extra boost along the left/right ribbon flanks and lower ribbon sweep
+  const flankBoost = Math.pow(Math.abs(u - 0.5) * 2, 1.15);
+  const lowerRibbonBoost = Math.exp(-Math.pow((v - 0.78) / 0.22, 2)) * 0.75;
+  const ribbonWeight = Math.min(1, 0.28 + flankBoost * 0.85 + lowerRibbonBoost);
+
+  return Math.pow(edgeFade, 0.55) * centerQuiet * ribbonWeight;
+}
+
 export function Tet2027RedSilkCanvas({
   active,
   animated,
   className,
 }: Tet2027RedSilkCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const leftImgRef = useRef<HTMLImageElement | null>(null);
-  const rightImgRef = useRef<HTMLImageElement | null>(null);
+  const backdropImgRef = useRef<HTMLImageElement | null>(null);
   const motesRef = useRef<GoldSparkMote[] | null>(null);
   const timeRef = useRef<number>(0);
 
@@ -166,7 +97,7 @@ export function Tet2027RedSilkCanvas({
     }
 
     if (!motesRef.current) {
-      motesRef.current = createGoldMotes(20);
+      motesRef.current = createGoldMotes(54);
     }
 
     const reducedMotion =
@@ -180,111 +111,114 @@ export function Tet2027RedSilkCanvas({
     let rafId = 0;
     let loopRunning = false;
 
-    const drawLeftSilk = (
-      img: HTMLImageElement,
-      cfg: LeftRibbonConfig,
-      t: number,
-    ) => {
+    const drawLivingBackdrop = (img: HTMLImageElement, t: number) => {
       const imgW = img.naturalWidth;
       const imgH = img.naturalHeight;
       if (imgW <= 0 || imgH <= 0) return;
 
-      const baseLeft = width * cfg.left;
-      const baseTop = height * cfg.top;
-      const drawW = width * cfg.widthScale;
-      const drawH = height * cfg.heightScale;
-      // Keep center countdown card & vinyl player completely unobstructed
-      const maxRight = width * 0.375;
+      // Match CSS `object-fit: cover; object-position: center` exactly
+      const canvasRatio = width / height;
+      const imgRatio = imgW / imgH;
+      let srcX = 0;
+      let srcY = 0;
+      let srcW = imgW;
+      let srcH = imgH;
 
-      const slices = height < 640 ? 88 : 152;
-      const srcSliceH = imgH / slices;
-      const dstSliceH = drawH / slices;
-
-      ctx.save();
-      ctx.globalCompositeOperation = cfg.blend;
-      ctx.globalAlpha = cfg.opacity;
-
-      for (let i = 0; i < slices; i++) {
-        const v = i / slices;
-        const envelope = 0.32 + 0.68 * Math.sin(v * Math.PI);
-        const wave1 = Math.sin(v * cfg.freq - t * cfg.speed + cfg.phase);
-        const wave2 = Math.sin(v * (cfg.freq * 1.95) - t * (cfg.speed * 1.48) + cfg.phase * 1.4);
-        const offsetX =
-          (wave1 * cfg.ampX + wave2 * cfg.ampX2) * width * envelope;
-        const billow =
-          1 + Math.sin(v * cfg.freq * 0.85 - t * cfg.speed * 0.92 + cfg.phase) * cfg.billowScale;
-
-        const sliceW = drawW * billow;
-        const rawX = baseLeft + offsetX;
-        const clampedX = Math.min(rawX, maxRight - sliceW);
-        const sy = i * srcSliceH;
-        const dy = baseTop + i * dstSliceH;
-
-        ctx.drawImage(
-          img,
-          0,
-          sy,
-          imgW,
-          srcSliceH + 0.75,
-          clampedX,
-          dy,
-          sliceW,
-          dstSliceH + 0.9,
-        );
+      if (canvasRatio > imgRatio) {
+        srcH = imgW / canvasRatio;
+        srcY = (imgH - srcH) * 0.5;
+      } else {
+        srcW = imgH * canvasRatio;
+        srcX = (imgW - srcW) * 0.5;
       }
 
-      ctx.restore();
-    };
-
-    const drawRightSilk = (
-      img: HTMLImageElement,
-      cfg: RightRibbonConfig,
-      t: number,
-    ) => {
-      const imgW = img.naturalWidth;
-      const imgH = img.naturalHeight;
-      if (imgW <= 0 || imgH <= 0) return;
-
-      const baseLeft = width * cfg.left;
-      const baseTop = height * cfg.top;
-      const drawW = width * cfg.widthScale;
-      const drawH = height * cfg.heightScale;
-
-      const slices = width < 768 ? 88 : 152;
-      const srcSliceW = imgW / slices;
-      const dstSliceW = drawW / slices;
-
-      ctx.save();
-      ctx.globalCompositeOperation = cfg.blend;
-      ctx.globalAlpha = cfg.opacity;
-
-      for (let i = 0; i < slices; i++) {
-        const u = i / slices;
-        const leftTaper = Math.min(1, 0.24 + u * 2.1);
-        const wave1 = Math.sin(u * cfg.freq - t * cfg.speed + cfg.phase);
-        const wave2 = Math.sin(u * (cfg.freq * 1.9) - t * (cfg.speed * 1.45) + cfg.phase * 1.35);
-        const offsetY =
-          (wave1 * cfg.ampY + wave2 * cfg.ampY2) * height * leftTaper;
-        const billow =
-          1 + Math.sin(u * cfg.freq * 0.88 - t * cfg.speed * 0.9 + cfg.phase) * cfg.billowScale;
-
-        const sliceH = drawH * billow;
-        const sx = i * srcSliceW;
-        const dx = baseLeft + i * dstSliceW;
-        const dy = baseTop + offsetY - (sliceH - drawH) * 0.5;
-
-        ctx.drawImage(
-          img,
-          sx,
-          0,
-          srcSliceW + 0.75,
-          imgH,
-          dx,
-          dy,
-          dstSliceW + 0.9,
-          sliceH,
-        );
+      if (!animated || reducedMotion) {
+        ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, width, height);
+        return;
       }
+
+      // Base pass ensures zero gaps between displaced tiles
+      ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, width, height);
+
+      // Continuous 2D wave-mesh ripple directly on mau_do_v2.png's silk ribbons
+      const cols = width < 768 ? 14 : 22;
+      const rows = height < 640 ? 16 : 26;
+      const cellSrcW = srcW / cols;
+      const cellSrcH = srcH / rows;
+      const cellDstW = width / cols;
+      const cellDstH = height / rows;
+
+      const maxDx = Math.min(13, width * 0.0085);
+      const maxDy = Math.min(9.5, height * 0.0095);
+
+      for (let r = 0; r < rows; r++) {
+        const v = (r + 0.5) / rows;
+        const sy = srcY + r * cellSrcH;
+        const baseY = r * cellDstH;
+
+        for (let c = 0; c < cols; c++) {
+          const u = (c + 0.5) / cols;
+          const mask = silkMotionMask(u, v);
+          if (mask <= 0.04) continue;
+
+          const waveA = Math.sin(u * 6.4 + v * 4.2 - t * 1.45);
+          const waveB = Math.sin(u * 11.2 - v * 6.8 - t * 2.15 + 1.3);
+          const waveC = Math.cos(v * 5.8 - u * 4.5 - t * 1.2 + 0.7);
+
+          const dx = (waveA * 0.68 + waveB * 0.32) * maxDx * mask;
+          const dy = (waveC * 0.65 + waveB * 0.35) * maxDy * mask;
+
+          const sx = srcX + c * cellSrcW;
+          const baseX = c * cellDstW;
+
+          // Slight overlap (+1.35px) prevents any subpixel seams during wave stretch
+          ctx.drawImage(
+            img,
+            sx,
+            sy,
+            cellSrcW + 0.8,
+            cellSrcH + 0.8,
+            baseX + dx - 0.65,
+            baseY + dy - 0.65,
+            cellDstW + 1.35,
+            cellDstH + 1.35,
+          );
+        }
+      }
+
+      // Travelling warm golden silk-fold light highlights synced with the wave crests
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+
+      const leftShimmerY = height * (0.28 + 0.44 * (0.5 + 0.5 * Math.sin(t * 0.68)));
+      const leftGrad = ctx.createRadialGradient(
+        width * 0.14,
+        leftShimmerY,
+        0,
+        width * 0.14,
+        leftShimmerY,
+        width * 0.24,
+      );
+      leftGrad.addColorStop(0, "rgba(255, 224, 130, 0.14)");
+      leftGrad.addColorStop(0.5, "rgba(245, 158, 11, 0.05)");
+      leftGrad.addColorStop(1, "rgba(245, 158, 11, 0)");
+      ctx.fillStyle = leftGrad;
+      ctx.fillRect(0, 0, width * 0.42, height);
+
+      const rightShimmerY = height * (0.32 + 0.42 * (0.5 + 0.5 * Math.cos(t * 0.62 + 1.2)));
+      const rightGrad = ctx.createRadialGradient(
+        width * 0.86,
+        rightShimmerY,
+        0,
+        width * 0.86,
+        rightShimmerY,
+        width * 0.24,
+      );
+      rightGrad.addColorStop(0, "rgba(255, 224, 130, 0.14)");
+      rightGrad.addColorStop(0.5, "rgba(245, 158, 11, 0.05)");
+      rightGrad.addColorStop(1, "rgba(245, 158, 11, 0)");
+      ctx.fillStyle = rightGrad;
+      ctx.fillRect(width * 0.58, 0, width * 0.42, height);
 
       ctx.restore();
     };
@@ -300,29 +234,35 @@ export function Tet2027RedSilkCanvas({
         const m = motes[i];
         const progress = (m.u + t * m.speedU) % 1;
         const fade = Math.sin(progress * Math.PI);
-        const twinkle = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(t * m.twinkleSpeed + m.phase));
-        const alpha = fade * twinkle * 0.82;
+        const twinkle =
+          0.38 + 0.62 * (0.5 + 0.5 * Math.sin(t * m.twinkleSpeed + m.phase));
+        const alpha = fade * twinkle * 0.85;
         if (alpha <= 0.03) continue;
 
         let mx = 0;
         let my = 0;
 
-        if (m.branch === "left") {
-          const baseX = width * (0.04 + progress * 0.21);
-          const swayX = Math.sin(progress * 5.0 - t * 1.15 + m.phase) * width * 0.025;
-          mx = Math.min(width * 0.35, baseX + swayX + m.spread * width * 0.4);
-          my = height * (0.20 + progress * 0.66) + Math.cos(t * 0.9 + m.phase) * 8;
+        if (m.zone === "left") {
+          const baseX = width * (0.04 + progress * 0.24);
+          const swayX = Math.sin(progress * 5.2 - t * 1.25 + m.phase) * width * 0.025;
+          mx = Math.min(width * 0.34, baseX + swayX + m.spread * width * 0.35);
+          my = height * (0.86 - progress * 0.68) + Math.cos(t * 0.9 + m.phase) * 8;
+        } else if (m.zone === "right") {
+          const baseX = width * (0.96 - progress * 0.24);
+          const swayX = Math.sin(progress * 5.0 - t * 1.18 + m.phase) * width * 0.025;
+          mx = Math.max(width * 0.66, baseX + swayX + m.spread * width * 0.35);
+          my = height * (0.86 - progress * 0.68) + Math.sin(t * 0.85 + m.phase) * 8;
         } else {
-          mx = width * (0.56 + progress * 0.42);
-          const curveY = height * (0.58 + Math.sin(progress * Math.PI * 1.4) * 0.14);
-          const waveY = Math.sin(progress * 5.2 - t * 1.18 + m.phase) * height * 0.028;
-          my = curveY + waveY + m.spread * height * 0.48;
+          mx = width * (0.14 + progress * 0.72);
+          const arcY = height * (0.76 + Math.sin(progress * Math.PI) * 0.1);
+          const waveY = Math.sin(progress * 6.0 - t * 1.35 + m.phase) * height * 0.022;
+          my = arcY + waveY + m.spread * height * 0.28;
         }
 
         const radius = m.size * (0.85 + 0.35 * twinkle);
         const grad = ctx.createRadialGradient(mx, my, 0, mx, my, radius * 3.8);
         grad.addColorStop(0, `rgba(255, 250, 214, ${alpha.toFixed(3)})`);
-        grad.addColorStop(0.38, `rgba(253, 214, 96, ${(alpha * 0.58).toFixed(3)})`);
+        grad.addColorStop(0.38, `rgba(253, 214, 96, ${(alpha * 0.6).toFixed(3)})`);
         grad.addColorStop(1, "rgba(245, 158, 11, 0)");
 
         ctx.fillStyle = grad;
@@ -338,17 +278,9 @@ export function Tet2027RedSilkCanvas({
       if (width <= 0 || height <= 0) return;
       ctx.clearRect(0, 0, width, height);
 
-      const leftImg = leftImgRef.current;
-      if (isImageReady(leftImg)) {
-        // Draw back luminous veil first, then primary crimson ribbon on top
-        drawLeftSilk(leftImg, LEFT_RIBBON_LAYERS[1], t);
-        drawLeftSilk(leftImg, LEFT_RIBBON_LAYERS[0], t);
-      }
-
-      const rightImg = rightImgRef.current;
-      if (isImageReady(rightImg)) {
-        drawRightSilk(rightImg, RIGHT_RIBBON_LAYERS[1], t);
-        drawRightSilk(rightImg, RIGHT_RIBBON_LAYERS[0], t);
+      const img = backdropImgRef.current;
+      if (isImageReady(img)) {
+        drawLivingBackdrop(img, t);
       }
 
       drawGoldMotes(t);
@@ -364,16 +296,7 @@ export function Tet2027RedSilkCanvas({
       renderFrame(timeRef.current);
     };
 
-    const ensureImageLoaded = (
-      ref: React.MutableRefObject<HTMLImageElement | null>,
-      src: string,
-    ) => {
-      if (ref.current) {
-        if (isImageReady(ref.current)) {
-          renderFrame(timeRef.current);
-        }
-        return;
-      }
+    if (!backdropImgRef.current) {
       const img = new Image();
       img.decoding = "async";
       img.onload = () => {
@@ -381,12 +304,10 @@ export function Tet2027RedSilkCanvas({
           renderFrame(timeRef.current);
         }
       };
-      img.src = src;
-      ref.current = img;
-    };
+      img.src = RED_V2_BACKDROP_SRC;
+      backdropImgRef.current = img;
+    }
 
-    ensureImageLoaded(leftImgRef, RED_SILK_LEFT_SRC);
-    ensureImageLoaded(rightImgRef, RED_SILK_RIGHT_SRC);
     resize();
 
     const shouldRunLoop = animated && !reducedMotion;
