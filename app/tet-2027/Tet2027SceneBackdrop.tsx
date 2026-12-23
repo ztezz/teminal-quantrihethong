@@ -78,42 +78,60 @@ export function Tet2027SceneBackdrop({
       aria-hidden="true"
     >
       {/* ====================================================================
-          THEME 1: IMPERIAL CRIMSON BROCADE & FLOWING SILK RIBBONS (MẪU ĐỎ GỐC — mau_do_v2.png)
+          THEME 1: IMPERIAL CRIMSON BROCADE & SEPARATED SILK LAYERS (mau_do_v2.png)
           ==================================================================== */}
       <div
         className={`${styles.themeLayer} ${
           theme === "red" ? styles.themeLayerVisible : styles.themeLayerHidden
         }`}
       >
-        {/* 1. Original mau_do_v2.png backdrop (instant SSR/LCP base) */}
+        {/* 1. Clean separated crimson brocade & gold-outlined clouds backdrop */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/festive/tet/v2/red-v2-backdrop.webp"
+          src="/festive/tet/v2/red-v2-bg-clean.webp"
           alt=""
           fetchPriority={theme === "red" ? "high" : "low"}
           draggable={false}
           className={styles.redLandscapeImg}
         />
 
-        {/* 2. 60fps real-time wave-mesh ripple & golden dust sparks directly over mau_do_v2.png */}
+        {/* 2. Warm breathing golden central aura, sweeping silk sheen & drifting mist */}
+        <div className={styles.redAmbientGlow} />
+        <div className={styles.redSilkSheen} />
+        <div className={styles.redMistA} />
+        <div className={styles.redMistB} />
+
+        {/* 3. Separated 3 flowing red-gold silk ribbons warped at 60fps + gold dust motes */}
         <Tet2027RedSilkCanvas
           active={theme === "red"}
           animated={animated}
           className={styles.redSilkCanvas}
         />
 
-        {/* 3. Warm breathing golden central aura, sweeping silk sheen & drifting golden mist */}
-        <div className={styles.redAmbientGlow} />
-        <div className={styles.redSilkSheen} />
-        <div className={styles.redMistA} />
-        <div className={styles.redMistB} />
+        {/* 4. Separated drifting cream-gold auspicious clouds */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/red-v2-cloud-left.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.redV2Cloud} ${styles.redV2CloudLeft}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/red-v2-cloud-right-top.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.redV2Cloud} ${styles.redV2CloudRightTop}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/red-v2-cloud-right-bottom.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.redV2Cloud} ${styles.redV2CloudRightBottom}`}
+        />
 
-        {/* 4. Pulsing warm candlelight glow halos aligned over the 3 red lanterns in mau_do_v2.png */}
-        <span className={`${styles.redV2LanternGlow} ${styles.redV2LanternLeftA}`} />
-        <span className={`${styles.redV2LanternGlow} ${styles.redV2LanternLeftB}`} />
-        <span className={`${styles.redV2LanternGlow} ${styles.redV2LanternRight}`} />
-
-        {/* 5. Blooming golden starburst overlays aligned over the upper fireworks in mau_do_v2.png */}
+        {/* 5. Blooming golden starburst fireworks aligned to mau_do_v2.png */}
         <FireworkBurstSvg className={`${styles.ambientFirework} ${styles.fwRedV2Left}`} />
         <FireworkBurstSvg className={`${styles.ambientFirework} ${styles.fwRedV2Right}`} />
 
@@ -140,7 +158,82 @@ export function Tet2027SceneBackdrop({
           </div>
         ))}
 
-        {/* 7. Drifting 3D golden petals & shimmering gold-leaf flakes */}
+        {/* 7. Separated 3 glowing round red lanterns swinging independently like pendulums */}
+        <div
+          className={`${styles.redV2LanternSlot} ${styles.redV2LanternLeftLarge}`}
+          style={{ "--sway-deg": "4.2deg", "--sway-dur": "4.8s", "--sway-delay": "-0.4s" } as CSSProperties}
+        >
+          <span className={styles.redV2LanternHalo} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/red-v2-lantern.webp"
+            alt=""
+            draggable={false}
+            className={styles.redV2LanternImg}
+          />
+        </div>
+        <div
+          className={`${styles.redV2LanternSlot} ${styles.redV2LanternLeftSmall}`}
+          style={{ "--sway-deg": "5.1deg", "--sway-dur": "4.1s", "--sway-delay": "-1.8s" } as CSSProperties}
+        >
+          <span className={styles.redV2LanternHalo} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/red-v2-lantern.webp"
+            alt=""
+            draggable={false}
+            className={styles.redV2LanternImg}
+          />
+        </div>
+        <div
+          className={`${styles.redV2LanternSlot} ${styles.redV2LanternRightSlot}`}
+          style={{ "--sway-deg": "4.6deg", "--sway-dur": "4.5s", "--sway-delay": "-1.1s" } as CSSProperties}
+        >
+          <span className={styles.redV2LanternHalo} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/red-v2-lantern.webp"
+            alt=""
+            draggable={false}
+            className={styles.redV2LanternImg}
+          />
+        </div>
+
+        {/* 8. Separated swaying corner blossom branches (hoa đào left, hoa mai right) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/red-v2-peach-branch.webp"
+          alt=""
+          fetchPriority={theme === "red" ? "high" : "low"}
+          draggable={false}
+          className={`${styles.redV2Branch} ${styles.redV2PeachBranch}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/red-v2-apricot-branch.webp"
+          alt=""
+          fetchPriority={theme === "red" ? "high" : "low"}
+          draggable={false}
+          className={`${styles.redV2Branch} ${styles.redV2ApricotBranch}`}
+        />
+
+        {/* 9. Separated bottom corner Tet ornaments (bánh chưng + lì xì & thỏi vàng) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/red-v2-bottom-left.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.redV2BottomOrnament} ${styles.redV2BottomLeft}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/red-v2-bottom-right.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.redV2BottomOrnament} ${styles.redV2BottomRight}`}
+        />
+
+        {/* 10. Drifting 3D golden petals & shimmering gold-leaf flakes */}
         {RED_PETALS.map((petal) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
