@@ -71,7 +71,7 @@ const BLUE_PETALS = [
 const BLUE_FIREWORKS = [
   {
     id: "bfw-1",
-    src: "/festive/tet/v2/blue-firework-gold.webp",
+    src: "/festive/tet/v2/blue-firework-gold.webp?v=2",
     left: "17%",
     top: "6%",
     width: "clamp(135px, 15.5vw, 250px)",
@@ -82,7 +82,7 @@ const BLUE_FIREWORKS = [
   },
   {
     id: "bfw-2",
-    src: "/festive/tet/v2/blue-firework-sapphire.webp",
+    src: "/festive/tet/v2/blue-firework-sapphire.webp?v=2",
     left: "61%",
     top: "10%",
     width: "clamp(128px, 14.5vw, 232px)",
@@ -93,7 +93,7 @@ const BLUE_FIREWORKS = [
   },
   {
     id: "bfw-3",
-    src: "/festive/tet/v2/blue-firework-sapphire.webp",
+    src: "/festive/tet/v2/blue-firework-sapphire.webp?v=2",
     left: "35%",
     top: "3%",
     width: "clamp(92px, 10.5vw, 170px)",
@@ -104,7 +104,7 @@ const BLUE_FIREWORKS = [
   },
   {
     id: "bfw-4",
-    src: "/festive/tet/v2/blue-firework-gold.webp",
+    src: "/festive/tet/v2/blue-firework-gold.webp?v=2",
     left: "77%",
     top: "23%",
     width: "clamp(102px, 11.5vw, 186px)",
@@ -118,7 +118,7 @@ const BLUE_FIREWORKS = [
 const BLUE_SKY_LANTERNS_FAR = [
   {
     id: "bsl-f1",
-    src: "/festive/tet/v2/blue-sky-lantern-gold.webp",
+    src: "/festive/tet/v2/blue-sky-lantern-gold.webp?v=2",
     left: "21%",
     top: "44%",
     width: "clamp(20px, 2.1vw, 34px)",
@@ -132,7 +132,7 @@ const BLUE_SKY_LANTERNS_FAR = [
   },
   {
     id: "bsl-f2",
-    src: "/festive/tet/v2/blue-sky-lantern-amber.webp",
+    src: "/festive/tet/v2/blue-sky-lantern-amber.webp?v=2",
     left: "33%",
     top: "40%",
     width: "clamp(17px, 1.7vw, 28px)",
@@ -146,7 +146,7 @@ const BLUE_SKY_LANTERNS_FAR = [
   },
   {
     id: "bsl-f3",
-    src: "/festive/tet/v2/blue-sky-lantern-gold.webp",
+    src: "/festive/tet/v2/blue-sky-lantern-gold.webp?v=2",
     left: "65%",
     top: "46%",
     width: "clamp(19px, 2vw, 32px)",
@@ -160,7 +160,7 @@ const BLUE_SKY_LANTERNS_FAR = [
   },
   {
     id: "bsl-f4",
-    src: "/festive/tet/v2/blue-sky-lantern-amber.webp",
+    src: "/festive/tet/v2/blue-sky-lantern-amber.webp?v=2",
     left: "75%",
     top: "43%",
     width: "clamp(22px, 2.3vw, 36px)",
@@ -174,7 +174,7 @@ const BLUE_SKY_LANTERNS_FAR = [
   },
   {
     id: "bsl-f5",
-    src: "/festive/tet/v2/blue-sky-lantern-gold.webp",
+    src: "/festive/tet/v2/blue-sky-lantern-gold.webp?v=2",
     left: "52%",
     top: "42%",
     width: "clamp(15px, 1.5vw, 24px)",
@@ -191,7 +191,7 @@ const BLUE_SKY_LANTERNS_FAR = [
 const BLUE_SKY_LANTERNS_NEAR = [
   {
     id: "bsl-n1",
-    src: "/festive/tet/v2/blue-sky-lantern-amber.webp",
+    src: "/festive/tet/v2/blue-sky-lantern-amber.webp?v=2",
     left: "14%",
     top: "50%",
     width: "clamp(32px, 3.4vw, 56px)",
@@ -205,7 +205,7 @@ const BLUE_SKY_LANTERNS_NEAR = [
   },
   {
     id: "bsl-n2",
-    src: "/festive/tet/v2/blue-sky-lantern-gold.webp",
+    src: "/festive/tet/v2/blue-sky-lantern-gold.webp?v=2",
     left: "27%",
     top: "47%",
     width: "clamp(26px, 2.8vw, 46px)",
@@ -219,7 +219,7 @@ const BLUE_SKY_LANTERNS_NEAR = [
   },
   {
     id: "bsl-n3",
-    src: "/festive/tet/v2/blue-sky-lantern-gold.webp",
+    src: "/festive/tet/v2/blue-sky-lantern-gold.webp?v=2",
     left: "71%",
     top: "52%",
     width: "clamp(34px, 3.6vw, 58px)",
@@ -233,7 +233,7 @@ const BLUE_SKY_LANTERNS_NEAR = [
   },
   {
     id: "bsl-n4",
-    src: "/festive/tet/v2/blue-sky-lantern-amber.webp",
+    src: "/festive/tet/v2/blue-sky-lantern-amber.webp?v=2",
     left: "84%",
     top: "48%",
     width: "clamp(28px, 3vw, 48px)",
