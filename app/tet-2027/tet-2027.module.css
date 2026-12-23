@@ -730,33 +730,86 @@
    THEME 2: MIDNIGHT SAPPHIRE & MOONLIT GOLD (mau_xanh.png)
    ============================================================================ */
 
-.blueLandscapeImg {
+/* Layer 1: Crisp midnight sapphire night sky gradient (resolution-independent) */
+.blueSkyBase {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  background:
+    radial-gradient(ellipse 52% 46% at 88% 12%, rgba(30, 64, 130, 0.42) 0%, transparent 66%),
+    radial-gradient(ellipse 46% 42% at 16% 24%, rgba(18, 46, 98, 0.34) 0%, transparent 68%),
+    radial-gradient(ellipse 64% 48% at 50% 62%, rgba(22, 58, 118, 0.45) 0%, transparent 74%),
+    linear-gradient(180deg, #030a1b 0%, #061430 34%, #0a1f47 68%, #071633 100%);
+}
+
+/* Layer 2: Separated 2K golden full moon (screen-blended for seamless corona) */
+.blueMoonImg {
+  position: absolute;
+  top: -11%;
+  right: -4%;
+  width: clamp(250px, 30vw, 470px);
+  height: auto;
+  pointer-events: none;
   user-select: none;
+  mix-blend-mode: screen;
+  opacity: 0.98;
   scale: 1;
   translate: 0 0;
   will-change: scale, translate;
 }
 
+/* Layer 3: Distant 2K sapphire mountain range with slow horizontal parallax */
+.blueMountainsFar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+  scale: 1.03;
+  translate: 0 0;
+  will-change: translate;
+}
+
+/* Layer 4: Foreground 2K gold-veined mountain cliffs & royal pavilion (anchored crisp) */
+.blueMountainsNear {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .blueLandscapeImg {
-    animation: blueLandscapeBreathe 28s ease-in-out infinite alternate;
+  .blueMoonImg {
+    animation: blueMoonFloat 11s ease-in-out infinite alternate;
+  }
+  .blueMountainsFar {
+    animation: blueFarParallax 32s ease-in-out infinite alternate;
   }
 }
 
-@keyframes blueLandscapeBreathe {
+@keyframes blueMoonFloat {
   0% {
-    scale: 1.01;
-    translate: -0.6% 0;
+    scale: 0.99;
+    translate: 0 2px;
   }
   100% {
-    scale: 1.045;
-    translate: 0.6% -0.5%;
+    scale: 1.025;
+    translate: -4px -4px;
+  }
+}
+
+@keyframes blueFarParallax {
+  0% {
+    translate: -1.4% 0;
+  }
+  100% {
+    translate: 1.4% -0.4%;
   }
 }
 
@@ -1019,22 +1072,22 @@
 @keyframes mistGlideA {
   0% {
     translate: -5% 0;
-    opacity: 0.52;
+    opacity: 0.28;
   }
   100% {
     translate: 6% -6px;
-    opacity: 0.9;
+    opacity: 0.56;
   }
 }
 
 @keyframes mistGlideB {
   0% {
     translate: 6% 4px;
-    opacity: 0.44;
+    opacity: 0.24;
   }
   100% {
     translate: -6% -4px;
-    opacity: 0.84;
+    opacity: 0.5;
   }
 }
 

@@ -149,15 +149,8 @@ export function Tet2027SceneBackdrop({
           theme === "blue" ? styles.themeLayerVisible : styles.themeLayerHidden
         }`}
       >
-        {/* 1. Full-bleed moonlit mountains, full moon, pavilion, golden ribbon & fans */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/festive/tet/v2/blue-backdrop.webp"
-          alt=""
-          fetchPriority={theme === "blue" ? "high" : "low"}
-          draggable={false}
-          className={styles.blueLandscapeImg}
-        />
+        {/* 1. Layer 1: Infinitely crisp midnight sapphire night sky gradient */}
+        <div className={styles.blueSkyBase} />
 
         {/* 2. Twinkling celestial starfield & occasional golden shooting stars */}
         {BLUE_STARS.map((star) => (
@@ -179,8 +172,16 @@ export function Tet2027SceneBackdrop({
         <span className={`${styles.blueShootingStar} ${styles.blueShootingStarA}`} />
         <span className={`${styles.blueShootingStar} ${styles.blueShootingStarB}`} />
 
-        {/* 3. Luminous pulsing moonlight halo over top-right full moon */}
+        {/* 3. Layer 2: Separated 2K golden full moon + luminous pulsing halo */}
         <div className={styles.moonGlowPulse} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/blue-moon-2k.webp"
+          alt=""
+          fetchPriority={theme === "blue" ? "high" : "low"}
+          draggable={false}
+          className={styles.blueMoonImg}
+        />
 
         {/* 4. Drifting 3D metallic gold auspicious clouds matching mau_xanh.png */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -198,11 +199,31 @@ export function Tet2027SceneBackdrop({
           className={`${styles.blueCloud} ${styles.blueCloudTop}`}
         />
 
-        {/* 5. Soft atmospheric mountain valley mist gliding in parallax */}
+        {/* 5. Layer 3: Distant 2K sapphire mountain ranges with slow parallax */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/blue-mountains-far-2k.webp"
+          alt=""
+          fetchPriority={theme === "blue" ? "high" : "low"}
+          draggable={false}
+          className={styles.blueMountainsFar}
+        />
+
+        {/* Soft atmospheric mountain valley mist gliding between far and near ridges */}
         <div className={styles.valleyMistA} />
         <div className={styles.valleyMistB} />
 
-        {/* 6. Royal pavilion swinging golden lanterns, warm glow & rising light wisps */}
+        {/* 6. Layer 4: Razor-sharp 2K foreground rocky slopes & royal pavilion */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/blue-mountains-near-pavilion-2k.webp"
+          alt=""
+          fetchPriority={theme === "blue" ? "high" : "low"}
+          draggable={false}
+          className={styles.blueMountainsNear}
+        />
+
+        {/* 7. Royal pavilion swinging golden lanterns, warm glow & rising light wisps */}
         <div
           className={`${styles.pavilionLanternSlot} ${styles.pavilionLanternLeft}`}
           style={{ "--sway-deg": "4.6deg", "--sway-dur": "4.8s", "--sway-delay": "-0.6s" } as CSSProperties}
