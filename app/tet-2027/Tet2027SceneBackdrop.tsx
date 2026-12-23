@@ -202,7 +202,33 @@ export function Tet2027SceneBackdrop({
         <div className={styles.valleyMistA} />
         <div className={styles.valleyMistB} />
 
-        {/* 6. Royal pavilion warm lantern flicker & rising golden light wisps */}
+        {/* 6. Royal pavilion swinging golden lanterns, warm glow & rising light wisps */}
+        <div
+          className={`${styles.pavilionLanternSlot} ${styles.pavilionLanternLeft}`}
+          style={{ "--sway-deg": "4.6deg", "--sway-dur": "4.8s", "--sway-delay": "-0.6s" } as CSSProperties}
+        >
+          <span className={styles.pavilionLanternAura} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/blue-pavilion-lantern.webp"
+            alt=""
+            draggable={false}
+            className={styles.pavilionLanternImg}
+          />
+        </div>
+        <div
+          className={`${styles.pavilionLanternSlot} ${styles.pavilionLanternRight}`}
+          style={{ "--sway-deg": "5.2deg", "--sway-dur": "4.2s", "--sway-delay": "-2.1s" } as CSSProperties}
+        >
+          <span className={styles.pavilionLanternAura} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/blue-pavilion-lantern.webp"
+            alt=""
+            draggable={false}
+            className={styles.pavilionLanternImg}
+          />
+        </div>
         <span className={`${styles.pavilionGlow} ${styles.pavilionGlowA}`} />
         <span className={`${styles.pavilionGlow} ${styles.pavilionGlowB}`} />
         <span className={`${styles.pavilionGlow} ${styles.pavilionGlowC}`} />
@@ -216,6 +242,50 @@ export function Tet2027SceneBackdrop({
           className={styles.blueSilkCanvas}
         />
         <div className={styles.silkRibbonSheen} />
+
+        {/* 8. Animated navy pleated folding fans & 3D golden flower clusters (bottom corners) */}
+        <div className={`${styles.blueFanWrap} ${styles.blueFanLeft}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/blue-fan-navy.webp"
+            alt=""
+            draggable={false}
+            className={styles.blueFanImg}
+          />
+        </div>
+        <div className={`${styles.blueFanWrap} ${styles.blueFanRightBack}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/blue-fan-navy.webp"
+            alt=""
+            draggable={false}
+            className={styles.blueFanImg}
+          />
+        </div>
+        <div className={`${styles.blueFanWrap} ${styles.blueFanRightFront}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/blue-fan-navy.webp"
+            alt=""
+            draggable={false}
+            className={styles.blueFanImg}
+          />
+        </div>
+
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/blue-flowers-gold.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.blueFlowersCluster} ${styles.blueFlowersLeft}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/blue-flowers-gold.webp"
+          alt=""
+          draggable={false}
+          className={`${styles.blueFlowersCluster} ${styles.blueFlowersRight}`}
+        />
 
         {/* 8. Drifting 3D champagne-gold petals floating on the night breeze */}
         {BLUE_PETALS.map((petal) => (
