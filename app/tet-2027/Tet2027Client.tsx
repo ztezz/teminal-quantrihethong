@@ -15,6 +15,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  ScrollText,
 } from "lucide-react";
 import { NewYearCanvas } from "@/app/components/festive/NewYearCanvas";
 import { TET_CELEBRATE_EVENT } from "@/app/components/festive/NewYearDecorOverlay";
@@ -63,6 +64,7 @@ import {
   type Tet2027PlaylistAlbumOption,
   type Tet2027PlaylistTrackItem,
 } from "./Tet2027VinylPlayer";
+import { Tet2027XinXamModal } from "./Tet2027XinXamModal";
 import styles from "./tet-2027.module.css";
 
 const NEW_YEAR_TRACKS = getTracksForTheme("new-year");
@@ -241,6 +243,9 @@ export function Tet2027Client() {
   const [ytLiveVideoTitle, setYtLiveVideoTitle] = useState<string | null>(null);
   const [showYouTubeVideo, setShowYouTubeVideo] = useState(false);
 
+  const [musicConfigLoaded, setMusicConfigLoaded] = useState(false);
+  const [autoplayPending, setAutoplayPending] = useState(false);
+  const [xinXamOpen, setXinXamOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [shuffleEnabled, setShuffleEnabled] = useState(false);
   const [repeatEnabled, setRepeatEnabled] = useState(false);
@@ -265,6 +270,8 @@ export function Tet2027Client() {
   const pendingYtTrackRef = useRef<FestiveMusicTrack | null>(null);
   const lastEndedTrackIdRef = useRef<string | null>(null);
   const ytWantPlayRef = useRef(false);
+  const autoplayAttemptedRef = useRef(false);
+  const userPausedRef = useRef(false);
   const effectiveVolumeRef = useRef(0.58);
   const shuffleRef = useRef(false);
   const repeatRef = useRef(false);
@@ -355,6 +362,7 @@ export function Tet2027Client() {
     void fetchPublicFestiveMusicConfig().then((loaded) => {
       if (!active) return;
       applyConfig(loaded, false);
+      setMusicConfigLoaded(true);
     });
 
     const unsubscribe = subscribeFestiveMusicConfig((nextConfig) => {
@@ -623,6 +631,7 @@ export function Tet2027Client() {
           ytPlayerReadyRef.current = true;
           lastEndedTrackIdRef.current = null;
           setIsPlaying(true);
+          setAutoplayPending(false);
           setAudioStatus(null);
           const pct = Math.round(effectiveVolumeRef.current * 100);
           postYouTubeCommand(ytIframeRef.current, "setVolume", [pct]);
@@ -732,12 +741,114 @@ export function Tet2027Client() {
     setIsPlaying(false);
   }, []);
 
+  // Automatically start background music when entering /tet-2027
+  useEffect(() => {
+    if (!musicConfigLoaded || autoplayAttemptedRef.current || userPausedRef.current) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (autoplayAttemptedRef.current || userPausedRef.current) return;
+      autoplayAttemptedRef.current = true;
+
+      if (isYouTubeMode && currentYtTrack) {
+        engineRef.current?.pause();
+        ytWantPlayRef.current = true;
+        setYtBootstrapTrackId(currentYtTrack.id);
+        setYtSessionActive(true);
+        setAutoplayPending(true);
+        return;
+      }
+
+      const engine = ensureEngine();
+      engine.setTheme("new-year");
+      engine.setTrack(currentBuiltInTrack.id, false);
+      engine.setVolume(effectiveVolumeRef.current);
+      void engine.start().then((started) => {
+        if (userPausedRef.current) return;
+        if (started) {
+          setIsPlaying(true);
+          setAutoplayPending(false);
+          setAudioStatus(null);
+        } else {
+          setAutoplayPending(true);
+          setAudioStatus("Chạm bất kỳ đâu để bật nhạc Xuân...");
+        }
+      });
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    musicConfigLoaded,
+    isYouTubeMode,
+    currentYtTrack,
+    currentBuiltInTrack.id,
+    ensureEngine,
+  ]);
+
+  // Unlock autoplay on the very first user interaction if the browser blocked unmuted autoplay
+  useEffect(() => {
+    if (!autoplayPending || isPlaying || userPausedRef.current) return;
+
+    const unlock = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest(
+          'button[aria-label*="Phát"], button[aria-label*="Tạm dừng"]',
+        )
+      ) {
+        return;
+      }
+      if (userPausedRef.current) return;
+
+      if (isYouTubeMode && currentYtTrackRef.current) {
+        ytWantPlayRef.current = true;
+        if (ytIframeRef.current) {
+          const pct = Math.round(effectiveVolumeRef.current * 100);
+          postYouTubeCommand(ytIframeRef.current, "setVolume", [pct]);
+          postYouTubeCommand(ytIframeRef.current, pct === 0 ? "mute" : "unMute");
+          postYouTubeCommand(ytIframeRef.current, "playVideo");
+        } else {
+          setYtBootstrapTrackId(currentYtTrackRef.current.id);
+          setYtSessionActive(true);
+        }
+        return;
+      }
+
+      const engine = ensureEngine();
+      engine.setTheme("new-year");
+      engine.setTrack(currentBuiltInTrack.id, false);
+      engine.setVolume(effectiveVolumeRef.current);
+      void engine.start().then((started) => {
+        if (started) {
+          setIsPlaying(true);
+          setAutoplayPending(false);
+          setAudioStatus(null);
+        }
+      });
+    };
+
+    const events = ["pointerdown", "mousedown", "touchstart", "click", "keydown"] as const;
+    for (const eventName of events) {
+      window.addEventListener(eventName, unlock, { capture: true, passive: true });
+    }
+    return () => {
+      for (const eventName of events) {
+        window.removeEventListener(eventName, unlock, { capture: true });
+      }
+    };
+  }, [autoplayPending, isPlaying, isYouTubeMode, currentBuiltInTrack.id, ensureEngine]);
+
   const handleTogglePlay = async () => {
     setAudioStatus(null);
     if (isPlaying) {
+      userPausedRef.current = true;
+      setAutoplayPending(false);
       stopAllPlayback();
       return;
     }
+    userPausedRef.current = false;
+    setAutoplayPending(false);
 
     if (customAudio && customAudioRef.current) {
       try {
@@ -1171,6 +1282,17 @@ export function Tet2027Client() {
 
           <button
             type="button"
+            onClick={() => setXinXamOpen(true)}
+            className={`${styles.utilPill} ${styles.utilGoldPill}`}
+            aria-label="Xin xăm đầu năm Đinh Mùi 2027"
+            title="Xin xăm đầu năm Đinh Mùi 2027"
+          >
+            <ScrollText className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className={styles.hideOnMobile}>Xin Xăm</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => triggerFireworks(6)}
             className={`${styles.utilPill} ${styles.utilGoldPill}`}
             aria-label="Bắn pháo hoa chào Xuân"
@@ -1436,6 +1558,14 @@ export function Tet2027Client() {
           </p>
         </footer>
       </main>
+
+      {/* Interactive Xin Xăm Đầu Năm Modal */}
+      <Tet2027XinXamModal
+        open={xinXamOpen}
+        theme={theme}
+        onClose={() => setXinXamOpen(false)}
+        onCelebrate={triggerFireworks}
+      />
     </div>
   );
 }
