@@ -1281,13 +1281,13 @@ export function Tet2027Client() {
               className={styles.mascotImg}
             />
             {theme === "red" && (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src="/festive/tet/v2/red-seal-phuc.webp"
-                alt="Ấn triện Phúc"
-                draggable={false}
+              <span
                 className={styles.redSealPhuc}
-              />
+                role="img"
+                aria-label="Ấn triện chữ Phúc"
+              >
+                Phúc
+              </span>
             )}
           </div>
 
