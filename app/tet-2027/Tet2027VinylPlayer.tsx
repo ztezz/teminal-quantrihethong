@@ -81,6 +81,7 @@ export interface Tet2027VinylPlayerProps {
   selectedAlbumId: string | null;
   canToggleYouTubeVideo: boolean;
   showYouTubeVideo: boolean;
+  autoHidden?: boolean;
   onTogglePlay: () => void;
   onPrevTrack: () => void;
   onNextTrack: () => void;
@@ -117,6 +118,7 @@ export function Tet2027VinylPlayer({
   selectedAlbumId,
   canToggleYouTubeVideo,
   showYouTubeVideo,
+  autoHidden = false,
   onTogglePlay,
   onPrevTrack,
   onNextTrack,
@@ -173,7 +175,9 @@ export function Tet2027VinylPlayer({
       ref={sectionRef}
       className={`${styles.vinylSection} ${
         theme === "blue" ? styles.vinylSectionBlue : styles.vinylSectionRed
-      } ${minimized ? styles.vinylSectionMinimized : ""}`}
+      } ${minimized ? styles.vinylSectionMinimized : ""} ${
+        autoHidden ? styles.vinylSectionHidden : ""
+      }`}
       aria-label="Trình phát nhạc Xuân Đinh Mùi 2027"
     >
       {/* Floating Playlist Drawer anchored cleanly above the corner dock */}

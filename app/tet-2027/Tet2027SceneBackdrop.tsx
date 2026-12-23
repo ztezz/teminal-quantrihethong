@@ -68,6 +68,185 @@ const BLUE_PETALS = [
   { id: "bp-7", left: "14%", top: "38%", size: "15px", dur: "13.5s", delay: "-4.4s", driftX: "26vw", driftY: "42vh", rot: "225deg" },
 ];
 
+const BLUE_FIREWORKS = [
+  {
+    id: "bfw-1",
+    src: "/festive/tet/v2/blue-firework-gold.webp",
+    left: "17%",
+    top: "6%",
+    width: "clamp(135px, 15.5vw, 250px)",
+    dur: "8.8s",
+    delay: "-1.6s",
+    opacity: "0.92",
+    tone: "gold",
+  },
+  {
+    id: "bfw-2",
+    src: "/festive/tet/v2/blue-firework-sapphire.webp",
+    left: "61%",
+    top: "10%",
+    width: "clamp(128px, 14.5vw, 232px)",
+    dur: "10.2s",
+    delay: "-5.4s",
+    opacity: "0.9",
+    tone: "sapphire",
+  },
+  {
+    id: "bfw-3",
+    src: "/festive/tet/v2/blue-firework-sapphire.webp",
+    left: "35%",
+    top: "3%",
+    width: "clamp(92px, 10.5vw, 170px)",
+    dur: "11.4s",
+    delay: "-8.2s",
+    opacity: "0.72",
+    tone: "sapphire",
+  },
+  {
+    id: "bfw-4",
+    src: "/festive/tet/v2/blue-firework-gold.webp",
+    left: "77%",
+    top: "23%",
+    width: "clamp(102px, 11.5vw, 186px)",
+    dur: "9.6s",
+    delay: "-3.8s",
+    opacity: "0.84",
+    tone: "gold",
+  },
+];
+
+const BLUE_SKY_LANTERNS_FAR = [
+  {
+    id: "bsl-f1",
+    src: "/festive/tet/v2/blue-sky-lantern-gold.webp",
+    left: "21%",
+    top: "44%",
+    width: "clamp(20px, 2.1vw, 34px)",
+    dur: "24s",
+    delay: "-3s",
+    driftX: "22px",
+    riseY: "-36vh",
+    swayDur: "6.4s",
+    swayDeg: "4.5deg",
+    opacity: "0.78",
+  },
+  {
+    id: "bsl-f2",
+    src: "/festive/tet/v2/blue-sky-lantern-amber.webp",
+    left: "33%",
+    top: "40%",
+    width: "clamp(17px, 1.7vw, 28px)",
+    dur: "27s",
+    delay: "-12s",
+    driftX: "-18px",
+    riseY: "-38vh",
+    swayDur: "7.2s",
+    swayDeg: "-4deg",
+    opacity: "0.7",
+  },
+  {
+    id: "bsl-f3",
+    src: "/festive/tet/v2/blue-sky-lantern-gold.webp",
+    left: "65%",
+    top: "46%",
+    width: "clamp(19px, 2vw, 32px)",
+    dur: "25s",
+    delay: "-7.5s",
+    driftX: "-20px",
+    riseY: "-36vh",
+    swayDur: "6.8s",
+    swayDeg: "4.2deg",
+    opacity: "0.76",
+  },
+  {
+    id: "bsl-f4",
+    src: "/festive/tet/v2/blue-sky-lantern-amber.webp",
+    left: "75%",
+    top: "43%",
+    width: "clamp(22px, 2.3vw, 36px)",
+    dur: "22s",
+    delay: "-16.5s",
+    driftX: "16px",
+    riseY: "-34vh",
+    swayDur: "6s",
+    swayDeg: "-5deg",
+    opacity: "0.82",
+  },
+  {
+    id: "bsl-f5",
+    src: "/festive/tet/v2/blue-sky-lantern-gold.webp",
+    left: "52%",
+    top: "42%",
+    width: "clamp(15px, 1.5vw, 24px)",
+    dur: "29s",
+    delay: "-20s",
+    driftX: "14px",
+    riseY: "-38vh",
+    swayDur: "7.6s",
+    swayDeg: "3.5deg",
+    opacity: "0.64",
+  },
+];
+
+const BLUE_SKY_LANTERNS_NEAR = [
+  {
+    id: "bsl-n1",
+    src: "/festive/tet/v2/blue-sky-lantern-amber.webp",
+    left: "14%",
+    top: "50%",
+    width: "clamp(32px, 3.4vw, 56px)",
+    dur: "19s",
+    delay: "-4.5s",
+    driftX: "28px",
+    riseY: "-44vh",
+    swayDur: "5.4s",
+    swayDeg: "5.5deg",
+    opacity: "0.95",
+  },
+  {
+    id: "bsl-n2",
+    src: "/festive/tet/v2/blue-sky-lantern-gold.webp",
+    left: "27%",
+    top: "47%",
+    width: "clamp(26px, 2.8vw, 46px)",
+    dur: "21s",
+    delay: "-13.2s",
+    driftX: "-24px",
+    riseY: "-42vh",
+    swayDur: "5.8s",
+    swayDeg: "-4.8deg",
+    opacity: "0.9",
+  },
+  {
+    id: "bsl-n3",
+    src: "/festive/tet/v2/blue-sky-lantern-gold.webp",
+    left: "71%",
+    top: "52%",
+    width: "clamp(34px, 3.6vw, 58px)",
+    dur: "18.5s",
+    delay: "-9.4s",
+    driftX: "-26px",
+    riseY: "-44vh",
+    swayDur: "5.2s",
+    swayDeg: "5.2deg",
+    opacity: "0.94",
+  },
+  {
+    id: "bsl-n4",
+    src: "/festive/tet/v2/blue-sky-lantern-amber.webp",
+    left: "84%",
+    top: "48%",
+    width: "clamp(28px, 3vw, 48px)",
+    dur: "20.5s",
+    delay: "-1.8s",
+    driftX: "-22px",
+    riseY: "-40vh",
+    swayDur: "5.6s",
+    swayDeg: "-5.4deg",
+    opacity: "0.92",
+  },
+];
+
 export function Tet2027SceneBackdrop({
   theme,
   animated,
@@ -333,6 +512,39 @@ export function Tet2027SceneBackdrop({
           className={`${styles.blueCloud} ${styles.blueCloudTop}`}
         />
 
+        {/* 4b. Staggered festive firework bursts blooming in the midnight sapphire sky */}
+        {BLUE_FIREWORKS.map((fw) => (
+          <div
+            key={fw.id}
+            className={styles.blueFireworkBurst}
+            style={
+              {
+                left: fw.left,
+                top: fw.top,
+                width: fw.width,
+                "--fw-dur": fw.dur,
+                "--fw-delay": fw.delay,
+                "--fw-opacity": fw.opacity,
+              } as CSSProperties
+            }
+          >
+            <span
+              className={`${styles.blueFireworkFlash} ${
+                fw.tone === "sapphire"
+                  ? styles.blueFireworkFlashSapphire
+                  : styles.blueFireworkFlashGold
+              }`}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={fw.src}
+              alt=""
+              draggable={false}
+              className={styles.blueFireworkImg}
+            />
+          </div>
+        ))}
+
         {/* 5. Layer 3: Distant 2K sapphire mountain ranges with slow parallax */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -347,6 +559,39 @@ export function Tet2027SceneBackdrop({
         <div className={styles.valleyMistA} />
         <div className={styles.valleyMistB} />
 
+        {/* 5b. Distant glowing sky lanterns rising from behind the foreground cliffs */}
+        {BLUE_SKY_LANTERNS_FAR.map((sl) => (
+          <div
+            key={sl.id}
+            className={styles.blueSkyLantern}
+            style={
+              {
+                left: sl.left,
+                top: sl.top,
+                width: sl.width,
+                "--sl-dur": sl.dur,
+                "--sl-delay": sl.delay,
+                "--sl-drift": sl.driftX,
+                "--sl-rise": sl.riseY,
+                "--sl-sway-dur": sl.swayDur,
+                "--sl-sway-deg": sl.swayDeg,
+                "--sl-opacity": sl.opacity,
+              } as CSSProperties
+            }
+          >
+            <div className={styles.blueSkyLanternInner}>
+              <span className={styles.blueSkyLanternAura} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={sl.src}
+                alt=""
+                draggable={false}
+                className={styles.blueSkyLanternImg}
+              />
+            </div>
+          </div>
+        ))}
+
         {/* 6. Layer 4: Razor-sharp 2K foreground rocky slopes & royal pavilion */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -356,6 +601,39 @@ export function Tet2027SceneBackdrop({
           draggable={false}
           className={styles.blueMountainsNear}
         />
+
+        {/* 6b. Mid-ground glowing sky lanterns drifting upward into the night sky */}
+        {BLUE_SKY_LANTERNS_NEAR.map((sl) => (
+          <div
+            key={sl.id}
+            className={styles.blueSkyLantern}
+            style={
+              {
+                left: sl.left,
+                top: sl.top,
+                width: sl.width,
+                "--sl-dur": sl.dur,
+                "--sl-delay": sl.delay,
+                "--sl-drift": sl.driftX,
+                "--sl-rise": sl.riseY,
+                "--sl-sway-dur": sl.swayDur,
+                "--sl-sway-deg": sl.swayDeg,
+                "--sl-opacity": sl.opacity,
+              } as CSSProperties
+            }
+          >
+            <div className={styles.blueSkyLanternInner}>
+              <span className={styles.blueSkyLanternAura} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={sl.src}
+                alt=""
+                draggable={false}
+                className={styles.blueSkyLanternImg}
+              />
+            </div>
+          </div>
+        ))}
 
         {/* 7. Royal pavilion swinging golden lanterns, warm glow & rising light wisps */}
         <div

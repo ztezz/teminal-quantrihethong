@@ -246,6 +246,53 @@ export function Tet2027Client() {
   const [musicConfigLoaded, setMusicConfigLoaded] = useState(false);
   const [autoplayPending, setAutoplayPending] = useState(false);
   const [xinXamOpen, setXinXamOpen] = useState(false);
+  const [controlsHidden, setControlsHidden] = useState(false);
+  const menusHidden = controlsHidden && !xinXamOpen;
+
+  useEffect(() => {
+    if (xinXamOpen) {
+      return;
+    }
+
+    let timerId: number | null = window.setTimeout(() => {
+      setControlsHidden(true);
+    }, 30_000);
+
+    const handleUserActivity = () => {
+      setControlsHidden(false);
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
+      timerId = window.setTimeout(() => {
+        setControlsHidden(true);
+      }, 30_000);
+    };
+
+    const events: Array<keyof WindowEventMap> = [
+      "pointermove",
+      "pointerdown",
+      "mousedown",
+      "touchstart",
+      "click",
+      "keydown",
+      "wheel",
+      "scroll",
+    ];
+
+    for (const eventName of events) {
+      window.addEventListener(eventName, handleUserActivity, { passive: true });
+    }
+
+    return () => {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
+      for (const eventName of events) {
+        window.removeEventListener(eventName, handleUserActivity);
+      }
+    };
+  }, [xinXamOpen]);
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [shuffleEnabled, setShuffleEnabled] = useState(false);
   const [repeatEnabled, setRepeatEnabled] = useState(false);
@@ -1217,7 +1264,10 @@ export function Tet2027Client() {
       )}
 
       {/* Subtle Floating Edge Controls (cleanly tucked away from branches & centerpiece) */}
-      <nav className={styles.utilityBar} aria-label="Điều khiển giao diện Tết 2027">
+      <nav
+        className={`${styles.utilityBar} ${menusHidden ? styles.utilityBarHidden : ""}`}
+        aria-label="Điều khiển giao diện Tết 2027"
+      >
         <div className={styles.utilityGroup}>
           <Link href="/" className={styles.utilPill} aria-label="Quay về Trang Chủ">
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1475,7 +1525,11 @@ export function Tet2027Client() {
           </p>
 
           {/* Subtle Preset Switcher */}
-          <div className={styles.presetStrip}>
+          <div
+            className={`${styles.presetStrip} ${
+              menusHidden ? styles.presetStripHidden : ""
+            }`}
+          >
             <button
               type="button"
               onClick={handleSelectTet2027}
@@ -1534,6 +1588,7 @@ export function Tet2027Client() {
           selectedAlbumId={activeSettingsAlbum?.id ?? null}
           canToggleYouTubeVideo={Boolean(isYouTubeMode && ytSessionActive)}
           showYouTubeVideo={showYouTubeVideo}
+          autoHidden={menusHidden}
           onTogglePlay={() => void handleTogglePlay()}
           onPrevTrack={() => handleSwitchTrack("prev")}
           onNextTrack={() => handleSwitchTrack("next")}
@@ -1563,7 +1618,10 @@ export function Tet2027Client() {
       <Tet2027XinXamModal
         open={xinXamOpen}
         theme={theme}
-        onClose={() => setXinXamOpen(false)}
+        onClose={() => {
+          setControlsHidden(false);
+          setXinXamOpen(false);
+        }}
         onCelebrate={triggerFireworks}
       />
     </div>
