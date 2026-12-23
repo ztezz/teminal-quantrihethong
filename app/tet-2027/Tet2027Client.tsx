@@ -217,6 +217,7 @@ export function Tet2027Client() {
   }));
   const [effectsEnabled, setEffectsEnabled] = useState(true);
   const [goatAnimatedReady, setGoatAnimatedReady] = useState(false);
+  const goatAnimatedImgRef = useRef<HTMLImageElement | null>(null);
   const [mascotBlessing, setMascotBlessing] = useState<string | null>(null);
   const [mascotBurstKey, setMascotBurstKey] = useState(0);
   const mascotBlessingTimerRef = useRef<number | null>(null);
@@ -255,6 +256,16 @@ export function Tet2027Client() {
   const menusHidden = controlsHidden && !xinXamOpen;
 
   useEffect(() => {
+    if (
+      effectsEnabled &&
+      goatAnimatedImgRef.current?.complete &&
+      goatAnimatedImgRef.current.naturalWidth > 0
+    ) {
+      setGoatAnimatedReady(true);
+    }
+  }, [effectsEnabled]);
+
+  useEffect(() => {
     return () => {
       if (mascotBlessingTimerRef.current !== null) {
         window.clearTimeout(mascotBlessingTimerRef.current);
@@ -262,7 +273,8 @@ export function Tet2027Client() {
     };
   }, []);
 
-  const handleMascotClick = () => {
+  const handleMascotClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
     const blessings = [
       "Đinh Mùi 2027: Vạn Sự Như Ý – An Khang Thịnh Vượng",
       "Dê Vàng mang lộc: Tài Lộc Dồi Dào – Phát Tài Phát Lộc",
@@ -1486,6 +1498,7 @@ export function Tet2027Client() {
                 {effectsEnabled && (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
+                    ref={goatAnimatedImgRef}
                     src="/festive/tet/v2/goat-2027-animated.webp?v=3"
                     alt=""
                     aria-hidden="true"
