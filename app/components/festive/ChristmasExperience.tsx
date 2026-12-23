@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   ChevronUp,
@@ -104,6 +105,8 @@ function loadYouTubeTrackInIframe(
 }
 
 export function ChristmasExperience() {
+  const pathname = usePathname();
+  const isDedicatedTetPage = pathname?.startsWith("/tet-2027") ?? false;
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -149,7 +152,7 @@ export function ChristmasExperience() {
   const didInitBuiltInShuffleRef = useRef(false);
 
   const activeTheme = resolveFestiveTheme(serverMusicConfig.theme);
-  const isThemeActive = configLoaded && activeTheme !== "none";
+  const isThemeActive = !isDedicatedTetPage && configLoaded && activeTheme !== "none";
   const isNewYear = activeTheme === "new-year";
   const shouldPlayMusic =
     isThemeActive &&

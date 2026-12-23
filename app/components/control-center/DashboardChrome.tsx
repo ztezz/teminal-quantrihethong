@@ -1,4 +1,5 @@
 import { useEffect, useState, type PointerEvent } from "react";
+import Link from "next/link";
 import { getVietnamClock, getVietnamTetInfo } from "@/lib/vietnam-clock";
 import { UiThemeToggle } from "@/app/components/UiThemeToggle";
 import { AnimatePresence, motion } from "motion/react";
@@ -94,13 +95,14 @@ export function Header({ socketStatus, activeTab, onToggleSidebar, onLogout }: H
       </div>
       <div className="relative z-10 flex items-center gap-2 sm:gap-3.5 xl:gap-6 min-w-0 shrink-0">
         {tetInfo && (
-          <span
-            className="tet-countdown-pill items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-mono font-semibold whitespace-nowrap"
-            title={`Năm âm lịch ${tetInfo.yearCanChi} · ${tetInfo.countdownLabel}`}
+          <Link
+            href="/tet-2027"
+            className="tet-countdown-pill items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-mono font-semibold whitespace-nowrap transition hover:brightness-110"
+            title={`Mở trang Đếm Ngược Tết 2027 · Năm âm lịch ${tetInfo.yearCanChi}`}
           >
             <span aria-hidden="true">{tetInfo.isTetHoliday ? "🎆" : "🏮"}</span>
             <span>{tetInfo.countdownLabel}</span>
-          </span>
+          </Link>
         )}
         <div
           className="text-right leading-tight font-mono whitespace-nowrap"
