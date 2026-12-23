@@ -2256,10 +2256,11 @@
 }
 
 .heroMainTitle {
-  margin: 0;
+  margin: -0.18em 0 -0.1em;
+  padding: 0.18em 0.04em 0.08em;
   font-size: clamp(1.3rem, 2.95vw, 2.75rem);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.24;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   background: linear-gradient(180deg, #fff9d6 0%, #f7d674 48%, #c98f29 100%);
@@ -2270,10 +2271,11 @@
 }
 
 .heroSubTitleRed {
-  margin: 0;
+  margin: -0.16em 0 -0.08em;
+  padding: 0.2em 0.04em 0.08em;
   font-size: clamp(1.5rem, 3.45vw, 3.15rem);
   font-weight: 800;
-  line-height: 1.06;
+  line-height: 1.24;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   background: linear-gradient(180deg, #fff9d8 0%, #f8d878 46%, #c68a24 100%);
@@ -2292,12 +2294,12 @@
 }
 
 .heroSubTitleBlue {
-  margin: 0;
+  margin: -0.14em 0 -0.1em;
   font-family: var(--font-tet-script), "Dancing Script", cursive;
   font-size: clamp(2.1rem, 4.3vw, 3.85rem);
   font-weight: 700;
-  line-height: 1.02;
-  padding: 0 6px;
+  line-height: 1.32;
+  padding: 0.16em 10px 0.12em;
   background: linear-gradient(180deg, #fff8d4 0%, #f7d26a 52%, #c38a26 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -2548,9 +2550,11 @@
 }
 
 .countdownHeading {
-  margin: 0;
+  margin: -0.12em 0 -0.04em;
+  padding: 0.14em 0.04em 0.06em;
   font-size: clamp(0.9rem, 1.75vw, 1.62rem);
   font-weight: 800;
+  line-height: 1.28;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   background: linear-gradient(180deg, #fff5c8 0%, #f6cf68 62%, #d3992f 100%);
@@ -3488,11 +3492,12 @@
 }
 
 .blessingScript {
-  margin: 0;
+  margin: -0.1em 0 -0.08em;
+  padding: 0.14em 8px 0.12em;
   font-family: var(--font-tet-script), "Dancing Script", cursive;
   font-size: clamp(1.08rem, 1.78vw, 1.72rem);
   font-weight: 600;
-  line-height: 1.18;
+  line-height: 1.35;
   letter-spacing: 0.02em;
   background: linear-gradient(180deg, #fff6cf 0%, #f5cd67 60%, #d49a34 100%);
   -webkit-background-clip: text;
