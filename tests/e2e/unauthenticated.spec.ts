@@ -15,9 +15,43 @@ test("shows the unauthenticated login screen", async ({ page }) => {
 
   await expect(page).toHaveTitle("NodeShell Control Center");
   await expect(page.getByRole("heading", { name: "Chào mừng trở lại" })).toBeVisible();
-  await expect(page.getByPlaceholder("operator")).toHaveValue("root");
-  await expect(page.getByPlaceholder("Nhập mật khẩu bảo mật")).toBeVisible();
+  await expect(page.getByLabel("Tên đăng nhập")).toHaveValue("");
+  await expect(page.getByLabel("Mật khẩu", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Ghi nhớ tài khoản")).not.toBeChecked();
   await expect(page.getByRole("button", { name: "Đăng nhập hệ thống" })).toBeEnabled();
+});
+
+test("remembers username when requested and clears it when unchecked", async ({ page }) => {
+  await page.route("**/api/auth", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        success: true,
+        token: "test-token",
+        user: { username: "operator01", role: "operator" },
+      }),
+    }),
+  );
+
+  await page.goto("/");
+  await page.getByLabel("Tên đăng nhập").fill("operator01");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("secret-password");
+  await page.getByLabel("Ghi nhớ tài khoản").check();
+  await page.getByRole("button", { name: "Đăng nhập hệ thống" }).click();
+
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("vps_terminal_remembered_username")))
+    .toBe("operator01");
+
+  await page.reload();
+  await expect(page.getByLabel("Tên đăng nhập")).toHaveValue("operator01");
+  await expect(page.getByLabel("Ghi nhớ tài khoản")).toBeChecked();
+
+  await page.getByLabel("Ghi nhớ tài khoản").uncheck();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("vps_terminal_remembered_username")))
+    .toBeNull();
 });
 
 test("publishes installable app metadata", async ({ page, request }) => {

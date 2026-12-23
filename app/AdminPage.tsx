@@ -46,11 +46,13 @@ import {
   getSavedActiveTab,
   getSavedFileBookmarks,
   getSavedFilePath,
+  getSavedRememberedUsername,
   getSavedSidebarState,
   getSavedSqliteHistory,
   LAST_FILE_PATH_KEY,
   MAIN_SIDEBAR_WIDTH_KEY,
   previewKind,
+  setSavedRememberedUsername,
   SQLITE_HISTORY_KEY,
   SQLITE_SIDEBAR_WIDTH_KEY,
 } from "./components/control-center/helpers";
@@ -84,7 +86,10 @@ export default function Home() {
   useEffect(() => applyUiPreferences(), []);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [password, setPassword] = useState("");
-  const [username, setUsername] = useState("root");
+  const [username, setUsername] = useState(getSavedRememberedUsername);
+  const [rememberAccount, setRememberAccount] = useState(() =>
+    Boolean(getSavedRememberedUsername()),
+  );
   const [currentUser, setCurrentUser] = useState<{
     username: string;
     role: UserRole;
@@ -2016,10 +2021,18 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, [sessionReady, activeTab, loadSqliteFiles]);
 
+  const handleRememberAccountChange = (checked: boolean) => {
+    setRememberAccount(checked);
+    if (!checked) {
+      setSavedRememberedUsername(null);
+    }
+  };
+
   // Handle master password validation
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!password) return;
+    const normalizedUsername = username.trim();
+    if (!normalizedUsername || !password) return;
     setLoading(true);
     setError(null);
 
@@ -2028,7 +2041,7 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username: normalizedUsername, password }),
       });
       const data = await res.json();
 
@@ -2038,6 +2051,9 @@ export default function Home() {
           setPassword("");
           return;
         }
+        setSavedRememberedUsername(
+          rememberAccount ? data.user?.username || normalizedUsername : null,
+        );
         setSessionToken(data.token);
         setSessionReady(true);
         setCurrentUser(data.user);
@@ -2073,6 +2089,9 @@ export default function Home() {
       const data = await res.json();
       if (!data.success)
         throw new Error(data.error || "Mã xác thực không hợp lệ");
+      setSavedRememberedUsername(
+        rememberAccount ? data.user?.username || username.trim() : null,
+      );
       setSessionToken(data.token);
       setTwoFactorChallenge(null);
       setTwoFactorCode("");
@@ -2366,6 +2385,9 @@ export default function Home() {
     setCurrentUser(null);
     setIsAuthenticated(false);
     setPassword("");
+    const remembered = getSavedRememberedUsername();
+    setUsername(remembered);
+    setRememberAccount(Boolean(remembered));
   };
 
   // Convert theme keys to xterm configuration colors
@@ -3063,12 +3085,14 @@ export default function Home() {
           <LoginScreen
             username={username}
             password={password}
+            rememberAccount={rememberAccount}
             twoFactorChallenge={Boolean(twoFactorChallenge)}
             twoFactorCode={twoFactorCode}
             error={error}
             loading={loading}
             onUsernameChange={setUsername}
             onPasswordChange={setPassword}
+            onRememberAccountChange={handleRememberAccountChange}
             onTwoFactorCodeChange={setTwoFactorCode}
             onSubmit={twoFactorChallenge ? handleTwoFactorLogin : handleLogin}
             onCancelTwoFactor={() => {

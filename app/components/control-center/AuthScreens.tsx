@@ -68,12 +68,14 @@ export function LoadingScreen() {
 interface LoginScreenProps {
   username: string;
   password: string;
+  rememberAccount: boolean;
   twoFactorChallenge: boolean;
   twoFactorCode: string;
   error: string | null;
   loading: boolean;
   onUsernameChange: (value: string) => void;
   onPasswordChange: (value: string) => void;
+  onRememberAccountChange: (checked: boolean) => void;
   onTwoFactorCodeChange: (value: string) => void;
   onSubmit: FormEventHandler<HTMLFormElement>;
   onCancelTwoFactor: () => void;
@@ -82,12 +84,14 @@ interface LoginScreenProps {
 export function LoginScreen({
   username,
   password,
+  rememberAccount,
   twoFactorChallenge,
   twoFactorCode,
   error,
   loading,
   onUsernameChange,
   onPasswordChange,
+  onRememberAccountChange,
   onTwoFactorCodeChange,
   onSubmit,
   onCancelTwoFactor,
@@ -248,29 +252,44 @@ export function LoginScreen({
                     : "Đăng nhập để mở phiên điều khiển server được mã hóa."}
                 </p>
               </div>
-              <form onSubmit={onSubmit} className="space-y-5">
+              <form onSubmit={onSubmit} method="post" className="space-y-5">
                 {!twoFactorChallenge && (
-                  <label className="block">
-                    <span className="block mb-2 text-xs font-semibold text-[var(--text-secondary)]">Tên đăng nhập</span>
+                  <div>
+                    <label
+                      htmlFor="login-username"
+                      className="block mb-2 text-xs font-semibold text-[var(--text-secondary)]"
+                    >
+                      Tên đăng nhập
+                    </label>
                     <div className="noel-login-input glass-input flex h-12 items-center gap-3 rounded-xl px-3.5 text-[var(--text-muted)] focus-within:text-[var(--ios-accent)]">
                       <Server className="noel-login-input-icon-default w-4 h-4 shrink-0" />
                       <User className="noel-login-input-icon-festive w-4 h-4 shrink-0" />
                       <input
+                        id="login-username"
+                        name="username"
                         type="text"
                         required
                         value={username}
                         onChange={(event) => onUsernameChange(event.target.value)}
-                        placeholder="operator"
+                        placeholder="Nhập tên đăng nhập"
                         autoComplete="username"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        enterKeyHint="next"
+                        autoFocus={!username}
                         className="min-w-0 flex-1 border-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
                       />
                     </div>
-                  </label>
+                  </div>
                 )}
-                <label className="block">
-                  <span className="block mb-2 text-xs font-semibold text-[var(--text-secondary)]">
+                <div>
+                  <label
+                    htmlFor={twoFactorChallenge ? "login-2fa-code" : "login-password"}
+                    className="block mb-2 text-xs font-semibold text-[var(--text-secondary)]"
+                  >
                     {twoFactorChallenge ? "Mã xác thực" : "Mật khẩu"}
-                  </span>
+                  </label>
                   <div className="noel-login-input glass-input flex h-12 items-center gap-3 rounded-xl px-3.5 text-[var(--text-muted)] focus-within:text-[var(--ios-accent)]">
                     <Key className="noel-login-input-icon-default w-4 h-4 shrink-0" />
                     {twoFactorChallenge ? (
@@ -279,6 +298,8 @@ export function LoginScreen({
                       <Lock className="noel-login-input-icon-festive w-4 h-4 shrink-0" />
                     )}
                     <input
+                      id={twoFactorChallenge ? "login-2fa-code" : "login-password"}
+                      name={twoFactorChallenge ? "one-time-code" : "password"}
                       type={twoFactorChallenge || showPassword ? "text" : "password"}
                       required
                       inputMode={twoFactorChallenge ? "numeric" : undefined}
@@ -291,20 +312,42 @@ export function LoginScreen({
                         twoFactorChallenge ? "tracking-[0.3em] font-mono" : ""
                       }`}
                       autoComplete={twoFactorChallenge ? "one-time-code" : "current-password"}
-                      autoFocus
+                      enterKeyHint="done"
+                      autoFocus={twoFactorChallenge || Boolean(username)}
                     />
                     {!twoFactorChallenge && (
                       <button
                         type="button"
                         onClick={() => setShowPassword((value) => !value)}
                         aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                        aria-pressed={showPassword}
                         className="inline-flex p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-lg transition"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     )}
                   </div>
-                </label>
+                </div>
+                {!twoFactorChallenge && (
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <div className="inline-flex items-center gap-2.5 min-h-[32px]">
+                      <input
+                        id="login-remember-account"
+                        name="rememberAccount"
+                        type="checkbox"
+                        checked={rememberAccount}
+                        onChange={(event) => onRememberAccountChange(event.target.checked)}
+                        className="h-4 w-4 rounded border border-[var(--glass-hairline)] accent-[var(--ios-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ios-accent)] cursor-pointer"
+                      />
+                      <label
+                        htmlFor="login-remember-account"
+                        className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] select-none cursor-pointer transition-colors"
+                      >
+                        Ghi nhớ tài khoản
+                      </label>
+                    </div>
+                  </div>
+                )}
                 {error && (
                   <motion.div
                     initial={{ opacity: 0, y: -5 }}

@@ -15,6 +15,30 @@ export const FILE_BOOKMARKS_KEY = "vps_terminal_file_bookmarks";
 export const SQLITE_HISTORY_KEY = "vps_terminal_sqlite_history";
 export const MAIN_SIDEBAR_WIDTH_KEY = "vps_terminal_sidebar_width";
 export const SQLITE_SIDEBAR_WIDTH_KEY = "vps_terminal_sqlite_sidebar_width";
+export const REMEMBERED_USERNAME_KEY = "vps_terminal_remembered_username";
+
+export function getSavedRememberedUsername(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return (localStorage.getItem(REMEMBERED_USERNAME_KEY) || "").trim();
+  } catch {
+    return "";
+  }
+}
+
+export function setSavedRememberedUsername(username: string | null) {
+  if (typeof window === "undefined") return;
+  try {
+    const trimmed = username?.trim() || "";
+    if (trimmed) {
+      localStorage.setItem(REMEMBERED_USERNAME_KEY, trimmed);
+    } else {
+      localStorage.removeItem(REMEMBERED_USERNAME_KEY);
+    }
+  } catch {
+    // Ignore storage quota or private-mode errors.
+  }
+}
 
 export function getSavedActiveTab(): ActiveTab {
   if (typeof window === "undefined") return "overview";
