@@ -1412,16 +1412,75 @@ export function Tet2027Client() {
               />
             </div>
 
-            {/* Layer 3: Animated Golden Goat Mascot */}
+            {/* Layer 3: Animated Golden Goat Mascot (Layered Legs + Turning Head) */}
             <div className={styles.mascotGoatWrap}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/festive/tet/v2/goat-2027-body.webp"
-                alt="Linh vật Dê Vàng Tết Đinh Mùi 2027"
-                fetchPriority="high"
-                draggable={false}
-                className={styles.mascotGoatImg}
-              />
+              <div
+                className={styles.mascotGoatStage}
+                role="img"
+                aria-label="Linh vật Dê Vàng Tết Đinh Mùi 2027"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/festive/tet/v2/goat-2027-leg-fl.webp"
+                  alt=""
+                  fetchPriority="high"
+                  draggable={false}
+                  className={`${styles.mascotGoatLayer} ${styles.mascotGoatLegFL}`}
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/festive/tet/v2/goat-2027-leg-bl.webp"
+                  alt=""
+                  draggable={false}
+                  className={`${styles.mascotGoatLayer} ${styles.mascotGoatLegBL}`}
+                />
+                <div className={styles.mascotGoatHeadWrap} aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/festive/tet/v2/goat-2027-head-right.webp"
+                    alt=""
+                    fetchPriority="high"
+                    draggable={false}
+                    className={`${styles.mascotGoatLayer} ${styles.mascotGoatHeadRight}`}
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/festive/tet/v2/goat-2027-head-center.webp"
+                    alt=""
+                    draggable={false}
+                    className={`${styles.mascotGoatLayer} ${styles.mascotGoatHeadCenter}`}
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/festive/tet/v2/goat-2027-head-left.webp"
+                    alt=""
+                    draggable={false}
+                    className={`${styles.mascotGoatLayer} ${styles.mascotGoatHeadLeft}`}
+                  />
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/festive/tet/v2/goat-2027-torso.webp"
+                  alt=""
+                  fetchPriority="high"
+                  draggable={false}
+                  className={`${styles.mascotGoatLayer} ${styles.mascotGoatTorso}`}
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/festive/tet/v2/goat-2027-leg-fr.webp"
+                  alt=""
+                  draggable={false}
+                  className={`${styles.mascotGoatLayer} ${styles.mascotGoatLegFR}`}
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/festive/tet/v2/goat-2027-leg-br.webp"
+                  alt=""
+                  draggable={false}
+                  className={`${styles.mascotGoatLayer} ${styles.mascotGoatLegBR}`}
+                />
+              </div>
             </div>
 
             {/* Layer 4: Pair of Soaring Celestial Cranes */}
