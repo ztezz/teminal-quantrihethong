@@ -8,6 +8,7 @@ import {
   type CSSProperties,
 } from "react";
 import {
+  ChevronDown,
   Disc3,
   Eye,
   EyeOff,
@@ -130,6 +131,7 @@ export function Tet2027VinylPlayer({
   onToggleYouTubeVideo,
 }: Tet2027VinylPlayerProps) {
   const [playlistOpen, setPlaylistOpen] = useState(false);
+  const [minimized, setMinimized] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
   const playlistPanelId = useId();
 
@@ -171,10 +173,10 @@ export function Tet2027VinylPlayer({
       ref={sectionRef}
       className={`${styles.vinylSection} ${
         theme === "blue" ? styles.vinylSectionBlue : styles.vinylSectionRed
-      }`}
+      } ${minimized ? styles.vinylSectionMinimized : ""}`}
       aria-label="Trình phát nhạc Xuân Đinh Mùi 2027"
     >
-      {/* Floating Playlist Drawer anchored cleanly above the vinyl player */}
+      {/* Floating Playlist Drawer anchored cleanly above the corner dock */}
       {playlistOpen && (
         <div
           id={playlistPanelId}
@@ -315,12 +317,25 @@ export function Tet2027VinylPlayer({
         </div>
       )}
 
-      {/* Left: Realistic Spinning Vinyl Record + Animated Metallic Gold Tonearm */}
+      {/* Left: Compact Spinning Vinyl Record + Metallic Gold Tonearm */}
       <div className={styles.vinylStage}>
         <button
           type="button"
-          onClick={onTogglePlay}
-          aria-label={isPlaying ? "Tạm dừng đĩa nhạc Xuân" : "Phát đĩa nhạc Xuân"}
+          onClick={minimized ? () => setMinimized(false) : onTogglePlay}
+          aria-label={
+            minimized
+              ? "Mở rộng thanh phát nhạc"
+              : isPlaying
+                ? "Tạm dừng đĩa nhạc Xuân"
+                : "Phát đĩa nhạc Xuân"
+          }
+          title={
+            minimized
+              ? `Mở thanh phát nhạc · ${trackTitle}`
+              : isPlaying
+                ? "Tạm dừng"
+                : "Phát nhạc"
+          }
           className={styles.vinylButton}
         >
           <span className={styles.vinylHalo} aria-hidden="true" />
@@ -383,14 +398,25 @@ export function Tet2027VinylPlayer({
         </svg>
       </div>
 
-      {/* Right: Track Info, Animated Waveform, Golden Progress Scrubber, Transport Row */}
+      {/* Right: Compact Track Info, Mini Scrubber & Transport Row */}
+      {!minimized && (
       <div className={styles.vinylInfo}>
         <div className={styles.vinylHeader}>
-          <p className={styles.vinylNowPlaying}>
-            {isPlaying ? "ĐANG PHÁT: " : "NHẠC XUÂN: "}
+          <p className={styles.vinylNowPlaying} title={trackSubtitle}>
             <span>{trackTitle}</span>
           </p>
-          <p className={styles.vinylSubtitle}>{trackSubtitle}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setPlaylistOpen(false);
+              setMinimized(true);
+            }}
+            aria-label="Thu gọn thanh phát nhạc vào góc"
+            title="Thu gọn"
+            className={styles.vinylMinimizeBtn}
+          >
+            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
         </div>
 
         {/* 52-bar Animated Golden Waveform */}
@@ -578,6 +604,7 @@ export function Tet2027VinylPlayer({
           </p>
         )}
       </div>
+      )}
     </section>
   );
 }

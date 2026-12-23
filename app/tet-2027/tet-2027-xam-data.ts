@@ -1,3 +1,6 @@
+import { EXTRA_XAM_STICKS_A } from "./tet-2027-xam-extra-a";
+import { EXTRA_XAM_STICKS_B } from "./tet-2027-xam-extra-b";
+
 export type XamCategory = "all" | "career" | "wealth" | "love" | "family";
 
 export type XamRank = "THƯỢNG THƯỢNG" | "THƯỢNG CÁT" | "TRUNG CÁT" | "TRUNG BÌNH";
@@ -30,7 +33,7 @@ export const XAM_CATEGORIES: ReadonlyArray<{
   { id: "love", label: "Tình duyên" },
 ];
 
-export const TET_2027_XAM_STICKS: readonly Tet2027XamStick[] = [
+const BASE_XAM_STICKS: readonly Tet2027XamStick[] = [
   {
     id: 1,
     code: "01",
@@ -427,6 +430,12 @@ export const TET_2027_XAM_STICKS: readonly Tet2027XamStick[] = [
     luckyColor: "Đỏ hoàng gia · Vàng kim",
     luckyDirection: "Chính Nam",
   },
+];
+
+export const TET_2027_XAM_STICKS: readonly Tet2027XamStick[] = [
+  ...BASE_XAM_STICKS,
+  ...EXTRA_XAM_STICKS_A,
+  ...EXTRA_XAM_STICKS_B,
 ];
 
 export function drawRandomXam(

@@ -2708,20 +2708,44 @@
    ============================================================================ */
 
 .vinylSection {
-  position: relative;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 35;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: clamp(14px, 2vw, 24px);
-  width: min(100%, 600px);
-  padding: 2px 8px;
+  gap: 10px;
+  width: min(326px, calc(100vw - 24px));
+  padding: 8px 10px;
+  border-radius: 18px;
+  border: 1px solid rgba(254, 226, 130, 0.34);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 245, 200, 0.16);
+  transition: width 0.22s ease, padding 0.22s ease, border-radius 0.22s ease;
+}
+
+.vinylSectionRed {
+  background: linear-gradient(155deg, rgba(92, 12, 18, 0.86) 0%, rgba(48, 7, 12, 0.9) 100%);
+}
+
+.vinylSectionBlue {
+  background: linear-gradient(155deg, rgba(10, 29, 68, 0.86) 0%, rgba(5, 16, 40, 0.92) 100%);
+}
+
+.vinylSectionMinimized {
+  width: auto;
+  padding: 6px;
+  border-radius: 999px;
 }
 
 .vinylStage {
   position: relative;
   flex-shrink: 0;
-  width: clamp(86px, 8.8vw, 118px);
-  height: clamp(86px, 8.8vw, 118px);
+  width: 50px;
+  height: 50px;
   display: grid;
   place-items: center;
 }
@@ -2842,15 +2866,15 @@
 
 .vinylLabelTitle {
   font-family: var(--font-tet-script), "Dancing Script", cursive;
-  font-size: clamp(13px, 1.35vw, 18px);
+  font-size: 9px;
   font-weight: 700;
-  line-height: 0.95;
+  line-height: 0.9;
 }
 
 .vinylLabelYear {
-  font-size: clamp(7px, 0.72vw, 9.5px);
+  font-size: 5px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   line-height: 1;
   margin-top: 1px;
 }
@@ -2894,45 +2918,50 @@
   flex-direction: column;
   align-items: stretch;
   text-align: left;
-  gap: 6px;
+  gap: 3px;
 }
 
 .vinylHeader {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .vinylNowPlaying {
   margin: 0;
-  font-size: clamp(0.84rem, 1.3vw, 1.18rem);
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   color: #fde8b4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
 }
 
-.vinylSubtitle {
-  margin: 0;
-  font-size: clamp(0.7rem, 0.95vw, 0.88rem);
-  font-weight: 500;
-  color: rgba(253, 232, 182, 0.8);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+.vinylMinimizeBtn {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(253, 232, 182, 0.72);
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-/* 52-bar Animated Golden Waveform */
+.vinylMinimizeBtn:hover {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fffbeb;
+}
+
 .waveformRow {
-  height: clamp(18px, 2.2vh, 24px);
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  padding-top: 2px;
+  display: none;
 }
 
 .waveBar {
@@ -3027,27 +3056,27 @@
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
 }
 
-/* Exact 6-Button Gold Transport Row */
+/* Compact Corner Transport Row */
 .transportRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: nowrap;
-  gap: 8px;
+  gap: 4px;
   margin-top: 1px;
 }
 
 .transportPrimary {
   display: flex;
   align-items: center;
-  gap: clamp(8px, 1.15vw, 15px);
+  gap: 3px;
 }
 
 .transportBtn {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: none;
   border-radius: 50%;
@@ -3076,15 +3105,15 @@
 .transportPlayBtn {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 1px solid rgba(255, 248, 210, 0.72);
   border-radius: 50%;
   background: linear-gradient(145deg, #fff1b8 0%, #f3c859 48%, #c78b24 100%);
   color: #421208;
   cursor: pointer;
-  box-shadow: 0 0 18px rgba(251, 191, 36, 0.42), 0 4px 12px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.35), 0 3px 8px rgba(0, 0, 0, 0.4);
   scale: 1;
   transition: scale 0.18s ease, filter 0.18s ease;
 }
@@ -3122,9 +3151,7 @@
 }
 
 .miniVolumeSlider {
-  width: 54px;
-  accent-color: #f5c852;
-  cursor: pointer;
+  display: none;
 }
 
 .playlistTriggerBtn {
@@ -3156,12 +3183,13 @@
   box-shadow: 0 0 12px rgba(251, 191, 36, 0.32);
 }
 
-/* Floating Playlist Drawer (Imperial Crimson & Midnight Sapphire Variants) */
+/* Floating Playlist Drawer (Anchored above right corner dock) */
 .playlistPopover {
   position: absolute;
-  bottom: calc(100% + 12px);
-  left: 0;
+  bottom: calc(100% + 10px);
   right: 0;
+  left: auto;
+  width: min(350px, calc(100vw - 24px));
   z-index: 40;
   border-radius: 16px;
   border: 1px solid rgba(254, 226, 130, 0.38);
@@ -3539,20 +3567,15 @@
   }
 
   .vinylSection {
-    flex-direction: column;
-    gap: 10px;
-    width: 100%;
-    max-width: 380px;
+    right: 12px;
+    bottom: 12px;
+    width: min(312px, calc(100vw - 24px));
+    padding: 7px 9px;
   }
 
-  .vinylInfo {
-    width: 100%;
-    text-align: center;
-  }
-
-  .transportRow {
-    flex-wrap: wrap;
-    justify-content: center;
+  .vinylSectionMinimized {
+    width: auto;
+    padding: 6px;
   }
 
   .dateFlourish {
