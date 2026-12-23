@@ -2700,176 +2700,237 @@
   flex-shrink: 0;
 }
 
-/* 2. Golden Goat Mascot + Pair of Flying Celestial Cranes (Red V2) */
+/* 2. Layered Animated Golden Goat Mascot Ensemble (Both Red & Blue Themes) */
 .mascotEnsemble {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: clamp(-4px, -0.4vh, 0px);
+  margin-top: clamp(-8px, -0.7vh, 0px);
 }
 
-.craneSide {
+.mascotScene {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex-shrink: 0;
-  translate: 0 0;
-  rotate: 0deg;
-  will-change: translate, rotate;
-}
-
-.craneSideLeft {
-  margin-right: clamp(-26px, -2.6vw, -10px);
-  margin-top: clamp(-30px, -2.9vh, -14px);
-}
-
-.craneSideRight {
-  margin-left: clamp(-26px, -2.6vw, -10px);
-  margin-top: clamp(-30px, -2.9vh, -14px);
-}
-
-.craneImg {
-  position: relative;
-  z-index: 2;
-  width: clamp(60px, 7.2vw, 114px);
-  height: auto;
+  width: clamp(216px, 23.5vw, 336px);
+  aspect-ratio: 1 / 1;
   user-select: none;
-  filter: drop-shadow(0 6px 12px rgba(45, 4, 8, 0.55));
-}
-
-.craneMiniCloud {
-  position: relative;
-  z-index: 1;
-  width: clamp(30px, 3.2vw, 50px);
-  height: auto;
-  margin-top: -24%;
-  opacity: 0.94;
-  user-select: none;
-  filter: drop-shadow(0 4px 8px rgba(45, 4, 8, 0.45));
-}
-
-.craneMiniCloudLeft {
-  align-self: flex-end;
-  margin-right: -8%;
-}
-
-.craneMiniCloudRight {
-  align-self: flex-start;
-  margin-left: -8%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .craneGlideLeft {
-    animation: craneSoarLeft 4.8s ease-in-out infinite alternate;
-  }
-  .craneGlideRight {
-    animation: craneSoarRight 5.2s ease-in-out -1.4s infinite alternate;
-  }
-}
-
-@keyframes craneSoarLeft {
-  0% {
-    translate: -4px 4px;
-    rotate: -2.6deg;
-  }
-  100% {
-    translate: 4px -6px;
-    rotate: 2.2deg;
-  }
-}
-
-@keyframes craneSoarRight {
-  0% {
-    translate: 4px 4px;
-    rotate: 2.6deg;
-  }
-  100% {
-    translate: -4px -6px;
-    rotate: -2.2deg;
-  }
-}
-
-.mascotWrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  translate: 0 0;
-  will-change: translate;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .mascotFloating {
-    animation: mascotLevitate 5.4s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes mascotLevitate {
-  0% {
-    translate: 0 2px;
-  }
-  100% {
-    translate: 0 -6px;
-  }
+  overflow: visible;
 }
 
 .mascotGlow {
   position: absolute;
-  inset: -12% 8% -8% 8%;
+  inset: 4% 6% 8% 6%;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(254, 226, 128, 0.28) 0%,
-    rgba(245, 178, 52, 0.1) 52%,
+    rgba(254, 226, 128, 0.32) 0%,
+    rgba(245, 178, 52, 0.12) 52%,
     transparent 74%
   );
-  filter: blur(14px);
+  filter: blur(16px);
   z-index: 0;
+  pointer-events: none;
 }
 
-.mascotImg {
-  position: relative;
+/* Layer 1: Rotating Ornate Golden Halo Ring */
+.mascotRingWrap {
+  position: absolute;
   z-index: 1;
-  width: clamp(168px, 19.2vw, 290px);
-  height: auto;
-  user-select: none;
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+  left: 14.47%;
+  top: 9.47%;
+  width: 71.05%;
+  height: 71.05%;
+  pointer-events: none;
+  will-change: transform;
 }
 
-.redSealPhuc {
+.mascotRingImg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 0 10px rgba(254, 215, 102, 0.42))
+    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.42));
+  will-change: transform;
+}
+
+/* Layer 2: Drifting Auspicious Clouds, Ingots, Coins & Phúc Plaque */
+.mascotCloudsWrap {
   position: absolute;
   z-index: 2;
-  top: 5%;
-  right: 20%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: clamp(46px, 4.6vw, 64px);
-  height: clamp(26px, 2.6vw, 36px);
-  padding: 0 clamp(6px, 0.7vw, 10px);
-  border-radius: 7px;
-  border: 1.5px solid rgba(246, 206, 122, 0.9);
-  background: linear-gradient(
-    180deg,
-    rgba(162, 17, 29, 0.92) 0%,
-    rgba(116, 10, 19, 0.96) 100%
-  );
-  box-shadow:
-    inset 0 0 0 2px rgba(116, 10, 19, 0.85),
-    inset 0 0 0 3px rgba(246, 206, 122, 0.42),
-    0 3px 10px rgba(0, 0, 0, 0.42);
-  font-family: var(--font-tet-script), cursive;
-  font-size: clamp(13px, 1.35vw, 19px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: #fde6a8;
-  text-shadow: 0 1px 2px rgba(72, 4, 10, 0.85);
-  user-select: none;
+  left: 3.95%;
+  top: 54.6%;
+  width: 92.1%;
   pointer-events: none;
-  opacity: 0.96;
+  will-change: transform;
+}
+
+.mascotCloudsImg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.48));
+}
+
+/* Layer 3: Animated Golden Goat Mascot */
+.mascotGoatWrap {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 7.6%;
+  height: 73.7%;
+  transform: translateX(-52%);
+  transform-origin: 50% 82%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.mascotGoatImg {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  display: block;
+  user-select: none;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 12px rgba(254, 224, 130, 0.24));
+}
+
+/* Layer 4: Pair of Soaring Celestial Cranes */
+.mascotCraneLeftWrap {
+  position: absolute;
+  z-index: 4;
+  left: 2.2%;
+  top: 28.9%;
+  width: 28.5%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.mascotCraneRightWrap {
+  position: absolute;
+  z-index: 4;
+  right: 2.6%;
+  top: 14.2%;
+  width: 31%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.mascotCraneImg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.48));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mascotAnimated .mascotGlow {
+    animation: mascotGlowPulse 5.6s ease-in-out infinite alternate;
+  }
+
+  .mascotAnimated .mascotRingWrap {
+    animation: mascotRingBreath 6.2s ease-in-out infinite alternate;
+  }
+
+  .mascotAnimated .mascotRingImg {
+    animation: mascotRingSpin 42s linear infinite;
+  }
+
+  .mascotAnimated .mascotCloudsWrap {
+    animation: mascotCloudsDrift 6.4s ease-in-out infinite alternate;
+  }
+
+  .mascotAnimated .mascotGoatWrap {
+    animation: mascotGoatAlive 4.8s ease-in-out infinite alternate;
+  }
+
+  .mascotAnimated .mascotCraneLeftWrap {
+    animation: mascotCraneLeftFly 4.6s ease-in-out infinite alternate;
+  }
+
+  .mascotAnimated .mascotCraneRightWrap {
+    animation: mascotCraneRightFly 5.1s ease-in-out -1.5s infinite alternate;
+  }
+}
+
+@keyframes mascotGlowPulse {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes mascotRingSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mascotRingBreath {
+  0% {
+    transform: scale(0.99);
+  }
+  100% {
+    transform: scale(1.022);
+  }
+}
+
+@keyframes mascotCloudsDrift {
+  0% {
+    transform: translate3d(-4px, 2px, 0) scale(0.992);
+  }
+  50% {
+    transform: translate3d(0px, -2px, 0) scale(1.006);
+  }
+  100% {
+    transform: translate3d(4px, 1px, 0) scale(1.012);
+  }
+}
+
+@keyframes mascotGoatAlive {
+  0% {
+    transform: translateX(-52%) translateY(3px) rotate(-0.9deg) scale(0.994);
+  }
+  50% {
+    transform: translateX(-52%) translateY(-2px) rotate(0.3deg) scale(1.006);
+  }
+  100% {
+    transform: translateX(-52%) translateY(-6px) rotate(1.0deg) scale(1.015);
+  }
+}
+
+@keyframes mascotCraneLeftFly {
+  0% {
+    transform: translate3d(-6px, 5px, 0) rotate(-4.2deg) scale(0.98);
+  }
+  50% {
+    transform: translate3d(0px, -2px, 0) rotate(0.4deg) scale(1.01);
+  }
+  100% {
+    transform: translate3d(5px, -7px, 0) rotate(3.4deg) scale(1.03);
+  }
+}
+
+@keyframes mascotCraneRightFly {
+  0% {
+    transform: translate3d(6px, 5px, 0) rotate(4.2deg) scale(0.98);
+  }
+  50% {
+    transform: translate3d(0px, -2px, 0) rotate(-0.4deg) scale(1.01);
+  }
+  100% {
+    transform: translate3d(-6px, -7px, 0) rotate(-3.4deg) scale(1.03);
+  }
 }
 
 /* 3. Date Banner with Ornate Gold Scrollwork */
