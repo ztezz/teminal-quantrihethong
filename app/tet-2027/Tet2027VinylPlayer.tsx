@@ -5,7 +5,6 @@ import {
   useId,
   useRef,
   useState,
-  type ChangeEvent,
   type CSSProperties,
 } from "react";
 import {
@@ -21,7 +20,6 @@ import {
   Shuffle,
   SkipBack,
   SkipForward,
-  Upload,
   Volume2,
   VolumeX,
   X,
@@ -91,7 +89,6 @@ export interface Tet2027VinylPlayerProps {
   onToggleMute: () => void;
   onVolumeChange: (nextVolume: number) => void;
   onSeek: (nextSeconds: number) => void;
-  onUploadCustomAudio: (event: ChangeEvent<HTMLInputElement>) => void;
   onSelectTrack: (index: number) => void;
   onSelectAlbum: (albumId: string | null) => void;
   onToggleYouTubeVideo: () => void;
@@ -128,7 +125,6 @@ export function Tet2027VinylPlayer({
   onToggleMute,
   onVolumeChange,
   onSeek,
-  onUploadCustomAudio,
   onSelectTrack,
   onSelectAlbum,
   onToggleYouTubeVideo,
@@ -450,7 +446,7 @@ export function Tet2027VinylPlayer({
           </span>
         </div>
 
-        {/* Exact 6-Button Gold Transport Row + Compact Volume, Playlist & MP3 Upload */}
+        {/* Exact 6-Button Gold Transport Row + Compact Volume & Playlist */}
         <div className={styles.transportRow}>
           <div className={styles.transportPrimary}>
             <button
@@ -573,17 +569,6 @@ export function Tet2027VinylPlayer({
               <ListMusic className="h-3 w-3" aria-hidden="true" />
               <span>{playlistItems.length}</span>
             </button>
-
-            <label className={styles.mp3Btn} title="Tải nhạc MP3 từ máy">
-              <Upload className="h-3 w-3" aria-hidden="true" />
-              <span>MP3</span>
-              <input
-                type="file"
-                accept="audio/*"
-                onChange={onUploadCustomAudio}
-                className={styles.hiddenInput}
-              />
-            </label>
           </div>
         </div>
 

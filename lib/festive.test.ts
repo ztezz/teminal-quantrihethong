@@ -219,14 +219,33 @@ test("resolves playable Settings albums for Tet 2027 playlist with sensible prio
     ["album-noel", "album-tet"],
   );
 
-  // Default follows activeAlbumId from Settings
+  // Default follows activeAlbumId from Settings when tetAlbumId is unset
   assert.equal(resolveTetPlaylistAlbum(multiConfig)?.id, "album-noel");
 
-  // Explicit preferred album ID switches to that album
-  assert.equal(resolveTetPlaylistAlbum(multiConfig, "album-tet")?.id, "album-tet");
+  // Dedicated tetAlbumId takes precedence over site-wide activeAlbumId
+  const dedicatedTetConfig = normalizeFestiveMusicConfig({
+    ...multiConfig,
+    tetAlbumId: "album-tet",
+  });
+  assert.equal(dedicatedTetConfig.tetAlbumId, "album-tet");
+  assert.equal(resolveTetPlaylistAlbum(dedicatedTetConfig)?.id, "album-tet");
+
+  // Explicit preferred album ID still overrides dedicated tetAlbumId
+  assert.equal(resolveTetPlaylistAlbum(dedicatedTetConfig, "album-noel")?.id, "album-noel");
 
   // Explicit null requests built-in fallback
   assert.equal(resolveTetPlaylistAlbum(multiConfig, null), null);
+  assert.equal(resolveTetPlaylistAlbum(dedicatedTetConfig, null), null);
+
+  // Invalid or empty tetAlbumId falls back cleanly
+  assert.equal(
+    normalizeFestiveMusicConfig({ ...multiConfig, tetAlbumId: "missing" }).tetAlbumId,
+    null,
+  );
+  assert.equal(
+    resolveTetPlaylistAlbum({ ...multiConfig, tetAlbumId: "album-empty" })?.id,
+    "album-noel",
+  );
 
   // When activeAlbumId is null in Settings, prefers Tet/Spring album, else first playable
   const noActiveConfig = { ...multiConfig, activeAlbumId: null };

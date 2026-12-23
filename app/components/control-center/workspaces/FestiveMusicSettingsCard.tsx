@@ -73,6 +73,7 @@ export function FestiveMusicSettingsCard() {
     theme: "christmas",
     autoPlay: true,
     activeAlbumId: null,
+    tetAlbumId: null,
     albums: [],
   });
   const [loading, setLoading] = useState(true);
@@ -245,13 +246,41 @@ export function FestiveMusicSettingsCard() {
     );
   };
 
+  const handleSelectTetAlbum = async (albumId: string | null) => {
+    if (saving) return;
+    if (albumId !== null) {
+      const target = config.albums.find((item) => item.id === albumId);
+      if (!target) return;
+      if (target.tracks.length === 0) {
+        setSelectedAlbumId(albumId);
+        setFeedback({
+          type: "warning",
+          text: `Album "${target.name}" chưa có bài nào. Hãy thêm ít nhất 1 link YouTube trước khi gán cho trang Tết 2027.`,
+        });
+        return;
+      }
+      await persistConfig(
+        { ...config, tetAlbumId: albumId },
+        `Đã đặt album "${target.name}" làm danh sách phát riêng cho trang Tết 2027 (/tet-2027).`,
+      );
+      return;
+    }
+
+    await persistConfig(
+      { ...config, tetAlbumId: null },
+      "Trang Tết 2027 (/tet-2027) đã chuyển về dùng chung nguồn nhạc toàn web.",
+    );
+  };
+
   const handleDeleteAlbum = async (album: FestiveMusicAlbum) => {
     if (saving) return;
     const remaining = config.albums.filter((item) => item.id !== album.id);
     const nextActive =
       config.activeAlbumId === album.id ? null : config.activeAlbumId;
+    const nextTet =
+      config.tetAlbumId === album.id ? null : (config.tetAlbumId ?? null);
     const saved = await persistConfig(
-      { ...config, activeAlbumId: nextActive, albums: remaining },
+      { ...config, activeAlbumId: nextActive, tetAlbumId: nextTet, albums: remaining },
       `Đã xóa album "${album.name}".`,
     );
     if (saved && selectedAlbumId === album.id) {
@@ -335,13 +364,18 @@ export function FestiveMusicSettingsCard() {
         : item,
     );
     const updatedAlbum = nextAlbums.find((item) => item.id === album.id);
+    const isNowEmpty = !updatedAlbum || updatedAlbum.tracks.length === 0;
     const nextActive =
-      config.activeAlbumId === album.id && (!updatedAlbum || updatedAlbum.tracks.length === 0)
+      config.activeAlbumId === album.id && isNowEmpty
         ? null
         : config.activeAlbumId;
+    const nextTet =
+      config.tetAlbumId === album.id && isNowEmpty
+        ? null
+        : (config.tetAlbumId ?? null);
 
     await persistConfig(
-      { ...config, activeAlbumId: nextActive, albums: nextAlbums },
+      { ...config, activeAlbumId: nextActive, tetAlbumId: nextTet, albums: nextAlbums },
       `Đã gỡ bài khỏi album "${album.name}".`,
     );
   };
@@ -367,6 +401,9 @@ export function FestiveMusicSettingsCard() {
 
   const activeAlbum = config.albums.find(
     (album) => album.id === config.activeAlbumId && album.tracks.length > 0,
+  );
+  const tetDedicatedAlbum = config.albums.find(
+    (album) => album.id === config.tetAlbumId && album.tracks.length > 0,
   );
   const selectedAlbum =
     config.albums.find((album) => album.id === selectedAlbumId) ??
@@ -571,6 +608,69 @@ export function FestiveMusicSettingsCard() {
             );
           })}
         </div>
+
+        {/* Dedicated playlist override for /tet-2027 */}
+        <div className="border-t border-[var(--glass-hairline)] pt-3.5 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <PartyPopper className="h-3.5 w-3.5 text-rose-400" />
+              <p className="text-xs font-semibold text-[var(--text-primary)]">
+                Danh sách phát riêng cho trang Tết 2027 (/tet-2027)
+              </p>
+            </div>
+            <span className="font-mono text-[10px] text-[var(--text-muted)]">
+              {tetDedicatedAlbum
+                ? `Đang dùng riêng: ${tetDedicatedAlbum.name}`
+                : "Đang theo nguồn nhạc chung"}
+            </span>
+          </div>
+          <p className="text-[11px] text-[var(--text-muted)]">
+            Chọn một album riêng cho trang đếm ngược Tết Đinh Mùi 2027 mà không làm thay đổi nhạc nền chung của toàn web.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={loading || saving}
+              onClick={() => void handleSelectTetAlbum(null)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
+                !tetDedicatedAlbum
+                  ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-200"
+                  : "border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] text-[var(--text-secondary)] hover:bg-[var(--glass-nested-hover)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Music2 className="h-3.5 w-3.5" />
+              <span>Theo nguồn nhạc chung (tự động)</span>
+              {!tetDedicatedAlbum && <Check className="h-3.5 w-3.5 text-emerald-300" />}
+            </button>
+
+            {config.albums.map((album) => {
+              const isTetActive = config.tetAlbumId === album.id && album.tracks.length > 0;
+              return (
+                <button
+                  key={`tet-${album.id}`}
+                  type="button"
+                  disabled={loading || saving}
+                  onClick={() => {
+                    setSelectedAlbumId(album.id);
+                    void handleSelectTetAlbum(album.id);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
+                    isTetActive
+                      ? "border-rose-400/55 bg-rose-500/15 text-rose-200"
+                      : "border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] text-[var(--text-secondary)] hover:bg-[var(--glass-nested-hover)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <PartyPopper className="h-3.5 w-3.5" />
+                  <span className="max-w-[160px] truncate">{album.name}</span>
+                  <span className="rounded border border-[var(--glass-hairline)] bg-[var(--glass-nested-bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                    {album.tracks.length}
+                  </span>
+                  {isTetActive && <Check className="h-3.5 w-3.5 text-rose-300" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* Create new album */}
@@ -603,6 +703,7 @@ export function FestiveMusicSettingsCard() {
             {config.albums.map((album) => {
               const isSelected = selectedAlbum?.id === album.id;
               const isActive = config.activeAlbumId === album.id && album.tracks.length > 0;
+              const isTetActive = config.tetAlbumId === album.id && album.tracks.length > 0;
               return (
                 <button
                   key={album.id}
@@ -620,11 +721,17 @@ export function FestiveMusicSettingsCard() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{album.name}</span>
                     <span className="mt-0.5 block font-mono text-[10px] text-[var(--text-muted)]">
-                      {album.tracks.length} link {isActive ? "· Đang phát" : ""}
+                      {album.tracks.length} link
+                      {isActive ? " · Đang phát" : ""}
+                      {isTetActive ? " · Tết 2027" : ""}
                     </span>
                   </span>
-                  {isActive && (
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
+                  {(isActive || isTetActive) && (
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${
+                        isActive ? "bg-amber-400" : "bg-rose-400"
+                      }`}
+                    />
                   )}
                 </button>
               );

@@ -1172,6 +1172,7 @@ async function startServer() {
       theme: festiveMusicConfig.theme,
       autoPlay: festiveMusicConfig.autoPlay,
       activeAlbumId: festiveMusicConfig.activeAlbumId,
+      tetAlbumId: festiveMusicConfig.tetAlbumId ?? null,
       albums: festiveMusicConfig.albums
     });
   });
@@ -1185,6 +1186,7 @@ async function startServer() {
       theme: festiveMusicConfig.theme,
       autoPlay: festiveMusicConfig.autoPlay,
       activeAlbumId: festiveMusicConfig.activeAlbumId,
+      tetAlbumId: festiveMusicConfig.tetAlbumId ?? null,
       albums: festiveMusicConfig.albums
     });
   });
@@ -1237,7 +1239,8 @@ async function startServer() {
           theme: nextConfig.theme,
           autoPlay: nextConfig.autoPlay,
           albumCount: nextConfig.albums.length,
-          activeAlbumId: nextConfig.activeAlbumId
+          activeAlbumId: nextConfig.activeAlbumId,
+          tetAlbumId: nextConfig.tetAlbumId ?? null
         }
       });
       return res.json({
@@ -1245,6 +1248,7 @@ async function startServer() {
         theme: festiveMusicConfig.theme,
         autoPlay: festiveMusicConfig.autoPlay,
         activeAlbumId: festiveMusicConfig.activeAlbumId,
+        tetAlbumId: festiveMusicConfig.tetAlbumId ?? null,
         albums: festiveMusicConfig.albums
       });
     } catch (error: any) {

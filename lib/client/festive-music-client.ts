@@ -12,6 +12,7 @@ interface FestiveMusicApiResponse {
   theme?: string;
   autoPlay?: boolean;
   activeAlbumId?: string | null;
+  tetAlbumId?: string | null;
   albums?: unknown;
 }
 
@@ -29,14 +30,16 @@ export interface FestiveMusicSaveResult {
 
 export function readLocalFestiveMusicConfig(): FestiveMusicConfig {
   if (typeof window === "undefined") {
-    return { theme: "christmas", autoPlay: true, activeAlbumId: null, albums: [] };
+    return { theme: "christmas", autoPlay: true, activeAlbumId: null, tetAlbumId: null, albums: [] };
   }
   try {
     const raw = localStorage.getItem(LOCAL_CACHE_KEY);
-    if (!raw) return { theme: "christmas", autoPlay: true, activeAlbumId: null, albums: [] };
+    if (!raw) {
+      return { theme: "christmas", autoPlay: true, activeAlbumId: null, tetAlbumId: null, albums: [] };
+    }
     return normalizeFestiveMusicConfig(JSON.parse(raw));
   } catch {
-    return { theme: "christmas", autoPlay: true, activeAlbumId: null, albums: [] };
+    return { theme: "christmas", autoPlay: true, activeAlbumId: null, tetAlbumId: null, albums: [] };
   }
 }
 

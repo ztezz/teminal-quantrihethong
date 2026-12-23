@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type ChangeEvent,
 } from "react";
 import Link from "next/link";
 import {
@@ -221,6 +220,7 @@ export function Tet2027Client() {
     theme: "new-year",
     autoPlay: true,
     activeAlbumId: null,
+    tetAlbumId: null,
     albums: [],
   });
   // undefined = automatically follow Settings; string = chosen Settings album; null = built-in fallback
@@ -946,38 +946,6 @@ export function Tet2027Client() {
     }
   };
 
-  const handleUploadCustomAudio = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-
-    engineRef.current?.pause();
-    if (ytIframeRef.current) {
-      postYouTubeCommand(ytIframeRef.current, "pauseVideo");
-    }
-    ytWantPlayRef.current = false;
-
-    const objectUrl = URL.createObjectURL(file);
-    setCustomAudio({
-      name: file.name.replace(/\.[^.]+$/, "").toUpperCase(),
-      url: objectUrl,
-    });
-    setElapsedSec(0);
-    setAudioStatus(null);
-
-    window.setTimeout(async () => {
-      if (!customAudioRef.current) return;
-      try {
-        customAudioRef.current.volume = effectiveVolume;
-        await customAudioRef.current.play();
-        setIsPlaying(true);
-      } catch {
-        setIsPlaying(false);
-        setAudioStatus("Đã nạp file nhạc — hãy bấm Phát để nghe.");
-      }
-    }, 60);
-  };
-
   const handleSeek = (nextSeconds: number) => {
     setElapsedSec(nextSeconds);
     if (customAudio && customAudioRef.current) {
@@ -1043,9 +1011,10 @@ export function Tet2027Client() {
         id: album.id,
         name: album.name,
         trackCount: album.tracks.length,
-        isActiveInSettings: musicConfig.activeAlbumId === album.id,
+        isActiveInSettings:
+          (musicConfig.tetAlbumId ?? musicConfig.activeAlbumId) === album.id,
       })),
-    [playableAlbums, musicConfig.activeAlbumId],
+    [playableAlbums, musicConfig.tetAlbumId, musicConfig.activeAlbumId],
   );
 
   const playlistItems: Tet2027PlaylistTrackItem[] = useMemo(() => {
@@ -1455,7 +1424,6 @@ export function Tet2027Client() {
             if (next > 0 && muted) setMuted(false);
           }}
           onSeek={handleSeek}
-          onUploadCustomAudio={(event) => void handleUploadCustomAudio(event)}
           onSelectTrack={handleSelectPlaylistTrack}
           onSelectAlbum={handleSelectAlbum}
           onToggleYouTubeVideo={() => setShowYouTubeVideo((prev) => !prev)}
