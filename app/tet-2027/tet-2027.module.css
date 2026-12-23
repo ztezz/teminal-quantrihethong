@@ -976,6 +976,24 @@
   right: -0.8%;
 }
 
+/* Moonlit golden Hoa Mai branch entering below the moon on Theme 2 (Đào Bắc – Mai Nam) */
+.blueHoaMaiGroup {
+  top: 15.5%;
+  right: -0.8%;
+  width: clamp(190px, 24vw, 390px);
+}
+
+.blueHoaMaiImg {
+  transform-origin: 100% 58%;
+  filter: drop-shadow(0 12px 22px rgba(2, 10, 28, 0.58)) drop-shadow(0 0 12px rgba(254, 224, 134, 0.2));
+}
+
+.blueMaiLanternSlot {
+  right: 29%;
+  top: 52%;
+  width: 17%;
+}
+
 .branchSprite {
   position: relative;
   z-index: 3;
@@ -1336,6 +1354,113 @@
   100% {
     opacity: 1;
     scale: 1.09;
+  }
+}
+
+/* Vietnamese Dong Son Bronze Drum Golden Halo Ring Orbiting the Full Moon */
+.blueDongSonMoonRing {
+  position: absolute;
+  top: -21%;
+  right: -11%;
+  width: clamp(380px, 45vw, 700px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.44;
+  rotate: 0deg;
+  filter: drop-shadow(0 0 14px rgba(254, 226, 132, 0.3));
+  will-change: rotate, opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blueDongSonMoonRing {
+    animation:
+      dongSonMoonRotate 125s linear infinite,
+      dongSonMoonShimmer 9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes dongSonMoonRotate {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: -360deg;
+  }
+}
+
+@keyframes dongSonMoonShimmer {
+  0% {
+    opacity: 0.34;
+  }
+  100% {
+    opacity: 0.54;
+  }
+}
+
+/* Soaring Golden Vietnamese Lac Bird Flock Crossing the Moonlit Sky */
+.blueLacBird {
+  position: absolute;
+  left: 96%;
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--lb-opacity, 0.85);
+  translate: -46vw 0;
+  will-change: translate, opacity;
+}
+
+.blueLacBirdInner {
+  display: block;
+  width: 100%;
+  translate: 0 0;
+  rotate: 0deg;
+  will-change: translate, rotate;
+}
+
+.blueLacBirdImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(254, 226, 132, 0.42));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blueLacBird {
+    animation: blueLacBirdGlide var(--lb-dur, 30s) linear var(--lb-delay, 0s) infinite;
+  }
+  .blueLacBirdInner {
+    animation: blueLacBirdBob var(--lb-bob-dur, 4.2s) ease-in-out var(--lb-delay, 0s)
+      infinite alternate;
+  }
+}
+
+@keyframes blueLacBirdGlide {
+  0% {
+    translate: 6vw 3vh;
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--lb-opacity, 0.85);
+  }
+  88% {
+    opacity: var(--lb-opacity, 0.85);
+  }
+  100% {
+    translate: -102vw -10vh;
+    opacity: 0;
+  }
+}
+
+@keyframes blueLacBirdBob {
+  0% {
+    translate: 0 0;
+    rotate: -2.8deg;
+  }
+  100% {
+    translate: 0 var(--lb-bob-y, -10px);
+    rotate: 2.2deg;
   }
 }
 
@@ -1939,64 +2064,88 @@
   }
 }
 
-/* Sculpted 3D golden flower clusters gently swaying in front of the navy fans */
-.blueFlowersCluster {
+/* Vietnamese golden lotus clusters blooming in front of the navy folding fans */
+.blueLotusSlot {
   position: absolute;
-  height: auto;
   pointer-events: none;
   user-select: none;
   rotate: 0deg;
   scale: 1;
-  filter: drop-shadow(0 8px 20px rgba(2, 10, 28, 0.68));
   will-change: rotate, scale;
 }
 
-.blueFlowersLeft {
-  left: 0.8%;
-  bottom: 5.5%;
-  width: clamp(118px, 16vw, 242px);
-  transform-origin: 35% 86%;
+.blueLotusLeft {
+  left: 0.4%;
+  bottom: 2.2%;
+  width: clamp(148px, 19.5vw, 290px);
+  transform-origin: 42% 92%;
 }
 
-.blueFlowersRight {
-  right: -1%;
-  bottom: -1%;
-  width: clamp(168px, 24vw, 356px);
-  transform-origin: 65% 86%;
+.blueLotusRight {
+  right: -0.6%;
+  bottom: -0.8%;
+  width: clamp(190px, 25.5vw, 378px);
+  transform-origin: 58% 92%;
+}
+
+.blueLotusImg {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 22px rgba(2, 10, 28, 0.72)) drop-shadow(0 0 14px rgba(254, 224, 134, 0.24));
+}
+
+.blueLotusMirror {
+  transform: scaleX(-1);
+}
+
+.blueLotusAura {
+  position: absolute;
+  inset: 12% 14% 24% 14%;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 178, 0.44) 0%, rgba(242, 192, 84, 0.16) 52%, transparent 76%);
+  filter: blur(14px);
+  mix-blend-mode: screen;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .blueFlowersLeft {
+  .blueLotusLeft {
     animation: blueFlowerBreatheA 7.6s ease-in-out -1s infinite alternate;
   }
-  .blueFlowersRight {
+  .blueLotusRight {
     animation: blueFlowerBreatheB 8.2s ease-in-out -2.8s infinite alternate;
+  }
+  .blueLotusAura {
+    animation: lanternPulse 4.6s ease-in-out infinite alternate;
   }
 }
 
 @keyframes blueFlowerBreatheA {
   0% {
-    rotate: -2.2deg;
+    rotate: -2.0deg;
     scale: 0.99;
   }
   100% {
-    rotate: 2.2deg;
+    rotate: 2.0deg;
     scale: 1.018;
   }
 }
 
 @keyframes blueFlowerBreatheB {
   0% {
-    rotate: 2.0deg;
+    rotate: 1.8deg;
     scale: 0.99;
   }
   100% {
-    rotate: -2.4deg;
+    rotate: -2.2deg;
     scale: 1.018;
   }
 }
 
-/* Swinging royal pavilion lanterns (blue-pavilion-lantern.webp) */
+/* Swinging Hội An silk lanterns on pavilion eaves (blue-hoian-lantern.webp) */
 .pavilionLanternSlot {
   position: absolute;
   pointer-events: none;
@@ -2007,15 +2156,15 @@
 }
 
 .pavilionLanternLeft {
-  right: 9.2%;
-  top: 53.5%;
-  width: clamp(32px, 3.8vw, 60px);
+  right: 9.0%;
+  top: 52.8%;
+  width: clamp(38px, 4.4vw, 68px);
 }
 
 .pavilionLanternRight {
-  right: 2.1%;
-  top: 51.5%;
-  width: clamp(36px, 4.2vw, 66px);
+  right: 1.9%;
+  top: 50.8%;
+  width: clamp(42px, 4.8vw, 74px);
 }
 
 .pavilionLanternImg {
@@ -3790,6 +3939,12 @@
   .cornerBranchGroup {
     width: 44vw;
     opacity: 0.78;
+  }
+
+  .blueHoaMaiGroup {
+    top: 14%;
+    width: 38vw;
+    opacity: 0.82;
   }
 
   .goldCloudLeft,

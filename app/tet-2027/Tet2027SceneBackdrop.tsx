@@ -247,6 +247,64 @@ const BLUE_SKY_LANTERNS_NEAR = [
   },
 ];
 
+const BLUE_LAC_BIRDS = [
+  {
+    id: "blb-1",
+    src: "/festive/tet/v2/blue-lac-bird-1.webp",
+    top: "15%",
+    width: "clamp(64px, 7vw, 114px)",
+    dur: "28s",
+    delay: "-6s",
+    bobDur: "3.8s",
+    bobY: "-12px",
+    opacity: "0.9",
+  },
+  {
+    id: "blb-2",
+    src: "/festive/tet/v2/blue-lac-bird-2.webp",
+    top: "10.5%",
+    width: "clamp(50px, 5.4vw, 88px)",
+    dur: "30s",
+    delay: "-9.4s",
+    bobDur: "4.2s",
+    bobY: "-10px",
+    opacity: "0.8",
+  },
+  {
+    id: "blb-3",
+    src: "/festive/tet/v2/blue-lac-bird-2.webp",
+    top: "21.5%",
+    width: "clamp(54px, 5.8vw, 94px)",
+    dur: "29s",
+    delay: "-8.1s",
+    bobDur: "4s",
+    bobY: "-11px",
+    opacity: "0.84",
+  },
+  {
+    id: "blb-4",
+    src: "/festive/tet/v2/blue-lac-bird-1.webp",
+    top: "17.5%",
+    width: "clamp(38px, 4.1vw, 66px)",
+    dur: "34s",
+    delay: "-14.5s",
+    bobDur: "4.6s",
+    bobY: "-8px",
+    opacity: "0.64",
+  },
+  {
+    id: "blb-5",
+    src: "/festive/tet/v2/blue-lac-bird-2.webp",
+    top: "26.5%",
+    width: "clamp(42px, 4.5vw, 72px)",
+    dur: "32s",
+    delay: "-20.5s",
+    bobDur: "4.4s",
+    bobY: "-9px",
+    opacity: "0.7",
+  },
+];
+
 export function Tet2027SceneBackdrop({
   theme,
   animated,
@@ -485,8 +543,15 @@ export function Tet2027SceneBackdrop({
         <span className={`${styles.blueShootingStar} ${styles.blueShootingStarA}`} />
         <span className={`${styles.blueShootingStar} ${styles.blueShootingStarB}`} />
 
-        {/* 3. Layer 2: Separated 2K golden full moon + luminous pulsing halo */}
+        {/* 3. Layer 2: Separated 2K golden full moon + Dong Son bronze drum halo + Lac bird flock */}
         <div className={styles.moonGlowPulse} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/blue-dong-son-ring.webp"
+          alt=""
+          draggable={false}
+          className={styles.blueDongSonMoonRing}
+        />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/festive/tet/v2/blue-moon-2k.webp"
@@ -495,6 +560,35 @@ export function Tet2027SceneBackdrop({
           draggable={false}
           className={styles.blueMoonImg}
         />
+
+        {/* 3b. Vietnamese Lac bird flock gliding across the moonlit sapphire sky */}
+        {BLUE_LAC_BIRDS.map((bird) => (
+          <div
+            key={bird.id}
+            className={styles.blueLacBird}
+            style={
+              {
+                top: bird.top,
+                width: bird.width,
+                "--lb-dur": bird.dur,
+                "--lb-delay": bird.delay,
+                "--lb-bob-dur": bird.bobDur,
+                "--lb-bob-y": bird.bobY,
+                "--lb-opacity": bird.opacity,
+              } as CSSProperties
+            }
+          >
+            <div className={styles.blueLacBirdInner}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={bird.src}
+                alt=""
+                draggable={false}
+                className={styles.blueLacBirdImg}
+              />
+            </div>
+          </div>
+        ))}
 
         {/* 4. Drifting 3D metallic gold auspicious clouds matching mau_xanh.png */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -635,7 +729,7 @@ export function Tet2027SceneBackdrop({
           </div>
         ))}
 
-        {/* 7. Royal pavilion swinging golden lanterns, warm glow & rising light wisps */}
+        {/* 7. Swinging Hội An silk lanterns on pavilion eaves, warm glow & rising light wisps */}
         <div
           className={`${styles.pavilionLanternSlot} ${styles.pavilionLanternLeft}`}
           style={{ "--sway-deg": "4.6deg", "--sway-dur": "4.8s", "--sway-delay": "-0.6s" } as CSSProperties}
@@ -643,7 +737,7 @@ export function Tet2027SceneBackdrop({
           <span className={styles.pavilionLanternAura} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/festive/tet/v2/blue-pavilion-lantern.webp"
+            src="/festive/tet/v2/blue-hoian-lantern.webp"
             alt=""
             draggable={false}
             className={styles.pavilionLanternImg}
@@ -656,7 +750,7 @@ export function Tet2027SceneBackdrop({
           <span className={styles.pavilionLanternAura} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/festive/tet/v2/blue-pavilion-lantern.webp"
+            src="/festive/tet/v2/blue-hoian-lantern.webp"
             alt=""
             draggable={false}
             className={styles.pavilionLanternImg}
@@ -705,20 +799,27 @@ export function Tet2027SceneBackdrop({
           />
         </div>
 
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/festive/tet/v2/blue-flowers-gold.webp"
-          alt=""
-          draggable={false}
-          className={`${styles.blueFlowersCluster} ${styles.blueFlowersLeft}`}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/festive/tet/v2/blue-flowers-gold.webp"
-          alt=""
-          draggable={false}
-          className={`${styles.blueFlowersCluster} ${styles.blueFlowersRight}`}
-        />
+        {/* Vietnamese golden lotus clusters blooming at bottom corners in front of navy fans */}
+        <div className={`${styles.blueLotusSlot} ${styles.blueLotusLeft}`}>
+          <span className={styles.blueLotusAura} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/blue-lotus-gold.webp"
+            alt=""
+            draggable={false}
+            className={styles.blueLotusImg}
+          />
+        </div>
+        <div className={`${styles.blueLotusSlot} ${styles.blueLotusRight}`}>
+          <span className={styles.blueLotusAura} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/blue-lotus-gold.webp"
+            alt=""
+            draggable={false}
+            className={`${styles.blueLotusImg} ${styles.blueLotusMirror}`}
+          />
+        </div>
 
         {/* 8. Drifting 3D champagne-gold petals floating on the night breeze */}
         {BLUE_PETALS.map((petal) => (
@@ -744,7 +845,7 @@ export function Tet2027SceneBackdrop({
           />
         ))}
 
-        {/* 11. Top-Left Swaying Hoa Đào Branch + 2 Independently Swinging Golden Silk Lanterns */}
+        {/* 11. Top-Left Swaying Hoa Đào Branch + 2 Independently Swinging Hội An Silk Lanterns */}
         <div className={`${styles.cornerBranchGroup} ${styles.topLeftBranchGroup}`}>
           <div
             className={`${styles.hangingLanternSlot} ${styles.daoLanternPrimary}`}
@@ -753,7 +854,7 @@ export function Tet2027SceneBackdrop({
             <span className={styles.goldLanternHalo} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/festive/tet/v2/gold-lantern.webp"
+              src="/festive/tet/v2/blue-hoian-lantern.webp"
               alt=""
               draggable={false}
               className={styles.lanternImg}
@@ -767,7 +868,7 @@ export function Tet2027SceneBackdrop({
             <span className={styles.goldLanternHalo} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/festive/tet/v2/gold-lantern.webp"
+              src="/festive/tet/v2/blue-hoian-lantern.webp"
               alt=""
               draggable={false}
               className={styles.lanternImg}
@@ -780,6 +881,31 @@ export function Tet2027SceneBackdrop({
             alt=""
             draggable={false}
             className={`${styles.branchSprite} ${styles.branchSwayLeft}`}
+          />
+        </div>
+
+        {/* 12. Right-Side Swaying Golden Hoa Mai Branch (Đào Bắc – Mai Nam pairing) + Swinging Hội An Lantern */}
+        <div className={`${styles.cornerBranchGroup} ${styles.blueHoaMaiGroup}`}>
+          <div
+            className={`${styles.hangingLanternSlot} ${styles.blueMaiLanternSlot}`}
+            style={{ "--sway-deg": "3.8deg", "--sway-dur": "4.9s", "--sway-delay": "-1.6s" } as CSSProperties}
+          >
+            <span className={styles.goldLanternHalo} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/tet/v2/blue-hoian-lantern.webp"
+              alt=""
+              draggable={false}
+              className={styles.lanternImg}
+            />
+          </div>
+
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/blue-hoamai-branch.webp"
+            alt=""
+            draggable={false}
+            className={`${styles.branchSprite} ${styles.blueHoaMaiImg} ${styles.branchSwayRight}`}
           />
         </div>
       </div>
