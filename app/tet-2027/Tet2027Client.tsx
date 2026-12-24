@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import {
   ArrowLeft,
+  Gift,
   PartyPopper,
   Pause,
   Play,
@@ -54,6 +55,7 @@ import {
   DateScrollFlourish,
   FireworkBurstSvg,
   MiniLanternSparkIcon,
+  RedTitleFlankSvg,
 } from "./Tet2027Ornaments";
 import {
   Tet2027SceneBackdrop,
@@ -64,6 +66,7 @@ import {
   type Tet2027PlaylistAlbumOption,
   type Tet2027PlaylistTrackItem,
 } from "./Tet2027VinylPlayer";
+import { Tet2027HaiLocModal } from "./Tet2027HaiLocModal";
 import { Tet2027XinXamModal } from "./Tet2027XinXamModal";
 import styles from "./tet-2027.module.css";
 
@@ -252,10 +255,11 @@ export function Tet2027Client() {
   const [musicConfigLoaded, setMusicConfigLoaded] = useState(false);
   const [autoplayPending, setAutoplayPending] = useState(false);
   const [xinXamOpen, setXinXamOpen] = useState(false);
+  const [haiLocOpen, setHaiLocOpen] = useState(false);
   const [controlsHidden, setControlsHidden] = useState(false);
   const [grandFireworksActive, setGrandFireworksActive] = useState(false);
   const grandFireworksTimerRef = useRef<number | null>(null);
-  const menusHidden = controlsHidden && !xinXamOpen;
+  const menusHidden = controlsHidden && !xinXamOpen && !haiLocOpen;
 
   useEffect(() => {
     if (
@@ -311,7 +315,7 @@ export function Tet2027Client() {
   };
 
   useEffect(() => {
-    if (xinXamOpen) {
+    if (xinXamOpen || haiLocOpen) {
       return;
     }
 
@@ -352,7 +356,7 @@ export function Tet2027Client() {
         window.removeEventListener(eventName, handleUserActivity);
       }
     };
-  }, [xinXamOpen]);
+  }, [xinXamOpen, haiLocOpen]);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [shuffleEnabled, setShuffleEnabled] = useState(false);
@@ -1434,6 +1438,17 @@ export function Tet2027Client() {
 
           <button
             type="button"
+            onClick={() => setHaiLocOpen(true)}
+            className={`${styles.utilPill} ${styles.utilGoldPill}`}
+            aria-label="Hái lộc đầu năm Đinh Mùi 2027"
+            title="Hái lộc đầu năm Đinh Mùi 2027"
+          >
+            <Gift className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className={styles.hideOnMobile}>Hái Lộc</span>
+          </button>
+
+          <button
+            type="button"
             onClick={triggerGrandFireworks}
             className={`${styles.utilPill} ${styles.utilGoldPill} ${
               grandFireworksActive ? styles.utilGoldPillActive : ""
@@ -1480,7 +1495,11 @@ export function Tet2027Client() {
               <BlueTitleFlourish flip className={styles.blueFlourish} />
             </div>
           ) : (
-            <p className={styles.heroSubTitleRed}>TẾT ĐINH MÙI</p>
+            <div className={styles.redSubtitleRow}>
+              <RedTitleFlankSvg className={styles.redTitleFlank} />
+              <p className={styles.heroSubTitleRed}>TẾT ĐINH MÙI</p>
+              <RedTitleFlankSvg flip className={styles.redTitleFlank} />
+            </div>
           )}
         </header>
 
@@ -1775,6 +1794,18 @@ export function Tet2027Client() {
           setXinXamOpen(false);
         }}
         onCelebrate={triggerFireworks}
+      />
+
+      {/* Interactive Hái Lộc Đầu Năm Modal */}
+      <Tet2027HaiLocModal
+        open={haiLocOpen}
+        theme={theme}
+        onClose={() => {
+          setControlsHidden(false);
+          setHaiLocOpen(false);
+        }}
+        onCelebrate={triggerFireworks}
+        onGrandCelebrate={triggerGrandFireworks}
       />
     </div>
   );

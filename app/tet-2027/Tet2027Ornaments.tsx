@@ -1,6 +1,6 @@
 "use client";
 
-import type { SVGProps } from "react";
+import { useId, type SVGProps } from "react";
 
 /** Delicate floral golden scrollwork flanking the Date Banner in both templates */
 export function DateScrollFlourish({
@@ -261,6 +261,145 @@ export function SkyLanternSvg({ className }: { className?: string }) {
       <ellipse cx="32" cy="69" rx="10" ry="3.2" fill="#9a3412" opacity="0.65" />
       <circle cx="32" cy="63" r="10" fill="url(#sky-l-flame)" />
       <ellipse cx="32" cy="65" rx="3.4" ry="5" fill="#fffbeb" />
+    </svg>
+  );
+}
+
+/** Traditional golden auspicious cloud + soaring spring swallow flanking "TẾT ĐINH MÙI" in the Red template */
+export function RedTitleFlankSvg({
+  flip = false,
+  className,
+}: {
+  flip?: boolean;
+  className?: string;
+}) {
+  const uid = useId();
+  const cloudGoldId = `${uid}-cloud-gold`;
+  const birdGoldId = `${uid}-bird-gold`;
+  const birdShineId = `${uid}-bird-shine`;
+
+  return (
+    <svg
+      viewBox="0 0 144 62"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+      style={flip ? { transform: "scaleX(-1)" } : undefined}
+    >
+      <defs>
+        <linearGradient id={cloudGoldId} x1="4" y1="14" x2="64" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fff4bd" />
+          <stop offset="50%" stopColor="#f2c35a" />
+          <stop offset="100%" stopColor="#c48222" />
+        </linearGradient>
+        <linearGradient id={birdGoldId} x1="72" y1="4" x2="136" y2="56" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fff7c9" />
+          <stop offset="45%" stopColor="#f4c75c" />
+          <stop offset="100%" stopColor="#c37f20" />
+        </linearGradient>
+        <linearGradient id={birdShineId} x1="96" y1="24" x2="134" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fffbe0" />
+          <stop offset="65%" stopColor="#f8d679" />
+          <stop offset="100%" stopColor="#d5942d" />
+        </linearGradient>
+      </defs>
+
+      {/* 1. Auspicious Vietnamese Golden Cloud (Mây cát tường) */}
+      <g>
+        <path
+          d="M11 45 C5 45, 3 38.5, 8 35.5 C10.5 34, 13.5 34.5, 15.5 36 C15 30.5, 19.5 26, 25 26.5 C26.8 19.5, 34 15, 41.5 16.5 C47.5 17.8, 51.5 22.8, 51.2 28.2 C55.5 27.6, 59.8 30.2, 60.4 34.4 C61 38.4, 58.2 42, 54.4 42.6 C56.8 45.2, 55.2 49.4, 51.4 49.6 C46.5 49.8, 43.2 47.4, 39.2 47.2 C34.2 47, 30.4 49.6, 24.5 49.4 C18.5 49.2, 14.5 45, 11 45 Z"
+          fill="rgba(136, 16, 20, 0.48)"
+          stroke={`url(#${cloudGoldId})`}
+          strokeWidth="2.1"
+          strokeLinejoin="round"
+        />
+        {/* Inner cloud spirals & embossed gold linework */}
+        <path
+          d="M16.5 41.8 C12.5 41.8, 12 37.2, 15.8 36.8 C18.8 36.5, 20.2 39.2, 18.4 40.6"
+          stroke={`url(#${cloudGoldId})`}
+          strokeWidth="1.45"
+          strokeLinecap="round"
+        />
+        <path
+          d="M24.2 35.5 C22.5 30.8, 27 27.2, 31.2 29.5 C33.8 31, 33.2 34.8, 30.2 35.2 C28.2 35.4, 27.2 33.6, 28.4 32.4"
+          stroke={`url(#${cloudGoldId})`}
+          strokeWidth="1.55"
+          strokeLinecap="round"
+        />
+        <path
+          d="M34.5 24.6 C36 19.8, 43.2 19.2, 46 23.8 C47.8 26.8, 45.2 30.6, 41.6 29.8 C39.4 29.3, 39 26.6, 41 25.8"
+          stroke={`url(#${cloudGoldId})`}
+          strokeWidth="1.55"
+          strokeLinecap="round"
+        />
+        <path
+          d="M47.5 36.2 C51.5 34.5, 55.8 36.8, 54.6 40.4 C53.6 43.2, 49.2 43.6, 47.8 41.2"
+          stroke={`url(#${cloudGoldId})`}
+          strokeWidth="1.45"
+          strokeLinecap="round"
+        />
+        <path
+          d="M22.5 44.8 C28.5 43.2, 36.5 42.8, 44.5 44.8"
+          stroke={`url(#${cloudGoldId})`}
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          opacity="0.9"
+        />
+      </g>
+
+      {/* 2. Soaring Golden Spring Swallow (Chim én mùa xuân) */}
+      <g>
+        {/* Forked tail feathers trailing left */}
+        <path
+          d="M101 37.5 C91 41.5, 79 44.5, 67 48.2 C76.5 47.5, 86.5 45.8, 97.5 41.8 Z"
+          fill={`url(#${birdGoldId})`}
+          opacity="0.92"
+        />
+        <path
+          d="M98.5 39.2 C89.5 45.5, 79.5 51.5, 69 57 C79.5 53.5, 91.5 49, 102.5 42.5 Z"
+          fill={`url(#${birdGoldId})`}
+        />
+
+        {/* Far / upper sweeping wing */}
+        <path
+          d="M114.5 29.5 C107.5 18.5, 98 10, 88.5 5.2 C91.8 14.2, 95.8 22.8, 103.5 31.2 Z"
+          fill={`url(#${birdGoldId})`}
+        />
+        {/* Near / foreground graceful wing */}
+        <path
+          d="M110.5 31.5 C99 23.8, 84.5 18.2, 71.2 15.5 C79.2 24, 90.2 31.2, 104.5 35.8 Z"
+          fill={`url(#${birdShineId})`}
+        />
+        {/* Delicate wing feather accents */}
+        <path
+          d="M78 19.2 C88 23.2, 97.5 27.6, 105.5 32.5"
+          stroke="#9a5b10"
+          strokeWidth="0.9"
+          strokeLinecap="round"
+          opacity="0.55"
+        />
+        <path
+          d="M93.5 11.2 C98.5 17.4, 103.5 23.6, 109.2 29.4"
+          stroke="#9a5b10"
+          strokeWidth="0.85"
+          strokeLinecap="round"
+          opacity="0.5"
+        />
+
+        {/* Sleek swallow body, chest & head facing inward toward text */}
+        <path
+          d="M97.5 39.2 C104.5 33.2, 113.5 28.2, 122.2 27.6 C126.4 27.3, 129.8 28.8, 132.4 31.2 L138.8 31.6 L133.4 34.4 C131.6 38.6, 126.2 42.4, 118.4 43.2 C110.6 44, 103.2 42.4, 97.5 39.2 Z"
+          fill={`url(#${birdShineId})`}
+        />
+        {/* Lower belly shading */}
+        <path
+          d="M101 40.2 C109 42.8, 119.5 42.6, 127.8 38.2 C121.8 41.2, 112.5 41.8, 103.2 39.6 Z"
+          fill="#b9741b"
+          opacity="0.55"
+        />
+        {/* Crisp eye dot */}
+        <circle cx="128.4" cy="31.2" r="1.15" fill="#6b1014" />
+      </g>
     </svg>
   );
 }
