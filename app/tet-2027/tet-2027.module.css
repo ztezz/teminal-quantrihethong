@@ -6098,3 +6098,886 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Xin Xăm Daily Extensions (Sound, Zodiac, Prayer, Keo, Calendar, Journal)
+   ========================================================================== */
+
+.xamHeaderActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.xamIconBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.34);
+  background: rgba(0, 0, 0, 0.28);
+  color: #fde68a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.xamIconBtn:hover {
+  border-color: rgba(253, 224, 71, 0.72);
+  background: rgba(251, 191, 36, 0.18);
+  color: #fef9c3;
+}
+
+.xamModeTabsThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.xamDateBarRight {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.xamZodiacTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.42);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fef08a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.xamZodiacTrigger:hover {
+  background: rgba(251, 191, 36, 0.25);
+  border-color: rgba(253, 224, 71, 0.78);
+}
+
+.xamZodiacPickerBox {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(253, 224, 71, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.xamZodiacPickerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xamZodiacPickerTitle {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #fef3c7;
+}
+
+.xamZodiacClearBtn {
+  background: transparent;
+  border: none;
+  color: rgba(252, 165, 165, 0.88);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.xamZodiacYearRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.xamZodiacYearInput {
+  width: 112px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(253, 224, 71, 0.38);
+  background: rgba(0, 0, 0, 0.36);
+  color: #fffbeb;
+  font-size: 0.84rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.xamZodiacYearInput:focus {
+  border-color: #fde047;
+}
+
+.xamZodiacSaveBtn {
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(253, 224, 71, 0.72);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.32), rgba(217, 119, 6, 0.42));
+  color: #fef08a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.xamZodiacSaveBtn:hover {
+  filter: brightness(1.1);
+}
+
+.xamZodiacGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.xamZodiacChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(253, 224, 71, 0.2);
+  background: rgba(0, 0, 0, 0.24);
+  color: rgba(254, 243, 199, 0.86);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.xamZodiacChip:hover {
+  border-color: rgba(253, 224, 71, 0.6);
+  background: rgba(251, 191, 36, 0.14);
+}
+
+.xamZodiacChipActive {
+  border-color: #fde047;
+  background: rgba(251, 191, 36, 0.28);
+  color: #fef08a;
+}
+
+/* Pre-draw Prayer / Intention Box */
+.xamPrayerBox {
+  width: 100%;
+  max-width: 520px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(253, 224, 71, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 6px;
+}
+
+.xamPrayerLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.xamPrayerTopics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.xamPrayerTopicBtn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.24);
+  background: rgba(0, 0, 0, 0.22);
+  color: rgba(254, 243, 199, 0.8);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.xamPrayerTopicBtnActive {
+  background: rgba(251, 191, 36, 0.26);
+  border-color: #fde047;
+  color: #fef08a;
+}
+
+.xamPrayerInput {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(253, 224, 71, 0.28);
+  background: rgba(0, 0, 0, 0.34);
+  color: #fffbeb;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.xamPrayerInput::placeholder {
+  color: rgba(254, 243, 199, 0.5);
+}
+
+.xamPrayerInput:focus {
+  border-color: rgba(253, 224, 71, 0.76);
+}
+
+.xamWishBanner {
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.12);
+  border-left: 3px solid #fde047;
+  font-size: 0.78rem;
+  color: #fef3c7;
+  font-style: italic;
+}
+
+.xamWishBanner strong {
+  font-style: normal;
+  color: #fde047;
+}
+
+.xamWishFocusBox {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(253, 224, 71, 0.22);
+}
+
+.xamWishFocusLabel {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fde047;
+  margin-bottom: 3px;
+}
+
+.xamWishFocusText {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: rgba(255, 249, 232, 0.92);
+}
+
+/* Zodiac Daily Compatibility Card */
+.xamZodiacCard {
+  border-radius: 16px;
+  padding: 13px 15px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(253, 224, 71, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.xamZodiacCardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.xamZodiacEyebrow {
+  display: block;
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(253, 224, 71, 0.78);
+}
+
+.xamZodiacCardTitle {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fffbeb;
+}
+
+.xamZodiacToneBadge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+
+.xamZodiacToneGreat {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.56);
+  color: #a7f3d0;
+}
+
+.xamZodiacToneGood {
+  background: rgba(251, 191, 36, 0.22);
+  border-color: rgba(253, 224, 71, 0.6);
+  color: #fef08a;
+}
+
+.xamZodiacToneSteady {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(125, 211, 252, 0.45);
+  color: #bae6fd;
+}
+
+.xamZodiacToneCaution {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: rgba(251, 113, 133, 0.52);
+  color: #fecdd3;
+}
+
+.xamZodiacAdvice {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.48;
+  color: rgba(255, 248, 230, 0.9);
+}
+
+/* Xin Keo Âm Dương Section */
+.xamKeoCard {
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(180, 83, 9, 0.2) 0%,
+    rgba(0, 0, 0, 0.32) 100%
+  );
+  border: 1px solid rgba(253, 224, 71, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.xamKeoHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xamKeoEyebrow {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: rgba(253, 224, 71, 0.78);
+}
+
+.xamKeoTitle {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fef08a;
+}
+
+.xamKeoSeal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(185, 28, 28, 0.85);
+  border: 1px solid rgba(252, 165, 165, 0.72);
+  color: #fef2f2;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg);
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.35);
+}
+
+.xamKeoStage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 6px 0;
+}
+
+.xamKeoPiece {
+  width: 82px;
+  height: 36px;
+  border-radius: 60px 60px 18px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  user-select: none;
+}
+
+.xamKeoDuong {
+  background: linear-gradient(135deg, #fef3c7 0%, #f59e0b 65%, #d97706 100%);
+  color: #5c1c05;
+  border: 2px solid #fde68a;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.65),
+    0 6px 14px rgba(217, 119, 6, 0.38);
+  transform: rotate(-8deg);
+}
+
+.xamKeoAm {
+  background: linear-gradient(135deg, #991b1b 0%, #5c0a0a 70%, #3b0505 100%);
+  color: #fde68a;
+  border: 2px solid rgba(251, 191, 36, 0.62);
+  box-shadow:
+    inset 0 -3px 6px rgba(0, 0, 0, 0.55),
+    0 6px 14px rgba(0, 0, 0, 0.48);
+  transform: rotate(8deg) scaleY(-1);
+}
+
+.xamKeoAm .xamKeoFaceLabel {
+  transform: scaleY(-1);
+}
+
+.xamKeoTossingLeft {
+  animation: xamKeoFlipLeft 0.72s cubic-bezier(0.25, 0.85, 0.35, 1) infinite;
+}
+
+.xamKeoTossingRight {
+  animation: xamKeoFlipRight 0.72s cubic-bezier(0.25, 0.85, 0.35, 1) infinite;
+}
+
+@keyframes xamKeoFlipLeft {
+  0% {
+    transform: translateY(0) rotate(-8deg) rotateX(0deg);
+  }
+  45% {
+    transform: translateY(-20px) rotate(-26deg) rotateX(360deg);
+  }
+  75% {
+    transform: translateY(2px) rotate(-4deg) rotateX(540deg);
+  }
+  100% {
+    transform: translateY(0) rotate(-8deg) rotateX(720deg);
+  }
+}
+
+@keyframes xamKeoFlipRight {
+  0% {
+    transform: translateY(0) rotate(8deg) rotateX(0deg);
+  }
+  45% {
+    transform: translateY(-22px) rotate(28deg) rotateX(-360deg);
+  }
+  75% {
+    transform: translateY(2px) rotate(4deg) rotateX(-540deg);
+  }
+  100% {
+    transform: translateY(0) rotate(8deg) rotateX(-720deg);
+  }
+}
+
+.xamKeoDesc,
+.xamKeoDescSuccess,
+.xamKeoDescWarn {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.48;
+  text-align: center;
+}
+
+.xamKeoDesc {
+  color: rgba(254, 243, 199, 0.84);
+}
+
+.xamKeoDescSuccess {
+  color: #a7f3d0;
+}
+
+.xamKeoDescWarn {
+  color: #fde68a;
+}
+
+.xamKeoActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.xamKeoBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.75);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(180, 83, 9, 0.42));
+  color: #fef08a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.xamKeoBtn:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.xamKeoRedrawBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  background: rgba(159, 18, 57, 0.34);
+  color: #fecdd3;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.xamKeoRedrawBtn:hover:not(:disabled) {
+  background: rgba(190, 18, 60, 0.5);
+}
+
+/* End-of-day Reflection Journal Card */
+.xamReflectionCard {
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(253, 224, 71, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.xamReflectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xamReflectionLabel {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.xamReflectionBtns {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.xamReflectionBtn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.24);
+  background: rgba(0, 0, 0, 0.24);
+  color: rgba(254, 243, 199, 0.82);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.xamReflectionBtnActive {
+  background: rgba(251, 191, 36, 0.28);
+  border-color: #fde047;
+  color: #fef08a;
+}
+
+.xamReflectionInput {
+  width: 100%;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(253, 224, 71, 0.22);
+  background: rgba(0, 0, 0, 0.32);
+  color: #fffbeb;
+  font-size: 0.79rem;
+  outline: none;
+}
+
+.xamReflectionInput::placeholder {
+  color: rgba(254, 243, 199, 0.48);
+}
+
+.xamReflectionInput:focus {
+  border-color: rgba(253, 224, 71, 0.68);
+}
+
+/* Monthly Calendar & Collection Album Panel */
+.xamJournalWrap {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.xamCalCard,
+.xamAlbumCard {
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(253, 224, 71, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.xamCalHeader,
+.xamAlbumHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.xamCalTitleGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.xamCalTitle {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fef08a;
+}
+
+.xamCalNav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.xamCalNavBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(253, 224, 71, 0.28);
+  background: rgba(0, 0, 0, 0.26);
+  color: #fde68a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.xamCalNavBtn:hover {
+  border-color: #fde047;
+  background: rgba(251, 191, 36, 0.16);
+}
+
+.xamCalWeekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.xamCalWeekday {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: rgba(253, 224, 71, 0.72);
+}
+
+.xamCalGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.xamCalCell {
+  min-height: 46px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  border: 1px solid rgba(253, 224, 71, 0.1);
+  background: rgba(0, 0, 0, 0.18);
+  color: rgba(254, 243, 199, 0.82);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: default;
+  transition: all 0.15s ease;
+}
+
+.xamCalCellMuted {
+  opacity: 0.34;
+}
+
+.xamCalCellToday {
+  border-color: rgba(253, 224, 71, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(253, 224, 71, 0.32);
+}
+
+.xamCalCellDrawn {
+  cursor: pointer;
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(253, 224, 71, 0.42);
+}
+
+.xamCalCellDrawn:hover {
+  background: rgba(251, 191, 36, 0.24);
+  transform: translateY(-1px);
+}
+
+.xamCalDayNum {
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.xamCalDot {
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.xamCalDotSupreme {
+  background: #f59e0b;
+  color: #3b0707;
+}
+
+.xamCalDotHigh {
+  background: #10b981;
+  color: #052e16;
+}
+
+.xamCalDotMid {
+  background: #38bdf8;
+  color: #082f49;
+}
+
+.xamCalDotSteady {
+  background: #cbd5e1;
+  color: #1e293b;
+}
+
+.xamCalLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  padding-top: 4px;
+  font-size: 0.7rem;
+  color: rgba(254, 243, 199, 0.78);
+}
+
+.xamCalLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.xamLegendSwatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+
+.xamAlbumCounter {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fde047;
+  font-variant-numeric: tabular-nums;
+}
+
+.xamRankStatsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.xamRankStatPill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(253, 224, 71, 0.22);
+  font-size: 0.72rem;
+  color: rgba(254, 243, 199, 0.84);
+}
+
+.xamRankStatPill strong {
+  color: #fde047;
+}
+
+.xamAlbumGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 6px;
+  max-height: 185px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.xamAlbumChip {
+  height: 36px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  transition: all 0.15s ease;
+}
+
+.xamAlbumChipOwned {
+  border: 1px solid rgba(253, 224, 71, 0.62);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.26), rgba(180, 83, 9, 0.34));
+  color: #fef08a;
+  cursor: pointer;
+}
+
+.xamAlbumChipOwned:hover {
+  transform: translateY(-1px);
+  border-color: #fde047;
+}
+
+.xamAlbumChipLocked {
+  border: 1px dashed rgba(253, 224, 71, 0.18);
+  background: rgba(0, 0, 0, 0.22);
+  color: rgba(254, 243, 199, 0.45);
+  cursor: default;
+}
+
+.xamAlbumCode {
+  font-variant-numeric: tabular-nums;
+}
+
+.xamAlbumRankDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #fde047;
+}
+
+@media (max-width: 560px) {
+  .xamZodiacGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .xamModeTabsThree .xamModeTab {
+    padding: 7px 6px;
+    font-size: 0.75rem;
+  }
+}
