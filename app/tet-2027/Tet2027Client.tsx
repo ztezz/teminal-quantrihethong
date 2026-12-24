@@ -303,6 +303,13 @@ export function Tet2027Client() {
   );
 
   useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.title = personalizedGreeting?.to
+      ? `Chúc Mừng Năm Mới 2027 gửi ${personalizedGreeting.to} · Tết Đinh Mùi`
+      : "Chúc Mừng Năm Mới 2027 · Tết Đinh Mùi";
+  }, [personalizedGreeting]);
+
+  useEffect(() => {
     if (
       effectsEnabled &&
       goatAnimatedImgRef.current?.complete &&
