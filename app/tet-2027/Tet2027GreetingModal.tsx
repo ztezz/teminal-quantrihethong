@@ -52,12 +52,59 @@ function sanitizeField(raw: string | null | undefined, maxLen: number): string {
   return raw.replace(/\s+/g, " ").trim().slice(0, maxLen);
 }
 
+function encodeBase64UrlUtf8(text: string): string {
+  try {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 1) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary)
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/g, "");
+  } catch {
+    return "";
+  }
+}
+
+function decodeBase64UrlUtf8(encoded: string): string {
+  try {
+    const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    const padLen = (4 - (base64.length % 4)) % 4;
+    const padded = base64 + "=".repeat(padLen);
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return "";
+  }
+}
+
 export function parsePersonalizedGreeting(search: string): PersonalizedTetGreeting | null {
   try {
     const params = new URLSearchParams(search);
     const to = sanitizeField(params.get("to"), MAX_TO_LEN);
-    const msg = sanitizeField(params.get("msg"), MAX_MSG_LEN);
-    const from = sanitizeField(params.get("from"), MAX_FROM_LEN);
+
+    let msg = "";
+    const presetRaw = params.get("p");
+    const presetIdx = presetRaw ? Number.parseInt(presetRaw, 10) : NaN;
+    if (
+      Number.isInteger(presetIdx) &&
+      presetIdx >= 1 &&
+      presetIdx <= WISH_TEMPLATES.length
+    ) {
+      msg = WISH_TEMPLATES[presetIdx - 1].text;
+    } else if (params.get("c")) {
+      msg = sanitizeField(decodeBase64UrlUtf8(params.get("c") ?? ""), MAX_MSG_LEN);
+    } else {
+      msg = sanitizeField(params.get("m") ?? params.get("msg"), MAX_MSG_LEN);
+    }
+
+    const from = sanitizeField(params.get("f") ?? params.get("from"), MAX_FROM_LEN);
     if (!to && !msg) return null;
     return { to, msg, from };
   } catch {
@@ -77,10 +124,25 @@ export function buildPersonalizedGreetingSearch(options: {
   const cleanFrom = sanitizeField(options.from, MAX_FROM_LEN);
 
   if (cleanTo) params.set("to", cleanTo);
-  if (cleanMsg) params.set("msg", cleanMsg);
-  if (cleanFrom) params.set("from", cleanFrom);
-  if (options.theme === "red" || options.theme === "blue") {
-    params.set("theme", options.theme);
+
+  if (cleanMsg && cleanMsg !== DEFAULT_PERSONAL_WISH) {
+    const presetIndex = WISH_TEMPLATES.findIndex((tpl) => tpl.text === cleanMsg);
+    if (presetIndex >= 0) {
+      params.set("p", String(presetIndex + 1));
+    } else {
+      const compact = encodeBase64UrlUtf8(cleanMsg);
+      const rawEncodedLen = encodeURIComponent(cleanMsg).length;
+      if (compact && compact.length < rawEncodedLen) {
+        params.set("c", compact);
+      } else {
+        params.set("m", cleanMsg);
+      }
+    }
+  }
+
+  if (cleanFrom) params.set("f", cleanFrom);
+  if (options.theme === "blue") {
+    params.set("theme", "blue");
   }
 
   const query = params.toString();
@@ -119,6 +181,11 @@ function Tet2027GreetingModalContent({
 
   const copyTimerRef = useRef<number | null>(null);
   const toInputRef = useRef<HTMLInputElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     const focusTimer = window.setTimeout(() => {
@@ -127,7 +194,7 @@ function Tet2027GreetingModalContent({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose();
+        onCloseRef.current();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -135,7 +202,7 @@ function Tet2027GreetingModalContent({
       window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose]);
+  }, []);
 
   useEffect(() => {
     return () => {
