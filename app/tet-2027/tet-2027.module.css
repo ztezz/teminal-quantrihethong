@@ -5198,56 +5198,171 @@
 }
 
 /* ============================================================================
-   Personalized Tết Greeting Banner (under Hero Title) & Link Generator Modal
+   Imperial Horizontal Scroll (Cuốn Thư) Personalized Greeting & Floating Lời Chúc
    ============================================================================ */
 
-.personalGreetingBanner {
-  margin-top: clamp(6px, 1vh, 12px);
-  width: min(92vw, 620px);
-  padding: clamp(9px, 1.2vh, 13px) clamp(14px, 2.2vw, 22px);
-  border-radius: 16px;
-  border: 1px solid rgba(253, 224, 71, 0.45);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+.greetingScrollOuter {
+  margin-top: clamp(4px, 0.8vh, 10px);
+  width: min(95vw, 720px);
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.greetingScrollFrame {
+  position: relative;
+  width: 100%;
+  min-height: clamp(134px, 18.5vh, 198px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.48));
+}
+
+.greetingScrollArtImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
+.greetingScrollSilkLayer {
+  z-index: 0;
+  clip-path: inset(0 11.2% 0 11.2%);
+  will-change: clip-path, opacity;
+  animation: greetingScrollUnrollSilk 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.greetingScrollLeftRoller {
+  z-index: 2;
+  clip-path: inset(0 88.2% 0 0);
+  will-change: transform, opacity;
+  animation: greetingScrollUnrollLeft 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.greetingScrollRightRoller {
+  z-index: 2;
+  clip-path: inset(0 0 0 88.2%);
+  will-change: transform, opacity;
+  animation: greetingScrollUnrollRight 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes greetingScrollUnrollSilk {
+  0% {
+    opacity: 0.72;
+    clip-path: inset(0 49.6% 0 49.6%);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 11.2% 0 11.2%);
+  }
+}
+
+@keyframes greetingScrollUnrollLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(38.2%) scale(0.96);
+  }
+  14% {
+    opacity: 1;
+    transform: translateX(38.2%) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0%) scale(1);
+  }
+}
+
+@keyframes greetingScrollUnrollRight {
+  0% {
+    opacity: 0;
+    transform: translateX(-38.2%) scale(0.96);
+  }
+  14% {
+    opacity: 1;
+    transform: translateX(-38.2%) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0%) scale(1);
+  }
+}
+
+@keyframes greetingScrollTextReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.greetingScrollContent {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: clamp(24px, 3.6vh, 38px) clamp(58px, 12.5%, 98px) clamp(24px, 3.6vh, 38px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   gap: 5px;
-  box-shadow:
-    0 10px 28px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 rgba(254, 249, 195, 0.28);
-  animation: personalGreetingEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: greetingScrollTextReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.58s both;
 }
 
-.personalGreetingBannerRed {
-  background: linear-gradient(
-    180deg,
-    rgba(122, 12, 18, 0.78) 0%,
-    rgba(74, 7, 11, 0.86) 100%
-  );
+.greetingScrollCloseBtn {
+  position: absolute;
+  top: clamp(18px, 2.7vh, 28px);
+  right: clamp(50px, 11.2%, 86px);
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(254, 240, 138, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 
-.personalGreetingBannerBlue {
-  background: linear-gradient(
-    180deg,
-    rgba(16, 33, 68, 0.78) 0%,
-    rgba(9, 19, 42, 0.86) 100%
-  );
+.greetingScrollCloseBtn:hover {
+  color: #fef9c3;
+  background: rgba(251, 191, 36, 0.22);
+  border-color: rgba(253, 224, 71, 0.48);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .greetingScrollSilkLayer,
+  .greetingScrollLeftRoller,
+  .greetingScrollRightRoller,
+  .greetingScrollContent {
+    animation: none !important;
+  }
 }
 
 @keyframes personalGreetingEnter {
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.98);
+    transform: translateY(-6px) scaleX(0.92);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0) scaleX(1);
   }
 }
 
-.personalGreetingTop {
+.greetingScrollTop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5255,68 +5370,189 @@
   max-width: 100%;
 }
 
-.personalGreetingSpark {
-  width: 15px;
-  height: 15px;
+.greetingScrollSpark {
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
   color: #fde047;
-  filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.65));
+  filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.7));
 }
 
-.personalGreetingHeadline {
+.greetingScrollHeadline {
   margin: 0;
-  font-size: clamp(0.92rem, 1.45vw, 1.12rem);
-  font-weight: 700;
-  letter-spacing: 0.015em;
-  color: #fef3c7;
-  line-height: 1.3;
-}
-
-.personalGreetingName {
-  color: #fde047;
+  font-size: clamp(0.88rem, 1.38vw, 1.08rem);
   font-weight: 800;
-  text-shadow: 0 2px 10px rgba(234, 179, 8, 0.4);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fde68a;
+  line-height: 1.28;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
-.personalGreetingMessage {
+.greetingScrollName {
+  color: #fff3b0;
+  text-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+}
+
+.greetingScrollMessage {
   margin: 0;
-  font-size: clamp(0.82rem, 1.15vw, 0.94rem);
-  line-height: 1.48;
-  color: rgba(255, 249, 232, 0.94);
-  max-width: 56ch;
+  font-size: clamp(0.84rem, 1.18vw, 0.98rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.5;
+  color: rgba(255, 249, 232, 0.96);
+  max-width: 54ch;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.42);
 }
 
-.personalGreetingMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px 14px;
-  margin-top: 2px;
-}
-
-.personalGreetingFrom {
+.greetingScrollFrom {
+  margin: 1px 0 0;
   font-size: 0.78rem;
   font-style: italic;
   font-weight: 600;
   color: #fcd34d;
 }
 
-.personalGreetingReplyBtn {
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(253, 224, 71, 0.36);
-  background: rgba(251, 191, 36, 0.14);
-  color: #fef08a;
-  font-size: 0.72rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease;
+.greetingScrollReplyRow {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 16px;
+  margin-top: 7px;
 }
 
-.personalGreetingReplyBtn:hover {
-  background: rgba(251, 191, 36, 0.26);
-  border-color: rgba(253, 224, 71, 0.7);
+.greetingScrollReplyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.52);
+  background: linear-gradient(
+    180deg,
+    rgba(128, 22, 22, 0.78) 0%,
+    rgba(78, 12, 12, 0.88) 100%
+  );
+  color: #fef08a;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.greetingScrollReplyBtn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(254, 240, 138, 0.85);
+  background: linear-gradient(
+    180deg,
+    rgba(153, 27, 27, 0.88) 0%,
+    rgba(96, 16, 16, 0.94) 100%
+  );
+}
+
+/* Floating Bottom-Left Lời Chúc Widget */
+.floatingWishBtn {
+  position: fixed;
+  left: clamp(14px, 1.8vw, 24px);
+  bottom: clamp(14px, 2vh, 22px);
+  z-index: 28;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.35s ease;
+}
+
+.floatingWishBtn:hover {
+  transform: translateY(-3px) scale(1.04);
+}
+
+.floatingWishBtnHidden {
+  opacity: 0.26;
+}
+
+.floatingWishBtnHidden:hover {
+  opacity: 1;
+}
+
+.floatingWishAura {
+  position: absolute;
+  inset: -6px -8px 4px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(253, 224, 71, 0.45) 0%,
+    rgba(234, 179, 8, 0.16) 52%,
+    transparent 74%
+  );
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.floatingWishEnvelope {
+  position: relative;
+  z-index: 1;
+  width: clamp(50px, 4.6vw, 62px);
+  height: auto;
+  display: block;
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+  transition: transform 0.22s ease;
+}
+
+.floatingWishBtn:hover .floatingWishEnvelope {
+  transform: rotate(-2deg) scale(1.05);
+}
+
+.floatingWishPill {
+  position: relative;
+  z-index: 2;
+  margin-top: -10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(254, 240, 138, 0.9);
+  background: linear-gradient(180deg, #fef3c7 0%, #facc15 62%, #d97706 100%);
+  color: #450a0a;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.48);
+}
+
+@media (max-width: 720px) {
+  .greetingScrollCloudLeft,
+  .greetingScrollCloudRight {
+    display: none;
+  }
+
+  .greetingScrollReplyRow {
+    justify-content: center;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .floatingWishBtn {
+    left: 10px;
+    bottom: 12px;
+  }
+
+  .floatingWishEnvelope {
+    width: 44px;
+  }
+
+  .floatingWishPill {
+    font-size: 0.68rem;
+    padding: 3px 9px;
+  }
 }
 
 /* Modal Styles */

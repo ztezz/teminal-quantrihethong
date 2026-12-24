@@ -17,8 +17,8 @@ import {
   Play,
   RotateCcw,
   ScrollText,
-  Send,
   Sparkles,
+  X,
 } from "lucide-react";
 import { NewYearCanvas } from "@/app/components/festive/NewYearCanvas";
 import { TET_CELEBRATE_EVENT } from "@/app/components/festive/NewYearDecorOverlay";
@@ -287,6 +287,7 @@ export function Tet2027Client() {
   const [xinXamOpen, setXinXamOpen] = useState(false);
   const [haiLocOpen, setHaiLocOpen] = useState(false);
   const [greetingModalOpen, setGreetingModalOpen] = useState(false);
+  const [dismissedGreetingSearch, setDismissedGreetingSearch] = useState<string | null>(null);
   const [controlsHidden, setControlsHidden] = useState(false);
   const [grandFireworksActive, setGrandFireworksActive] = useState(false);
   const grandFireworksTimerRef = useRef<number | null>(null);
@@ -301,6 +302,8 @@ export function Tet2027Client() {
     () => parsePersonalizedGreeting(urlSearch),
     [urlSearch],
   );
+  const showPersonalizedGreeting =
+    Boolean(personalizedGreeting) && dismissedGreetingSearch !== urlSearch;
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -547,6 +550,7 @@ export function Tet2027Client() {
 
   const handleApplyPersonalizedGreeting = useCallback(
     (greeting: PersonalizedTetGreeting | null, targetTheme: Tet2027Theme) => {
+      setDismissedGreetingSearch(null);
       handleChangeTheme(targetTheme);
       if (typeof window === "undefined") return;
       const nextSearch = greeting
@@ -1520,17 +1524,6 @@ export function Tet2027Client() {
 
           <button
             type="button"
-            onClick={() => setGreetingModalOpen(true)}
-            className={`${styles.utilPill} ${styles.utilGoldPill}`}
-            aria-label="Tạo lời chúc Tết cá nhân hóa với link riêng"
-            title="Tạo lời chúc riêng & xuất link chúc Tết cá nhân hóa"
-          >
-            <Send className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className={styles.hideOnMobile}>Tạo lời chúc riêng</span>
-          </button>
-
-          <button
-            type="button"
             onClick={triggerGrandFireworks}
             className={`${styles.utilPill} ${styles.utilGoldPill} ${
               grandFireworksActive ? styles.utilGoldPillActive : ""
@@ -1584,53 +1577,99 @@ export function Tet2027Client() {
             </div>
           )}
 
-          {personalizedGreeting && (
+          {showPersonalizedGreeting && personalizedGreeting && (
             <div
-              className={`${styles.personalGreetingBanner} ${
-                theme === "blue"
-                  ? styles.personalGreetingBannerBlue
-                  : styles.personalGreetingBannerRed
-              }`}
+              key={urlSearch}
+              className={styles.greetingScrollOuter}
               role="region"
               aria-label="Lời chúc Tết cá nhân hóa"
             >
-              <div className={styles.personalGreetingTop}>
-                <Sparkles
-                  className={styles.personalGreetingSpark}
+              <div className={styles.greetingScrollFrame}>
+                {/* Center silk panel unrolling smoothly from center outward */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/festive/tet/v2/greeting-scroll.webp"
+                  alt=""
+                  draggable={false}
                   aria-hidden="true"
+                  className={`${styles.greetingScrollArtImg} ${styles.greetingScrollSilkLayer}`}
                 />
-                <p className={styles.personalGreetingHeadline}>
-                  {personalizedGreeting.to ? (
-                    <>
-                      Kính chúc{" "}
-                      <span className={styles.personalGreetingName}>
-                        {personalizedGreeting.to}
-                      </span>
-                    </>
-                  ) : (
-                    "Lời chúc năm mới Đinh Mùi 2027"
+                {/* Left carved wooden roller & cloud gliding left */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/festive/tet/v2/greeting-scroll.webp"
+                  alt=""
+                  draggable={false}
+                  aria-hidden="true"
+                  className={`${styles.greetingScrollArtImg} ${styles.greetingScrollLeftRoller}`}
+                />
+                {/* Right carved wooden roller & cloud gliding right */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/festive/tet/v2/greeting-scroll.webp"
+                  alt=""
+                  draggable={false}
+                  aria-hidden="true"
+                  className={`${styles.greetingScrollArtImg} ${styles.greetingScrollRightRoller}`}
+                />
+
+                <div className={styles.greetingScrollContent}>
+                  <button
+                    type="button"
+                    onClick={() => setDismissedGreetingSearch(urlSearch)}
+                    className={styles.greetingScrollCloseBtn}
+                    aria-label="Đóng cuốn thư lời chúc"
+                    title="Ẩn cuốn thư lời chúc"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+
+                  <div className={styles.greetingScrollTop}>
+                    <Sparkles
+                      className={styles.greetingScrollSpark}
+                      aria-hidden="true"
+                    />
+                    <p className={styles.greetingScrollHeadline}>
+                      {personalizedGreeting.to ? (
+                        <>
+                          KÍNH CHÚC{" "}
+                          <span className={styles.greetingScrollName}>
+                            {personalizedGreeting.to}
+                          </span>
+                        </>
+                      ) : (
+                        "KÍNH CHÚC NĂM MỚI 2027"
+                      )}
+                    </p>
+                    <Sparkles
+                      className={styles.greetingScrollSpark}
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <p className={styles.greetingScrollMessage}>
+                    {(() => {
+                      const raw = personalizedGreeting.msg || DEFAULT_PERSONAL_WISH;
+                      return /^[“"«]/.test(raw) ? raw : `“${raw}”`;
+                    })()}
+                  </p>
+
+                  {personalizedGreeting.from && (
+                    <p className={styles.greetingScrollFrom}>
+                      — Từ {personalizedGreeting.from}
+                    </p>
                   )}
-                </p>
-                <Sparkles
-                  className={styles.personalGreetingSpark}
-                  aria-hidden="true"
-                />
+                </div>
               </div>
-              <p className={styles.personalGreetingMessage}>
-                {personalizedGreeting.msg || DEFAULT_PERSONAL_WISH}
-              </p>
-              <div className={styles.personalGreetingMeta}>
-                {personalizedGreeting.from && (
-                  <span className={styles.personalGreetingFrom}>
-                    — Từ {personalizedGreeting.from}
-                  </span>
-                )}
+
+              <div className={styles.greetingScrollReplyRow}>
                 <button
                   type="button"
                   onClick={() => setGreetingModalOpen(true)}
-                  className={styles.personalGreetingReplyBtn}
+                  className={styles.greetingScrollReplyBtn}
                 >
-                  Tạo lời chúc gửi lại
+                  <ScrollText className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Tạo lời chúc gửi lại</span>
                 </button>
               </div>
             </div>
@@ -1918,6 +1957,30 @@ export function Tet2027Client() {
           </p>
         </footer>
       </main>
+
+      {/* Floating Bottom-Left Lời Chúc Button */}
+      <button
+        type="button"
+        onClick={() => setGreetingModalOpen(true)}
+        className={`${styles.floatingWishBtn} ${
+          menusHidden ? styles.floatingWishBtnHidden : ""
+        }`}
+        aria-label="Tạo lời chúc Tết cá nhân hóa với link riêng"
+        title="Tạo lời chúc Tết cá nhân hóa"
+      >
+        <span className={styles.floatingWishAura} aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/festive/tet/v2/greeting-wish-icon.webp"
+          alt=""
+          draggable={false}
+          className={styles.floatingWishEnvelope}
+        />
+        <span className={styles.floatingWishPill}>
+          <ScrollText className="h-3 w-3" aria-hidden="true" />
+          <span>Lời chúc</span>
+        </span>
+      </button>
 
       {/* Interactive Xin Xăm Đầu Năm Modal */}
       <Tet2027XinXamModal

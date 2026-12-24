@@ -403,3 +403,60 @@ export function RedTitleFlankSvg({
     </svg>
   );
 }
+
+/** Delicate cream-gold auspicious mini cloud flanking the horizontal Tết greeting scroll */
+export function GreetingMiniCloudSvg({
+  flip = false,
+  className,
+}: {
+  flip?: boolean;
+  className?: string;
+}) {
+  const uid = useId();
+  const fillId = `${uid}-mini-cloud-fill`;
+  const strokeId = `${uid}-mini-cloud-stroke`;
+
+  return (
+    <svg
+      viewBox="0 0 64 30"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+      style={flip ? { transform: "scaleX(-1)" } : undefined}
+    >
+      <defs>
+        <linearGradient id={fillId} x1="32" y1="2" x2="32" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fff9df" />
+          <stop offset="55%" stopColor="#f8df9c" />
+          <stop offset="100%" stopColor="#d8a247" />
+        </linearGradient>
+        <linearGradient id={strokeId} x1="0" y1="15" x2="64" y2="15" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#a16207" />
+          <stop offset="50%" stopColor="#fde68a" />
+          <stop offset="100%" stopColor="#92400e" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M6 23 C12 22.8, 14.5 18, 19.5 17.5 C20.5 12.2, 25.5 8.5, 31.5 9.2 C35.5 4.2, 43.5 4.8, 46.2 10.6 C50.5 10.2, 54.8 13.2, 55.2 17.4 C58.2 17.8, 60.5 20, 61.5 22.8 C53.5 24.4, 43.5 25.2, 33 25 C22.5 24.8, 12.5 24.5, 6 23 Z"
+        fill={`url(#${fillId})`}
+        stroke={`url(#${strokeId})`}
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M24 19.2 C25.2 15.8, 29.8 14.8, 31.8 17.2 C33 18.6, 31.6 20.6, 29.8 20.2"
+        stroke="#b4741a"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+      <path
+        d="M37.5 15.2 C39.2 12.2, 44.2 12.5, 45.2 15.6 C45.8 17.6, 43.6 19.2, 41.8 18.5"
+        stroke="#b4741a"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+    </svg>
+  );
+}
