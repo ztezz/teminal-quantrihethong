@@ -168,13 +168,10 @@ function scheduleFireworkBoom(
   noise.stop(startTime + (isFinale ? 1.0 : 0.66));
 }
 
-/**
- * Multi-wave celebratory fireworks SFX sequence (chime + rhythmic sky booms)
- * for the grand full-page Tet fireworks spectacle.
- */
-export function playGrandFireworksSfx(volume: number): void {
-  const level = Math.min(1, Math.max(0, volume));
-  if (level <= 0.01) return;
+const GRAND_FIREWORKS_AUDIO_SRC = "/festive/tet/tieng_phao_hoa.mp3";
+const activeFireworksAudios = new Set<HTMLAudioElement>();
+
+function playSynthesizedGrandFireworksFallback(level: number): void {
   const ctx = getSfxContext();
   if (!ctx) return;
 
@@ -183,18 +180,63 @@ export function playGrandFireworksSfx(volume: number): void {
   const now = ctx.currentTime + 0.04;
   const peak = Math.min(0.22, 0.05 + level * 0.16);
 
-  // Opening fan burst
   scheduleFireworkBoom(ctx, now, peak * 0.9, false);
   scheduleFireworkBoom(ctx, now + 0.16, peak * 0.75, false);
 
-  // Mid-show rolling salvos
   const offsets = [0.95, 1.45, 2.05, 2.65, 3.3, 3.9, 4.55, 5.15];
   for (let i = 0; i < offsets.length; i += 1) {
     scheduleFireworkBoom(ctx, now + offsets[i], peak * (0.65 + (i % 3) * 0.12), false);
   }
 
-  // Grand finale triple-boom
   scheduleFireworkBoom(ctx, now + 5.95, peak * 0.95, true);
   scheduleFireworkBoom(ctx, now + 6.3, peak * 1.0, true);
   scheduleFireworkBoom(ctx, now + 6.75, peak * 1.12, true);
+}
+
+/**
+ * Plays the real celebratory fireworks MP3 audio (`/festive/tet/tieng_phao_hoa.mp3`)
+ * for the grand full-page Tet fireworks spectacle, falling back to synthesized
+ * Web Audio booms only if the audio file cannot be played.
+ */
+export function playGrandFireworksSfx(volume: number): void {
+  const level = Math.min(1, Math.max(0, volume));
+  if (level <= 0.01) return;
+
+  if (typeof window === "undefined" || typeof Audio === "undefined") {
+    playSynthesizedGrandFireworksFallback(level);
+    return;
+  }
+
+  try {
+    // Allow up to 2 overlapping plays if user rapidly chains fireworks, stop oldest beyond that
+    if (activeFireworksAudios.size >= 2) {
+      const oldest = activeFireworksAudios.values().next().value;
+      if (oldest) {
+        oldest.pause();
+        oldest.currentTime = 0;
+        activeFireworksAudios.delete(oldest);
+      }
+    }
+
+    const audio = new Audio(GRAND_FIREWORKS_AUDIO_SRC);
+    audio.preload = "auto";
+    audio.volume = Math.min(1, Math.max(0.05, level * 1.15));
+
+    const cleanup = () => {
+      activeFireworksAudios.delete(audio);
+    };
+    audio.addEventListener("ended", cleanup, { once: true });
+    audio.addEventListener("error", cleanup, { once: true });
+
+    activeFireworksAudios.add(audio);
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        cleanup();
+        playSynthesizedGrandFireworksFallback(level);
+      });
+    }
+  } catch {
+    playSynthesizedGrandFireworksFallback(level);
+  }
 }

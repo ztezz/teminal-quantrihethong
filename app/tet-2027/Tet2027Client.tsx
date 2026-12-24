@@ -17,6 +17,8 @@ import {
   Play,
   RotateCcw,
   ScrollText,
+  Send,
+  Sparkles,
 } from "lucide-react";
 import { NewYearCanvas } from "@/app/components/festive/NewYearCanvas";
 import { TET_CELEBRATE_EVENT } from "@/app/components/festive/NewYearDecorOverlay";
@@ -66,6 +68,13 @@ import {
   type Tet2027PlaylistAlbumOption,
   type Tet2027PlaylistTrackItem,
 } from "./Tet2027VinylPlayer";
+import {
+  buildPersonalizedGreetingSearch,
+  DEFAULT_PERSONAL_WISH,
+  parsePersonalizedGreeting,
+  Tet2027GreetingModal,
+  type PersonalizedTetGreeting,
+} from "./Tet2027GreetingModal";
 import { Tet2027HaiLocModal } from "./Tet2027HaiLocModal";
 import { Tet2027XinXamModal } from "./Tet2027XinXamModal";
 import styles from "./tet-2027.module.css";
@@ -73,6 +82,7 @@ import styles from "./tet-2027.module.css";
 const NEW_YEAR_TRACKS = getTracksForTheme("new-year");
 const THEME_STORAGE_KEY = "tet2027_theme_variant";
 const THEME_CHANGE_EVENT = "tet2027-theme-change";
+const GREETING_CHANGE_EVENT = "tet2027-greeting-change";
 const BUILTIN_DISPLAY_DURATION_SEC = 220; // 03:40 showcase loop duration
 
 function readClientTetTheme(): Tet2027Theme {
@@ -103,6 +113,26 @@ function subscribeTetTheme(onStoreChange: () => void): () => void {
     window.removeEventListener("storage", handler);
     window.removeEventListener(THEME_CHANGE_EVENT, handler);
     window.removeEventListener("popstate", handler);
+  };
+}
+
+function readClientSearch(): string {
+  if (typeof window === "undefined") return "";
+  return window.location.search;
+}
+
+function getServerSearch(): string {
+  return "";
+}
+
+function subscribeClientSearch(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => onStoreChange();
+  window.addEventListener("popstate", handler);
+  window.addEventListener(GREETING_CHANGE_EVENT, handler);
+  return () => {
+    window.removeEventListener("popstate", handler);
+    window.removeEventListener(GREETING_CHANGE_EVENT, handler);
   };
 }
 
@@ -256,10 +286,21 @@ export function Tet2027Client() {
   const [autoplayPending, setAutoplayPending] = useState(false);
   const [xinXamOpen, setXinXamOpen] = useState(false);
   const [haiLocOpen, setHaiLocOpen] = useState(false);
+  const [greetingModalOpen, setGreetingModalOpen] = useState(false);
   const [controlsHidden, setControlsHidden] = useState(false);
   const [grandFireworksActive, setGrandFireworksActive] = useState(false);
   const grandFireworksTimerRef = useRef<number | null>(null);
-  const menusHidden = controlsHidden && !xinXamOpen && !haiLocOpen;
+  const menusHidden =
+    controlsHidden && !xinXamOpen && !haiLocOpen && !greetingModalOpen;
+  const urlSearch = useSyncExternalStore(
+    subscribeClientSearch,
+    readClientSearch,
+    getServerSearch,
+  );
+  const personalizedGreeting = useMemo(
+    () => parsePersonalizedGreeting(urlSearch),
+    [urlSearch],
+  );
 
   useEffect(() => {
     if (
@@ -315,7 +356,7 @@ export function Tet2027Client() {
   };
 
   useEffect(() => {
-    if (xinXamOpen || haiLocOpen) {
+    if (xinXamOpen || haiLocOpen || greetingModalOpen) {
       return;
     }
 
@@ -356,7 +397,7 @@ export function Tet2027Client() {
         window.removeEventListener(eventName, handleUserActivity);
       }
     };
-  }, [xinXamOpen, haiLocOpen]);
+  }, [xinXamOpen, haiLocOpen, greetingModalOpen]);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [shuffleEnabled, setShuffleEnabled] = useState(false);
@@ -496,6 +537,29 @@ export function Tet2027Client() {
       // Ignore storage errors
     }
   }, []);
+
+  const handleApplyPersonalizedGreeting = useCallback(
+    (greeting: PersonalizedTetGreeting | null, targetTheme: Tet2027Theme) => {
+      handleChangeTheme(targetTheme);
+      if (typeof window === "undefined") return;
+      const nextSearch = greeting
+        ? buildPersonalizedGreetingSearch({
+            to: greeting.to,
+            msg: greeting.msg,
+            from: greeting.from,
+            theme: targetTheme,
+          })
+        : "";
+      const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
+      try {
+        window.history.replaceState(null, "", nextUrl);
+        window.dispatchEvent(new Event(GREETING_CHANGE_EVENT));
+      } catch {
+        // Ignore history restrictions
+      }
+    },
+    [handleChangeTheme],
+  );
 
   const triggerFireworks = useCallback(
     (rockets = 6) => {
@@ -1449,6 +1513,17 @@ export function Tet2027Client() {
 
           <button
             type="button"
+            onClick={() => setGreetingModalOpen(true)}
+            className={`${styles.utilPill} ${styles.utilGoldPill}`}
+            aria-label="Tạo lời chúc Tết cá nhân hóa với link riêng"
+            title="Tạo lời chúc riêng & xuất link chúc Tết cá nhân hóa"
+          >
+            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className={styles.hideOnMobile}>Tạo lời chúc riêng</span>
+          </button>
+
+          <button
+            type="button"
             onClick={triggerGrandFireworks}
             className={`${styles.utilPill} ${styles.utilGoldPill} ${
               grandFireworksActive ? styles.utilGoldPillActive : ""
@@ -1501,6 +1576,58 @@ export function Tet2027Client() {
               <RedTitleFlankSvg flip className={styles.redTitleFlank} />
             </div>
           )}
+
+          {personalizedGreeting && (
+            <div
+              className={`${styles.personalGreetingBanner} ${
+                theme === "blue"
+                  ? styles.personalGreetingBannerBlue
+                  : styles.personalGreetingBannerRed
+              }`}
+              role="region"
+              aria-label="Lời chúc Tết cá nhân hóa"
+            >
+              <div className={styles.personalGreetingTop}>
+                <Sparkles
+                  className={styles.personalGreetingSpark}
+                  aria-hidden="true"
+                />
+                <p className={styles.personalGreetingHeadline}>
+                  {personalizedGreeting.to ? (
+                    <>
+                      Kính chúc{" "}
+                      <span className={styles.personalGreetingName}>
+                        {personalizedGreeting.to}
+                      </span>
+                    </>
+                  ) : (
+                    "Lời chúc năm mới Đinh Mùi 2027"
+                  )}
+                </p>
+                <Sparkles
+                  className={styles.personalGreetingSpark}
+                  aria-hidden="true"
+                />
+              </div>
+              <p className={styles.personalGreetingMessage}>
+                {personalizedGreeting.msg || DEFAULT_PERSONAL_WISH}
+              </p>
+              <div className={styles.personalGreetingMeta}>
+                {personalizedGreeting.from && (
+                  <span className={styles.personalGreetingFrom}>
+                    — Từ {personalizedGreeting.from}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setGreetingModalOpen(true)}
+                  className={styles.personalGreetingReplyBtn}
+                >
+                  Tạo lời chúc gửi lại
+                </button>
+              </div>
+            </div>
+          )}
         </header>
 
         {/* 2. Majestic Golden Goat Mascot Ensemble (Rotating Ring, Drifting Clouds, Floating Goat & Flying Cranes — Both Red & Blue Themes) */}
@@ -1527,7 +1654,7 @@ export function Tet2027Client() {
             <div className={styles.mascotCloudsWrap} aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/festive/tet/v2/goat-2027-clouds.webp"
+                src="/festive/tet/v2/goat-2027-clouds.webp?v=2"
                 alt=""
                 draggable={false}
                 className={styles.mascotCloudsImg}
@@ -1806,6 +1933,19 @@ export function Tet2027Client() {
         }}
         onCelebrate={triggerFireworks}
         onGrandCelebrate={triggerGrandFireworks}
+      />
+
+      {/* Interactive Personalized Tết Greeting Link Modal */}
+      <Tet2027GreetingModal
+        open={greetingModalOpen}
+        theme={theme}
+        activeGreeting={personalizedGreeting}
+        onClose={() => {
+          setControlsHidden(false);
+          setGreetingModalOpen(false);
+        }}
+        onApplyGreeting={handleApplyPersonalizedGreeting}
+        onCelebrate={triggerFireworks}
       />
     </div>
   );

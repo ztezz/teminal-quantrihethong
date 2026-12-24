@@ -5196,3 +5196,398 @@
     justify-content: center;
   }
 }
+
+/* ============================================================================
+   Personalized Tết Greeting Banner (under Hero Title) & Link Generator Modal
+   ============================================================================ */
+
+.personalGreetingBanner {
+  margin-top: clamp(6px, 1vh, 12px);
+  width: min(92vw, 620px);
+  padding: clamp(9px, 1.2vh, 13px) clamp(14px, 2.2vw, 22px);
+  border-radius: 16px;
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(254, 249, 195, 0.28);
+  animation: personalGreetingEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.personalGreetingBannerRed {
+  background: linear-gradient(
+    180deg,
+    rgba(122, 12, 18, 0.78) 0%,
+    rgba(74, 7, 11, 0.86) 100%
+  );
+}
+
+.personalGreetingBannerBlue {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 33, 68, 0.78) 0%,
+    rgba(9, 19, 42, 0.86) 100%
+  );
+}
+
+@keyframes personalGreetingEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.personalGreetingTop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.personalGreetingSpark {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: #fde047;
+  filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.65));
+}
+
+.personalGreetingHeadline {
+  margin: 0;
+  font-size: clamp(0.92rem, 1.45vw, 1.12rem);
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  color: #fef3c7;
+  line-height: 1.3;
+}
+
+.personalGreetingName {
+  color: #fde047;
+  font-weight: 800;
+  text-shadow: 0 2px 10px rgba(234, 179, 8, 0.4);
+}
+
+.personalGreetingMessage {
+  margin: 0;
+  font-size: clamp(0.82rem, 1.15vw, 0.94rem);
+  line-height: 1.48;
+  color: rgba(255, 249, 232, 0.94);
+  max-width: 56ch;
+}
+
+.personalGreetingMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  margin-top: 2px;
+}
+
+.personalGreetingFrom {
+  font-size: 0.78rem;
+  font-style: italic;
+  font-weight: 600;
+  color: #fcd34d;
+}
+
+.personalGreetingReplyBtn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.36);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fef08a;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.personalGreetingReplyBtn:hover {
+  background: rgba(251, 191, 36, 0.26);
+  border-color: rgba(253, 224, 71, 0.7);
+}
+
+/* Modal Styles */
+.greetingDialog {
+  max-width: 560px;
+}
+
+.greetingForm {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.greetingField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.greetingLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.greetingLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fde68a;
+  letter-spacing: 0.01em;
+}
+
+.greetingRequired {
+  color: #fb7185;
+}
+
+.greetingCounter {
+  font-size: 0.72rem;
+  color: rgba(254, 243, 199, 0.62);
+  font-variant-numeric: tabular-nums;
+}
+
+.greetingInput,
+.greetingTextarea {
+  width: 100%;
+  border-radius: 11px;
+  border: 1px solid rgba(253, 224, 71, 0.3);
+  background: rgba(0, 0, 0, 0.3);
+  color: #fffbeb;
+  font-size: 0.86rem;
+  padding: 9px 12px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.greetingTextarea {
+  resize: vertical;
+  min-height: 76px;
+  line-height: 1.48;
+}
+
+.greetingInput::placeholder,
+.greetingTextarea::placeholder {
+  color: rgba(254, 243, 199, 0.45);
+}
+
+.greetingInput:focus,
+.greetingTextarea:focus {
+  border-color: rgba(253, 224, 71, 0.78);
+  background: rgba(0, 0, 0, 0.42);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.16);
+}
+
+.greetingQuickRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.greetingQuickChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.25);
+  background: rgba(251, 191, 36, 0.1);
+  color: #fef3c7;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.greetingQuickChip:hover {
+  background: rgba(251, 191, 36, 0.22);
+  border-color: rgba(253, 224, 71, 0.58);
+  transform: translateY(-1px);
+}
+
+.greetingTwoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.greetingThemeToggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.greetingThemeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(253, 224, 71, 0.26);
+  background: rgba(0, 0, 0, 0.24);
+  color: rgba(254, 243, 199, 0.8);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.greetingThemeBtn:hover {
+  border-color: rgba(253, 224, 71, 0.55);
+  color: #fef9c3;
+}
+
+.greetingThemeBtnActive {
+  border-color: rgba(253, 224, 71, 0.85);
+  background: rgba(251, 191, 36, 0.2);
+  color: #fef08a;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+}
+
+.greetingPreviewBox {
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(251, 191, 36, 0.12) 0%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+  border: 1px dashed rgba(253, 224, 71, 0.42);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.greetingPreviewTag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(253, 224, 71, 0.72);
+}
+
+.greetingPreviewHeadline {
+  margin: 2px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fef3c7;
+}
+
+.greetingPreviewName {
+  color: #fde047;
+  font-weight: 800;
+}
+
+.greetingPreviewMsg {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: rgba(255, 249, 232, 0.92);
+}
+
+.greetingPreviewFrom {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  font-style: italic;
+  color: #fcd34d;
+}
+
+.greetingLinkBox {
+  border-radius: 13px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(253, 224, 71, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.greetingLinkHeader {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.greetingLinkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.greetingLinkInput {
+  flex: 1;
+  min-width: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(253, 224, 71, 0.22);
+  background: rgba(0, 0, 0, 0.34);
+  color: #fef9c3;
+  font-size: 0.78rem;
+  padding: 9px 10px;
+  outline: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.greetingFooterActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.greetingClearBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 113, 133, 0.36);
+  background: rgba(136, 19, 55, 0.26);
+  color: #fecdd3;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.greetingClearBtn:hover {
+  background: rgba(159, 18, 57, 0.42);
+  border-color: rgba(251, 113, 133, 0.65);
+}
+
+@media (max-width: 560px) {
+  .greetingTwoCol {
+    grid-template-columns: 1fr;
+  }
+
+  .greetingLinkRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
