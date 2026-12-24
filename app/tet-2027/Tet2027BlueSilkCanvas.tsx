@@ -68,7 +68,7 @@ interface RibbonSpine {
   weight: Float32Array;
 }
 
-type ParticleKind = "dust" | "streak" | "glint";
+type ParticleKind = "fine" | "medium" | "shed" | "spark";
 
 interface SilkStreamParticle {
   branch: "left" | "right";
@@ -77,20 +77,22 @@ interface SilkStreamParticle {
   u: number;
   /** Travel speed along the ribbon (units/sec) */
   speedU: number;
-  /** Lateral offset across the ribbon width (-1..1) */
-  lateral: number;
-  /** Gentle lateral drift frequency */
+  /** Braided flow lane index (0..3) so grains stream in cohesive sand currents */
+  lane: number;
+  /** Fine lateral jitter inside the lane */
+  laneJitter: number;
+  /** Gentle lateral ripple frequency */
   swayFreq: number;
   /** Initial phase offset */
   phase: number;
-  /** Base radius in CSS pixels */
+  /** Base grain radius in CSS pixels */
   size: number;
-  /** Trail length in normalized ribbon progress (used for "streak") */
-  trailLen: number;
-  /** Twinkle speed (rad/sec) */
+  /** Outward/downward drift amount for shedding sand grains */
+  shedDrift: number;
+  /** Specular glint twinkle speed (rad/sec) */
   twinkleSpeed: number;
-  /** Warm gold vs champagne-ivory hue variant (0..1) */
-  hueMix: number;
+  /** Palette tone index (0..4: amber -> pure gold -> honey -> champagne -> ivory) */
+  toneIndex: number;
 }
 
 const LEFT_SILK_SRC = "/festive/tet/v2/blue-silk-left.webp";
@@ -284,72 +286,127 @@ function sampleSpine(spine: RibbonSpine, t: number): [number, number, number] {
   return [c, s, w];
 }
 
+const SAND_TONES: ReadonlyArray<[number, number, number]> = [
+  [217, 138, 28], // Deep antique amber gold
+  [245, 178, 42], // Warm metallic gold
+  [252, 211, 77], // Bright honey gold
+  [254, 236, 158], // Champagne gold
+  [255, 251, 232], // Moonlit ivory-gold
+];
+
+function createGlowSprite(inner: string, mid: string, outer: string, size = 32): HTMLCanvasElement | null {
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const gctx = c.getContext("2d");
+  if (!gctx) return null;
+  const half = size / 2;
+  const grad = gctx.createRadialGradient(half, half, 0, half, half, half);
+  grad.addColorStop(0, inner);
+  grad.addColorStop(0.38, mid);
+  grad.addColorStop(1, outer);
+  gctx.fillStyle = grad;
+  gctx.fillRect(0, 0, size, size);
+  return c;
+}
+
 function createStreamParticles(): SilkStreamParticle[] {
   const particles: SilkStreamParticle[] = [];
   const branches: Array<"left" | "right"> = ["left", "right"];
-  let seed = 1;
+  let seed = 17;
 
   for (const branch of branches) {
-    // 1. Fine shimmering stardust stream (68 particles per ribbon)
-    for (let i = 0; i < 68; i++) {
+    // 1. Dense fine golden sand grains pouring along 4 braided laminar currents (215 per ribbon)
+    for (let i = 0; i < 215; i++) {
       const f1 = hash01(seed++);
       const f2 = hash01(seed++);
       const f3 = hash01(seed++);
       const f4 = hash01(seed++);
+      const lane = i % 4;
+      // Inner lanes (1, 2) flow slightly faster like a real laminar sand stream
+      const isCoreLane = lane === 1 || lane === 2;
+      const gaussianJitter = ((f2 + f3) - 1) * (isCoreLane ? 0.34 : 0.48);
       particles.push({
         branch,
-        kind: "dust",
+        kind: "fine",
         u: f1,
-        speedU: 0.045 + f2 * 0.075,
-        lateral: (f3 - 0.5) * 1.85,
-        swayFreq: 1.1 + f4 * 1.8,
+        speedU: (isCoreLane ? 0.082 : 0.056) + f4 * 0.044,
+        lane,
+        laneJitter: gaussianJitter,
+        swayFreq: 1.4 + f3 * 1.5,
         phase: f2 * Math.PI * 2,
-        size: 0.9 + f3 * 1.9,
-        trailLen: 0,
-        twinkleSpeed: 2.4 + f4 * 3.8,
-        hueMix: f1,
+        size: 0.68 + f4 * 0.85,
+        shedDrift: 0,
+        twinkleSpeed: 3.0 + f3 * 4.5,
+        toneIndex: Math.min(4, Math.floor(f1 * 5)),
       });
     }
 
-    // 2. Flowing luminous golden comet-streaks (22 streaks per ribbon)
-    for (let i = 0; i < 22; i++) {
+    // 2. Medium luminous sand grains with silky micro-trails (56 per ribbon)
+    for (let i = 0; i < 56; i++) {
       const f1 = hash01(seed++);
       const f2 = hash01(seed++);
       const f3 = hash01(seed++);
       const f4 = hash01(seed++);
+      const lane = i % 4;
       particles.push({
         branch,
-        kind: "streak",
+        kind: "medium",
         u: f1,
-        speedU: 0.11 + f2 * 0.11,
-        lateral: (f3 - 0.5) * 1.45,
-        swayFreq: 0.9 + f4 * 1.1,
+        speedU: 0.095 + f2 * 0.055,
+        lane,
+        laneJitter: ((f3 + f4) - 1) * 0.38,
+        swayFreq: 1.1 + f4 * 1.2,
         phase: f3 * Math.PI * 2,
-        size: 1.2 + f2 * 1.4,
-        trailLen: 0.042 + f4 * 0.048,
-        twinkleSpeed: 1.8 + f1 * 2.2,
-        hueMix: f2,
+        size: 1.15 + f2 * 0.9,
+        shedDrift: 0,
+        twinkleSpeed: 2.6 + f1 * 3.2,
+        toneIndex: 2 + Math.min(2, Math.floor(f4 * 3)),
       });
     }
 
-    // 3. Crisp 4-point celestial star glints riding the silk crests (12 glints per ribbon)
-    for (let i = 0; i < 12; i++) {
+    // 3. Delicate cascading sand grains peeling gently off the silk rim (34 per ribbon)
+    for (let i = 0; i < 34; i++) {
       const f1 = hash01(seed++);
       const f2 = hash01(seed++);
       const f3 = hash01(seed++);
       const f4 = hash01(seed++);
       particles.push({
         branch,
-        kind: "glint",
+        kind: "shed",
         u: f1,
-        speedU: 0.032 + f2 * 0.042,
-        lateral: (f3 - 0.5) * 1.35,
-        swayFreq: 0.8 + f4 * 0.9,
+        speedU: 0.048 + f2 * 0.036,
+        lane: i % 2 === 0 ? 0 : 3,
+        laneJitter: (f3 - 0.5) * 0.45,
+        swayFreq: 0.9 + f4 * 1.0,
         phase: f4 * Math.PI * 2,
-        size: 2.2 + f2 * 2.4,
-        trailLen: 0,
-        twinkleSpeed: 2.6 + f3 * 2.4,
-        hueMix: f3,
+        size: 0.72 + f3 * 0.85,
+        shedDrift: 12 + f2 * 26,
+        twinkleSpeed: 2.2 + f1 * 2.8,
+        toneIndex: 1 + Math.min(3, Math.floor(f2 * 4)),
+      });
+    }
+
+    // 4. Pinpoint moonlit specular sand glints catching the light (18 per ribbon)
+    for (let i = 0; i < 18; i++) {
+      const f1 = hash01(seed++);
+      const f2 = hash01(seed++);
+      const f3 = hash01(seed++);
+      const f4 = hash01(seed++);
+      particles.push({
+        branch,
+        kind: "spark",
+        u: f1,
+        speedU: 0.068 + f2 * 0.042,
+        lane: i % 4,
+        laneJitter: (f3 - 0.5) * 0.42,
+        swayFreq: 1.0 + f4 * 0.9,
+        phase: f4 * Math.PI * 2,
+        size: 1.5 + f2 * 1.4,
+        shedDrift: 0,
+        twinkleSpeed: 3.4 + f3 * 3.0,
+        toneIndex: 4,
       });
     }
   }
@@ -622,13 +679,28 @@ export function Tet2027BlueSilkCanvas({
       ctx.restore();
     };
 
+    const goldGlowSprite = createGlowSprite(
+      "rgba(255, 251, 232, 0.95)",
+      "rgba(252, 211, 77, 0.46)",
+      "rgba(245, 158, 11, 0)",
+      28,
+    );
+    const ivoryGlowSprite = createGlowSprite(
+      "rgba(255, 255, 248, 0.98)",
+      "rgba(254, 240, 178, 0.42)",
+      "rgba(186, 230, 253, 0)",
+      28,
+    );
+
     const drawParticleStream = (t: number, dt: number, hasLeft: boolean, hasRight: boolean) => {
       const particles = particlesRef.current;
       if (!particles) return;
 
       ctx.save();
-      ctx.globalCompositeOperation = "screen";
+      ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
+
+      const laneCenters = [-0.62, -0.2, 0.22, 0.64];
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -639,99 +711,108 @@ export function Tet2027BlueSilkCanvas({
           p.u = (p.u + p.speedU * dt) % 1;
         }
 
-        const lateralNow =
-          p.lateral + Math.sin(t * p.swayFreq + p.phase) * 0.22;
+        // Braided laminar sand current: lanes weave gently along u & time
+        const braidWave =
+          Math.sin(p.u * 9.5 - t * 1.45 + p.lane * 1.55) * 0.22 +
+          Math.sin(p.u * 16.0 - t * 2.1 + p.phase) * 0.08;
+        const lateralNow = laneCenters[p.lane] + braidWave + p.laneJitter;
 
         const evalPt = p.branch === "left" ? evaluateLeftPoint : evaluateRightPoint;
-        const [x, y, spineW] = evalPt(p.u, lateralNow, t);
+        const [baseX, baseY, spineW] = evalPt(p.u, lateralNow, t);
 
-        const edgeFade = Math.sin(p.u * Math.PI);
-        const twinkle =
-          0.32 + 0.68 * (0.5 + 0.5 * Math.sin(t * p.twinkleSpeed + p.phase));
-        const baseAlpha = edgeFade * spineW * twinkle;
-        if (baseAlpha <= 0.04) continue;
+        let x = baseX;
+        let y = baseY;
+        let shedFade = 1;
+        if (p.kind === "shed") {
+          // Gradually peel off the lower/outer edge like pouring golden sand
+          const peel = Math.pow(Math.sin(p.u * Math.PI), 1.35);
+          const driftCycle = 0.5 + 0.5 * Math.sin(p.u * 12.0 - t * 1.8 + p.phase);
+          const driftAmt = p.shedDrift * peel * driftCycle;
+          if (p.branch === "left") {
+            x += (p.lane === 0 ? -0.45 : 0.7) * driftAmt;
+            y += 0.92 * driftAmt;
+          } else {
+            x += 0.35 * driftAmt;
+            y += (p.lane === 0 ? -0.35 : 1.0) * driftAmt;
+          }
+          shedFade = 1 - driftCycle * 0.68;
+        }
 
-        if (p.kind === "streak") {
-          // Luminous comet-streak gliding along the silk contour
-          const tailU = Math.max(0.005, p.u - p.trailLen);
-          const midU = (p.u + tailU) * 0.5;
-          const [mx, my] = evalPt(midU, lateralNow, t);
-          const [tx, ty] = evalPt(tailU, lateralNow, t);
+        const edgeFade = Math.pow(Math.sin(p.u * Math.PI), 0.72);
+        // Travelling wave of luminous sand density surging smoothly along the ribbon
+        const sandSurge =
+          0.62 + 0.38 * Math.sin(p.u * 11.5 - t * 2.4 + p.lane * 0.9);
+        const microShimmer =
+          0.55 + 0.45 * Math.sin(t * p.twinkleSpeed + p.phase);
+        const alpha = Math.min(0.95, edgeFade * spineW * sandSurge * microShimmer * shedFade);
+        if (alpha <= 0.04) continue;
 
-          const streakAlpha = Math.min(0.92, baseAlpha * 0.92);
-          const grad = ctx.createLinearGradient(tx, ty, x, y);
-          grad.addColorStop(0, "rgba(251, 191, 36, 0)");
-          grad.addColorStop(
-            0.55,
-            `rgba(253, 224, 128, ${(streakAlpha * 0.55).toFixed(3)})`,
-          );
-          grad.addColorStop(
-            1,
-            `rgba(255, 252, 232, ${streakAlpha.toFixed(3)})`,
-          );
+        const [cr, cg, cb] = SAND_TONES[p.toneIndex];
 
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = p.size;
+        if (p.kind === "fine" || p.kind === "shed") {
+          // Crisp tiny golden sand grain (sharp core + optional delicate bloom on bright grains)
+          ctx.globalAlpha = alpha * (p.kind === "shed" ? 0.78 : 0.92);
+          ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+          const d = p.size * 1.85;
+          if (d <= 2.1) {
+            ctx.fillRect(x - d * 0.5, y - d * 0.5, d, d);
+          } else {
+            ctx.beginPath();
+            ctx.arc(x, y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (p.toneIndex >= 3 && goldGlowSprite && alpha > 0.42) {
+            const gr = p.size * 4.2;
+            ctx.globalAlpha = alpha * 0.34;
+            ctx.drawImage(goldGlowSprite, x - gr, y - gr, gr * 2, gr * 2);
+          }
+        } else if (p.kind === "medium") {
+          // Silky elongated golden sand grain with short tangent motion trail
+          const prevU = Math.max(0.002, p.u - 0.014);
+          const [px, py] = evalPt(prevU, lateralNow, t);
+
+          ctx.globalAlpha = alpha * 0.56;
+          ctx.strokeStyle = `rgb(${cr},${cg},${cb})`;
+          ctx.lineWidth = p.size * 0.95;
           ctx.beginPath();
-          ctx.moveTo(tx, ty);
-          ctx.quadraticCurveTo(mx, my, x, y);
+          ctx.moveTo(px, py);
+          ctx.lineTo(x, y);
           ctx.stroke();
 
-          // Bright glowing head dot
-          const headR = p.size * 2.4;
-          const hg = ctx.createRadialGradient(x, y, 0, x, y, headR);
-          hg.addColorStop(0, `rgba(255, 253, 240, ${streakAlpha.toFixed(3)})`);
-          hg.addColorStop(0.45, `rgba(252, 211, 77, ${(streakAlpha * 0.48).toFixed(3)})`);
-          hg.addColorStop(1, "rgba(252, 211, 77, 0)");
-          ctx.fillStyle = hg;
+          // Crisp bright grain head
+          ctx.globalAlpha = Math.min(1, alpha * 0.98);
+          ctx.fillStyle = "rgb(255,252,235)";
           ctx.beginPath();
-          ctx.arc(x, y, headR, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (p.kind === "glint") {
-          // Crisp 4-point celestial star glint on the silk crest
-          const flare = Math.pow(0.5 + 0.5 * Math.sin(t * p.twinkleSpeed + p.phase), 2.2);
-          const alpha = Math.min(0.95, edgeFade * spineW * (0.28 + 0.72 * flare));
-          if (alpha <= 0.06) continue;
-
-          const arm = p.size * (1.8 + flare * 2.4);
-          const glowR = arm * 1.15;
-          const g = ctx.createRadialGradient(x, y, 0, x, y, glowR);
-          g.addColorStop(0, `rgba(255, 253, 240, ${(alpha * 0.95).toFixed(3)})`);
-          g.addColorStop(0.35, `rgba(254, 226, 132, ${(alpha * 0.45).toFixed(3)})`);
-          g.addColorStop(1, "rgba(251, 191, 36, 0)");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(x, y, glowR, 0, Math.PI * 2);
+          ctx.arc(x, y, p.size * 0.82, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = `rgba(255, 252, 235, ${(alpha * 0.92).toFixed(3)})`;
-          ctx.lineWidth = 0.95;
+          const sprite = p.toneIndex === 4 ? ivoryGlowSprite : goldGlowSprite;
+          if (sprite) {
+            const gr = p.size * 3.6;
+            ctx.globalAlpha = alpha * 0.45;
+            ctx.drawImage(sprite, x - gr, y - gr, gr * 2, gr * 2);
+          }
+        } else {
+          // Pinpoint diamond glint as a golden sand grain catches the moonlight
+          const flare = Math.pow(0.5 + 0.5 * Math.sin(t * p.twinkleSpeed + p.phase), 3.0);
+          const sparkAlpha = Math.min(0.98, edgeFade * spineW * (0.18 + 0.82 * flare));
+          if (sparkAlpha <= 0.08) continue;
+
+          const arm = p.size * (1.35 + flare * 2.1);
+          if (ivoryGlowSprite) {
+            const gr = arm * 1.4;
+            ctx.globalAlpha = sparkAlpha * 0.58;
+            ctx.drawImage(ivoryGlowSprite, x - gr, y - gr, gr * 2, gr * 2);
+          }
+          ctx.globalAlpha = sparkAlpha * 0.95;
+          ctx.strokeStyle = "rgb(255,253,242)";
+          ctx.lineWidth = 0.85;
           ctx.beginPath();
           ctx.moveTo(x - arm, y);
           ctx.lineTo(x + arm, y);
           ctx.moveTo(x, y - arm);
           ctx.lineTo(x, y + arm);
           ctx.stroke();
-        } else {
-          // Fine shimmering gold stardust mote
-          const alpha = Math.min(0.9, baseAlpha * 0.88);
-          const rGlow = p.size * 3.1;
-          const g = ctx.createRadialGradient(x, y, 0, x, y, rGlow);
-          if (p.hueMix > 0.38) {
-            g.addColorStop(0, `rgba(255, 251, 232, ${alpha.toFixed(3)})`);
-            g.addColorStop(0.42, `rgba(252, 211, 77, ${(alpha * 0.5).toFixed(3)})`);
-            g.addColorStop(1, "rgba(245, 158, 11, 0)");
-          } else {
-            // Subtle moonlit champagne-ivory highlight matching the midnight sapphire theme
-            g.addColorStop(0, `rgba(255, 255, 248, ${alpha.toFixed(3)})`);
-            g.addColorStop(0.42, `rgba(254, 240, 178, ${(alpha * 0.46).toFixed(3)})`);
-            g.addColorStop(1, "rgba(186, 230, 253, 0)");
-          }
-
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(x, y, rGlow, 0, Math.PI * 2);
-          ctx.fill();
         }
       }
 
