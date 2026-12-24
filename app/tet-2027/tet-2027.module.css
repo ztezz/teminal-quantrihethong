@@ -2532,6 +2532,31 @@
   color: #1f0507;
 }
 
+.utilGoldPillActive {
+  border-color: rgba(254, 240, 138, 0.95);
+  background: linear-gradient(135deg, #ef4444, #f59e0b 52%, #fef08a);
+  color: #29070a;
+  box-shadow:
+    0 0 18px rgba(251, 191, 36, 0.72),
+    0 0 34px rgba(244, 63, 94, 0.48);
+  animation: fireworkPillPulse 0.85s ease-in-out infinite alternate;
+}
+
+@keyframes fireworkPillPulse {
+  from {
+    transform: scale(1);
+    box-shadow:
+      0 0 14px rgba(251, 191, 36, 0.65),
+      0 0 26px rgba(244, 63, 94, 0.42);
+  }
+  to {
+    transform: scale(1.045);
+    box-shadow:
+      0 0 22px rgba(254, 240, 138, 0.92),
+      0 0 40px rgba(244, 63, 94, 0.68);
+  }
+}
+
 .themeSwitcher {
   display: inline-flex;
   align-items: center;

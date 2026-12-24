@@ -107,3 +107,94 @@ export function playNewYearChime(volume: number): void {
   scheduleBellNote(ctx, 1046.5, now + 0.14, 0.52, peak); // C6
   scheduleBellNote(ctx, 1318.5, now + 0.22, 0.68, peak * 0.92); // E6
 }
+
+let cachedNoiseBuffer: AudioBuffer | null = null;
+
+function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+  if (cachedNoiseBuffer && cachedNoiseBuffer.sampleRate === ctx.sampleRate) {
+    return cachedNoiseBuffer;
+  }
+  const length = Math.floor(ctx.sampleRate * 1.2);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  cachedNoiseBuffer = buffer;
+  return buffer;
+}
+
+function scheduleFireworkBoom(
+  ctx: AudioContext,
+  startTime: number,
+  gainPeak: number,
+  isFinale = false,
+): void {
+  // Low-frequency thump
+  const sub = ctx.createOscillator();
+  sub.type = "sine";
+  sub.frequency.setValueAtTime(isFinale ? 115 : 135, startTime);
+  sub.frequency.exponentialRampToValueAtTime(34, startTime + (isFinale ? 0.45 : 0.28));
+
+  const subEnv = ctx.createGain();
+  subEnv.gain.setValueAtTime(0.0001, startTime);
+  subEnv.gain.linearRampToValueAtTime(gainPeak * (isFinale ? 1.1 : 0.85), startTime + 0.012);
+  subEnv.gain.exponentialRampToValueAtTime(0.0005, startTime + (isFinale ? 0.5 : 0.32));
+
+  sub.connect(subEnv);
+  subEnv.connect(ctx.destination);
+  sub.start(startTime);
+  sub.stop(startTime + (isFinale ? 0.54 : 0.36));
+
+  // Filtered noise burst for explosion + crackle tail
+  const noise = ctx.createBufferSource();
+  noise.buffer = getNoiseBuffer(ctx);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(isFinale ? 900 : 1200, startTime);
+  filter.frequency.exponentialRampToValueAtTime(320, startTime + (isFinale ? 0.85 : 0.55));
+  filter.Q.setValueAtTime(0.85, startTime);
+
+  const noiseEnv = ctx.createGain();
+  noiseEnv.gain.setValueAtTime(0.0001, startTime);
+  noiseEnv.gain.linearRampToValueAtTime(gainPeak * (isFinale ? 0.95 : 0.72), startTime + 0.015);
+  noiseEnv.gain.exponentialRampToValueAtTime(0.0004, startTime + (isFinale ? 0.95 : 0.62));
+
+  noise.connect(filter);
+  filter.connect(noiseEnv);
+  noiseEnv.connect(ctx.destination);
+  noise.start(startTime);
+  noise.stop(startTime + (isFinale ? 1.0 : 0.66));
+}
+
+/**
+ * Multi-wave celebratory fireworks SFX sequence (chime + rhythmic sky booms)
+ * for the grand full-page Tet fireworks spectacle.
+ */
+export function playGrandFireworksSfx(volume: number): void {
+  const level = Math.min(1, Math.max(0, volume));
+  if (level <= 0.01) return;
+  const ctx = getSfxContext();
+  if (!ctx) return;
+
+  playNewYearChime(level);
+
+  const now = ctx.currentTime + 0.04;
+  const peak = Math.min(0.22, 0.05 + level * 0.16);
+
+  // Opening fan burst
+  scheduleFireworkBoom(ctx, now, peak * 0.9, false);
+  scheduleFireworkBoom(ctx, now + 0.16, peak * 0.75, false);
+
+  // Mid-show rolling salvos
+  const offsets = [0.95, 1.45, 2.05, 2.65, 3.3, 3.9, 4.55, 5.15];
+  for (let i = 0; i < offsets.length; i += 1) {
+    scheduleFireworkBoom(ctx, now + offsets[i], peak * (0.65 + (i % 3) * 0.12), false);
+  }
+
+  // Grand finale triple-boom
+  scheduleFireworkBoom(ctx, now + 5.95, peak * 0.95, true);
+  scheduleFireworkBoom(ctx, now + 6.3, peak * 1.0, true);
+  scheduleFireworkBoom(ctx, now + 6.75, peak * 1.12, true);
+}

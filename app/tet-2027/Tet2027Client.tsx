@@ -28,7 +28,7 @@ import {
   subscribeFestiveMusicConfig,
 } from "@/lib/client/festive-music-client";
 import type { FestiveTrackId } from "@/lib/client/festive-preferences";
-import { playNewYearChime } from "@/lib/client/festive-sfx";
+import { playGrandFireworksSfx, playNewYearChime } from "@/lib/client/festive-sfx";
 import {
   buildYouTubeEmbedUrl,
   getPlayableFestiveAlbums,
@@ -253,6 +253,8 @@ export function Tet2027Client() {
   const [autoplayPending, setAutoplayPending] = useState(false);
   const [xinXamOpen, setXinXamOpen] = useState(false);
   const [controlsHidden, setControlsHidden] = useState(false);
+  const [grandFireworksActive, setGrandFireworksActive] = useState(false);
+  const grandFireworksTimerRef = useRef<number | null>(null);
   const menusHidden = controlsHidden && !xinXamOpen;
 
   useEffect(() => {
@@ -269,6 +271,9 @@ export function Tet2027Client() {
     return () => {
       if (mascotBlessingTimerRef.current !== null) {
         window.clearTimeout(mascotBlessingTimerRef.current);
+      }
+      if (grandFireworksTimerRef.current !== null) {
+        window.clearTimeout(grandFireworksTimerRef.current);
       }
     };
   }, []);
@@ -501,6 +506,34 @@ export function Tet2027Client() {
     [effectiveVolume],
   );
 
+  const triggerGrandFireworks = useCallback(() => {
+    if (typeof window === "undefined") return;
+    const fire = () => {
+      window.dispatchEvent(
+        new CustomEvent(TET_CELEBRATE_EVENT, {
+          detail: { mode: "grand", rockets: 34 },
+        }),
+      );
+    };
+    if (!effectsEnabled) {
+      setEffectsEnabled(true);
+      window.setTimeout(fire, 45);
+    } else {
+      fire();
+    }
+    if (effectiveVolume > 0.01) {
+      playGrandFireworksSfx(effectiveVolume);
+    }
+    setGrandFireworksActive(true);
+    if (grandFireworksTimerRef.current !== null) {
+      window.clearTimeout(grandFireworksTimerRef.current);
+    }
+    grandFireworksTimerRef.current = window.setTimeout(() => {
+      setGrandFireworksActive(false);
+      grandFireworksTimerRef.current = null;
+    }, 8200);
+  }, [effectsEnabled, effectiveVolume]);
+
   // Live Vietnam date & time clock
   useEffect(() => {
     const syncClock = () => setNowDate(new Date());
@@ -525,10 +558,12 @@ export function Tet2027Client() {
         if (celebratedTargetRef.current !== preset.targetMs) {
           celebratedTargetRef.current = preset.targetMs;
           window.dispatchEvent(
-            new CustomEvent(TET_CELEBRATE_EVENT, { detail: { rockets: 6 } }),
+            new CustomEvent(TET_CELEBRATE_EVENT, {
+              detail: { mode: "grand", rockets: 34 },
+            }),
           );
           if (effectiveVolumeRef.current > 0.01) {
-            playNewYearChime(effectiveVolumeRef.current);
+            playGrandFireworksSfx(effectiveVolumeRef.current);
           }
         }
       }
@@ -1399,13 +1434,21 @@ export function Tet2027Client() {
 
           <button
             type="button"
-            onClick={() => triggerFireworks(6)}
-            className={`${styles.utilPill} ${styles.utilGoldPill}`}
-            aria-label="Bắn pháo hoa chào Xuân"
-            title="Bắn pháo hoa chào Xuân"
+            onClick={triggerGrandFireworks}
+            className={`${styles.utilPill} ${styles.utilGoldPill} ${
+              grandFireworksActive ? styles.utilGoldPillActive : ""
+            }`}
+            aria-label="Bắn đại tiệc pháo hoa rợp toàn trang"
+            title={
+              grandFireworksActive
+                ? "Đang bắn pháo hoa rợp trang — bấm thêm để nối màn"
+                : "Bắn đại tiệc pháo hoa rợp toàn trang"
+            }
           >
             <PartyPopper className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className={styles.hideOnMobile}>Pháo hoa</span>
+            <span className={styles.hideOnMobile}>
+              {grandFireworksActive ? "Đang bắn..." : "Pháo hoa"}
+            </span>
           </button>
         </div>
       </nav>
