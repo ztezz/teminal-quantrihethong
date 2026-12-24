@@ -385,6 +385,124 @@
   }
 }
 
+/* Hanging Lucky Red Envelopes (Bao Lì Xì) tied onto Hoa Đào & Hoa Mai Branches */
+.redV2EnvelopeSlot,
+.blueEnvelopeSlot {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: 50% 0%;
+  padding-top: 12px;
+  will-change: transform;
+}
+
+.blueEnvelopeSlot {
+  z-index: 2;
+}
+
+.redV2EnvelopeSlot::before,
+.blueEnvelopeSlot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1.5px;
+  height: 15px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    rgba(253, 224, 71, 0.92) 0%,
+    rgba(217, 119, 6, 0.85) 100%
+  );
+  box-shadow: 0 0 4px rgba(253, 224, 71, 0.45);
+}
+
+.branchEnvelopeImg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba(38, 4, 8, 0.52))
+    drop-shadow(0 0 6px rgba(253, 224, 71, 0.24));
+}
+
+/* Mẫu Đỏ: 3 envelopes on Hoa Đào (left) + 3 envelopes on Hoa Mai (right) */
+.redV2EnvLeftMid {
+  left: 15.2%;
+  top: 15.4%;
+  width: clamp(26px, 3vw, 50px);
+}
+
+.redV2EnvLeftTip {
+  left: 22.8%;
+  top: 13.6%;
+  width: clamp(23px, 2.6vw, 44px);
+}
+
+.redV2EnvLeftLow {
+  left: 12.1%;
+  top: 22.6%;
+  width: clamp(22px, 2.45vw, 41px);
+}
+
+.redV2EnvRightMid {
+  right: 14.8%;
+  top: 16.5%;
+  width: clamp(26px, 3vw, 50px);
+}
+
+.redV2EnvRightTip {
+  right: 22.4%;
+  top: 14%;
+  width: clamp(23px, 2.6vw, 44px);
+}
+
+.redV2EnvRightEdge {
+  right: 2.6%;
+  top: 23.8%;
+  width: clamp(24px, 2.7vw, 45px);
+}
+
+/* Mẫu Xanh: 2 envelopes on Hoa Đào (top-left) + 2 envelopes on Hoa Mai (right) */
+.blueDaoEnvInner {
+  left: 25%;
+  top: 31%;
+  width: 11.2%;
+}
+
+.blueDaoEnvTip {
+  left: 56%;
+  top: 33%;
+  width: 12.2%;
+}
+
+.blueMaiEnvTip {
+  right: 54%;
+  top: 43%;
+  width: 13.2%;
+}
+
+.blueMaiEnvEdge {
+  right: 13%;
+  top: 47%;
+  width: 11.8%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .redV2EnvelopeSlot,
+  .blueEnvelopeSlot {
+    animation: redV2LanternPendulum var(--sway-dur, 4.3s) ease-in-out
+      var(--sway-delay, 0s) infinite alternate;
+  }
+}
+
+@media (max-width: 640px) {
+  .redV2EnvLeftTip,
+  .redV2EnvRightTip {
+    display: none;
+  }
+}
+
 /* Separated Swaying Top Corner Blossom Branches (Hoa Đào Left, Hoa Mai Right) */
 .redV2Branch {
   position: absolute;

@@ -436,6 +436,80 @@ export function Tet2027SceneBackdrop({
           />
         </div>
 
+        {/* 7b. Swaying Lucky Red Envelopes (Bao Lì Xì) tied onto the Hoa Đào & Hoa Mai branches */}
+        <div
+          className={`${styles.redV2EnvelopeSlot} ${styles.redV2EnvLeftMid}`}
+          style={{ "--sway-deg": "5.4deg", "--sway-dur": "4.3s", "--sway-delay": "-0.9s" } as CSSProperties}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/hai-loc-envelope.webp"
+            alt=""
+            draggable={false}
+            className={styles.branchEnvelopeImg}
+          />
+        </div>
+        <div
+          className={`${styles.redV2EnvelopeSlot} ${styles.redV2EnvLeftTip}`}
+          style={{ "--sway-deg": "6.2deg", "--sway-dur": "3.9s", "--sway-delay": "-2.1s" } as CSSProperties}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/hai-loc-envelope.webp"
+            alt=""
+            draggable={false}
+            className={styles.branchEnvelopeImg}
+          />
+        </div>
+        <div
+          className={`${styles.redV2EnvelopeSlot} ${styles.redV2EnvLeftLow}`}
+          style={{ "--sway-deg": "4.8deg", "--sway-dur": "4.7s", "--sway-delay": "-1.4s" } as CSSProperties}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/hai-loc-envelope.webp"
+            alt=""
+            draggable={false}
+            className={styles.branchEnvelopeImg}
+          />
+        </div>
+        <div
+          className={`${styles.redV2EnvelopeSlot} ${styles.redV2EnvRightMid}`}
+          style={{ "--sway-deg": "5.6deg", "--sway-dur": "4.4s", "--sway-delay": "-0.5s" } as CSSProperties}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/hai-loc-envelope.webp"
+            alt=""
+            draggable={false}
+            className={styles.branchEnvelopeImg}
+          />
+        </div>
+        <div
+          className={`${styles.redV2EnvelopeSlot} ${styles.redV2EnvRightTip}`}
+          style={{ "--sway-deg": "6.4deg", "--sway-dur": "3.8s", "--sway-delay": "-2.6s" } as CSSProperties}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/hai-loc-envelope.webp"
+            alt=""
+            draggable={false}
+            className={styles.branchEnvelopeImg}
+          />
+        </div>
+        <div
+          className={`${styles.redV2EnvelopeSlot} ${styles.redV2EnvRightEdge}`}
+          style={{ "--sway-deg": "5.0deg", "--sway-dur": "4.6s", "--sway-delay": "-1.7s" } as CSSProperties}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/tet/v2/hai-loc-envelope.webp"
+            alt=""
+            draggable={false}
+            className={styles.branchEnvelopeImg}
+          />
+        </div>
+
         {/* 8. Separated swaying corner blossom branches (hoa đào left, hoa mai right) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -875,6 +949,32 @@ export function Tet2027SceneBackdrop({
             />
           </div>
 
+          {/* Hanging Lucky Red Envelopes on Blue-Theme Hoa Đào branch */}
+          <div
+            className={`${styles.blueEnvelopeSlot} ${styles.blueDaoEnvInner}`}
+            style={{ "--sway-deg": "5.5deg", "--sway-dur": "4.2s", "--sway-delay": "-1.1s" } as CSSProperties}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/tet/v2/hai-loc-envelope.webp"
+              alt=""
+              draggable={false}
+              className={styles.branchEnvelopeImg}
+            />
+          </div>
+          <div
+            className={`${styles.blueEnvelopeSlot} ${styles.blueDaoEnvTip}`}
+            style={{ "--sway-deg": "6.3deg", "--sway-dur": "3.8s", "--sway-delay": "-2.5s" } as CSSProperties}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/tet/v2/hai-loc-envelope.webp"
+              alt=""
+              draggable={false}
+              className={styles.branchEnvelopeImg}
+            />
+          </div>
+
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/festive/tet/v2/hoa-dao-branch.webp"
@@ -897,6 +997,32 @@ export function Tet2027SceneBackdrop({
               alt=""
               draggable={false}
               className={styles.lanternImg}
+            />
+          </div>
+
+          {/* Hanging Lucky Red Envelopes on Blue-Theme Hoa Mai branch */}
+          <div
+            className={`${styles.blueEnvelopeSlot} ${styles.blueMaiEnvTip}`}
+            style={{ "--sway-deg": "5.8deg", "--sway-dur": "4.1s", "--sway-delay": "-0.7s" } as CSSProperties}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/tet/v2/hai-loc-envelope.webp"
+              alt=""
+              draggable={false}
+              className={styles.branchEnvelopeImg}
+            />
+          </div>
+          <div
+            className={`${styles.blueEnvelopeSlot} ${styles.blueMaiEnvEdge}`}
+            style={{ "--sway-deg": "5.1deg", "--sway-dur": "4.6s", "--sway-delay": "-2.2s" } as CSSProperties}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/tet/v2/hai-loc-envelope.webp"
+              alt=""
+              draggable={false}
+              className={styles.branchEnvelopeImg}
             />
           </div>
 
