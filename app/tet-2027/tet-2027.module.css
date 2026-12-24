@@ -5827,3 +5827,274 @@
     align-items: stretch;
   }
 }
+
+/* ============================================================================
+   Daily Xin Xăm (Xăm Hôm Nay) Tabs, Energy Dashboard & 7-Day History
+   ============================================================================ */
+
+.xamModeTabs {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(253, 224, 71, 0.22);
+}
+
+.xamModeTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(254, 243, 199, 0.78);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.xamModeTab:hover:not(:disabled) {
+  color: #fef9c3;
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.xamModeTabActive {
+  background: linear-gradient(
+    135deg,
+    rgba(251, 191, 36, 0.3) 0%,
+    rgba(217, 119, 6, 0.36) 100%
+  );
+  border-color: rgba(253, 224, 71, 0.72);
+  color: #fef08a;
+  box-shadow: 0 4px 14px rgba(234, 179, 8, 0.2);
+}
+
+.xamModeBadge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(254, 240, 138, 0.2);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #fde047;
+}
+
+.xamDailyDateBar {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(253, 224, 71, 0.22);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xamDailyDateInfo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  color: #fef3c7;
+}
+
+.xamDailyLunar {
+  color: rgba(253, 224, 71, 0.84);
+  font-weight: 600;
+}
+
+.xamStreakBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(249, 115, 22, 0.32),
+    rgba(234, 179, 8, 0.3)
+  );
+  border: 1px solid rgba(253, 186, 116, 0.62);
+  color: #fed7aa;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.xamHistoryRow {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.xamHistoryLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(254, 243, 199, 0.65);
+  margin-right: 2px;
+}
+
+.xamHistoryChip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 71, 0.22);
+  background: rgba(0, 0, 0, 0.24);
+  color: rgba(254, 243, 199, 0.8);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.xamHistoryChip:hover {
+  border-color: rgba(253, 224, 71, 0.52);
+  color: #fef9c3;
+}
+
+.xamHistoryChipActive {
+  background: rgba(251, 191, 36, 0.24);
+  border-color: rgba(253, 224, 71, 0.82);
+  color: #fef08a;
+}
+
+.xamDailyOutlookCard {
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(251, 191, 36, 0.14) 0%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+  border: 1px solid rgba(253, 224, 71, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.xamDailyOutlookTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.xamDailyTag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: rgba(253, 224, 71, 0.82);
+}
+
+.xamDailyMood {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fef08a;
+}
+
+.xamDailyScoreBox {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+}
+
+.xamDailyScoreNum {
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #fde047;
+  font-variant-numeric: tabular-nums;
+}
+
+.xamDailyScoreMax {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: rgba(254, 243, 199, 0.68);
+}
+
+.xamDailyMetricsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.xamMetricRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.xamMetricHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: rgba(255, 247, 225, 0.86);
+}
+
+.xamMetricHead strong {
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+
+.xamMetricTrack {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.36);
+  overflow: hidden;
+}
+
+.xamMetricFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%);
+  box-shadow: 0 0 8px rgba(253, 224, 71, 0.45);
+}
+
+.xamDailyTipsList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(253, 224, 71, 0.18);
+}
+
+.xamDailyTipRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: rgba(255, 249, 232, 0.92);
+}
+
+.xamDailyTipRow strong {
+  color: #fde68a;
+}
+
+.xamTomorrowHint {
+  margin: -2px 0 0;
+  text-align: center;
+  font-size: 0.74rem;
+  color: rgba(254, 243, 199, 0.72);
+}
+
+@media (max-width: 520px) {
+  .xamDailyMetricsGrid {
+    grid-template-columns: 1fr;
+  }
+}
