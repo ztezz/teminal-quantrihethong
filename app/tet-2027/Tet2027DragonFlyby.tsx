@@ -19,7 +19,7 @@ interface DragonAppearance {
   topVh: number;
 }
 
-const DRAGON_ASSET_URL = "/festive/tet/v2/dragon-2027-animated.webp?v=2";
+const DRAGON_ASSET_URL = "/festive/tet/v2/dragon-2027-animated.webp?v=3";
 /** 160 frames * 62ms = 9,920ms + transparent tail frame + safety margin */
 const DRAGON_DURATION_MS = 10_150;
 /** Initial delay after page open so the dragon appears soon without cluttering initial load */
