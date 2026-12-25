@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { FireworkBurstSvg, SkyLanternSvg } from "./Tet2027Ornaments";
 import { Tet2027BlueSilkCanvas } from "./Tet2027BlueSilkCanvas";
+import { Tet2027DragonFlyby } from "./Tet2027DragonFlyby";
 import { Tet2027RedSilkCanvas } from "./Tet2027RedSilkCanvas";
 import styles from "./tet-2027.module.css";
 
@@ -1035,6 +1036,9 @@ export function Tet2027SceneBackdrop({
           />
         </div>
       </div>
+
+      {/* Occasional Golden Dragon soaring across the sky (both themes) */}
+      <Tet2027DragonFlyby theme={theme} animated={animated} />
     </div>
   );
 }
