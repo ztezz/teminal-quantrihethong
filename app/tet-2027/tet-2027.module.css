@@ -7127,13 +7127,15 @@
 }
 
 .dragonFlybyRed {
-  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.34))
-    drop-shadow(0 6px 22px rgba(127, 29, 29, 0.42));
+  filter: contrast(1.06) saturate(1.08)
+    drop-shadow(0 0 12px rgba(251, 191, 36, 0.3))
+    drop-shadow(0 4px 14px rgba(127, 29, 29, 0.36));
 }
 
 .dragonFlybyBlue {
-  filter: drop-shadow(0 0 22px rgba(253, 224, 71, 0.42))
-    drop-shadow(0 6px 24px rgba(5, 22, 51, 0.55));
+  filter: contrast(1.06) saturate(1.08)
+    drop-shadow(0 0 14px rgba(253, 224, 71, 0.36))
+    drop-shadow(0 4px 16px rgba(5, 22, 51, 0.45));
 }
 
 .dragonFlybyImg {
@@ -7148,11 +7150,11 @@
   0% {
     opacity: 0;
   }
-  6% {
-    opacity: 0.86;
+  5% {
+    opacity: 1;
   }
-  91% {
-    opacity: 0.86;
+  92% {
+    opacity: 1;
   }
   100% {
     opacity: 0;
