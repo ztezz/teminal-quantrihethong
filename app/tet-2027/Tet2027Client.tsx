@@ -59,6 +59,7 @@ import {
   MiniLanternSparkIcon,
   RedTitleFlankSvg,
 } from "./Tet2027Ornaments";
+import { Tet2027DragonFlyby } from "./Tet2027DragonFlyby";
 import {
   Tet2027SceneBackdrop,
   type Tet2027Theme,
@@ -1383,11 +1384,14 @@ export function Tet2027Client() {
       }`}
     >
       {/* Multi-layered animated dual-theme backdrop */}
-      <Tet2027SceneBackdrop
+      <Tet2027SceneBackdrop theme={theme} animated={effectsEnabled} />
+
+      {/* Occasional Golden Dragon foreground overlay (above stage, below modals/nav) */}
+      <Tet2027DragonFlyby
         theme={theme}
         animated={effectsEnabled}
-        dragonTriggerToken={dragonTriggerToken}
-        onDragonActiveChange={setDragonActive}
+        triggerToken={dragonTriggerToken}
+        onActiveChange={setDragonActive}
       />
 
       {/* Interactive falling spring blossoms, gold stardust & fireworks canvas */}
