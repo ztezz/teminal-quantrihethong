@@ -12,6 +12,8 @@ export type Tet2027Theme = "red" | "blue";
 interface Tet2027SceneBackdropProps {
   theme: Tet2027Theme;
   animated: boolean;
+  dragonTriggerToken?: number;
+  onDragonActiveChange?: (active: boolean) => void;
 }
 
 const RED_SKY_LANTERNS = [
@@ -309,6 +311,8 @@ const BLUE_LAC_BIRDS = [
 export function Tet2027SceneBackdrop({
   theme,
   animated,
+  dragonTriggerToken,
+  onDragonActiveChange,
 }: Tet2027SceneBackdropProps) {
   return (
     <div
@@ -1038,7 +1042,12 @@ export function Tet2027SceneBackdrop({
       </div>
 
       {/* Occasional Golden Dragon soaring across the sky (both themes) */}
-      <Tet2027DragonFlyby theme={theme} animated={animated} />
+      <Tet2027DragonFlyby
+        theme={theme}
+        animated={animated}
+        triggerToken={dragonTriggerToken}
+        onActiveChange={onDragonActiveChange}
+      />
     </div>
   );
 }

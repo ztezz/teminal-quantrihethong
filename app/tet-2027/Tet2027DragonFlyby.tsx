@@ -8,6 +8,8 @@ import styles from "./tet-2027.module.css";
 interface Tet2027DragonFlybyProps {
   theme: Tet2027Theme;
   animated: boolean;
+  triggerToken?: number;
+  onActiveChange?: (active: boolean) => void;
 }
 
 interface DragonAppearance {
@@ -30,39 +32,40 @@ function randomBetween(min: number, max: number): number {
   return Math.floor(min + Math.random() * (max - min + 1));
 }
 
-export function Tet2027DragonFlyby({ theme, animated }: Tet2027DragonFlybyProps) {
+export function Tet2027DragonFlyby({
+  theme,
+  animated,
+  triggerToken = 0,
+  onActiveChange,
+}: Tet2027DragonFlybyProps) {
   const [appearance, setAppearance] = useState<DragonAppearance | null>(null);
   const blobRef = useRef<Blob | null>(null);
   const activeUrlRef = useRef<string | null>(null);
   const appearanceCountRef = useRef(0);
+  const onActiveChangeRef = useRef(onActiveChange);
+  const manualTriggerRef = useRef<(() => void) | null>(null);
+  const lastTriggerTokenRef = useRef(triggerToken);
 
   useEffect(() => {
+    onActiveChangeRef.current = onActiveChange;
+  }, [onActiveChange]);
+
+  useEffect(() => {
+    onActiveChangeRef.current?.(Boolean(appearance));
+  }, [appearance]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let scheduleTimer: number | null = null;
+    let hideTimer: number | null = null;
+    let waitingForVisible = false;
+
     const revokeActiveUrl = () => {
       if (activeUrlRef.current) {
         URL.revokeObjectURL(activeUrlRef.current);
         activeUrlRef.current = null;
       }
     };
-
-    if (!animated) {
-      revokeActiveUrl();
-      setAppearance(null);
-      return;
-    }
-
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      revokeActiveUrl();
-      setAppearance(null);
-      return;
-    }
-
-    let cancelled = false;
-    let scheduleTimer: number | null = null;
-    let hideTimer: number | null = null;
-    let waitingForVisible = false;
 
     const clearTimers = () => {
       if (scheduleTimer !== null) {
@@ -74,6 +77,11 @@ export function Tet2027DragonFlyby({ theme, animated }: Tet2027DragonFlybyProps)
         hideTimer = null;
       }
     };
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const autoScheduleEnabled = animated && !prefersReducedMotion;
 
     const ensureBlob = async (): Promise<Blob | null> => {
       if (blobRef.current) return blobRef.current;
@@ -91,22 +99,24 @@ export function Tet2027DragonFlyby({ theme, animated }: Tet2027DragonFlybyProps)
     };
 
     const scheduleNext = (delayMs: number) => {
-      if (cancelled) return;
+      if (cancelled || !autoScheduleEnabled) return;
       if (scheduleTimer !== null) {
         window.clearTimeout(scheduleTimer);
       }
       scheduleTimer = window.setTimeout(() => {
         scheduleTimer = null;
-        void triggerFlyby();
+        void triggerFlyby(false);
       }, delayMs);
     };
 
-    const triggerFlyby = async () => {
+    const triggerFlyby = async (isManual: boolean) => {
       if (cancelled) return;
-      if (document.hidden) {
+      if (!isManual && document.hidden) {
         waitingForVisible = true;
         return;
       }
+
+      clearTimers();
 
       const blob = await ensureBlob();
       if (cancelled || !blob) return;
@@ -134,34 +144,54 @@ export function Tet2027DragonFlyby({ theme, animated }: Tet2027DragonFlybyProps)
         if (cancelled) return;
         setAppearance(null);
         revokeActiveUrl();
-        scheduleNext(randomBetween(MIN_COOLDOWN_MS, MAX_COOLDOWN_MS));
+        if (autoScheduleEnabled) {
+          scheduleNext(randomBetween(MIN_COOLDOWN_MS, MAX_COOLDOWN_MS));
+        }
       }, DRAGON_DURATION_MS);
     };
 
+    manualTriggerRef.current = () => {
+      void triggerFlyby(true);
+    };
+
     const handleVisibilityChange = () => {
-      if (!document.hidden && waitingForVisible && !cancelled) {
+      if (!document.hidden && waitingForVisible && !cancelled && autoScheduleEnabled) {
         waitingForVisible = false;
         scheduleNext(1_200);
       }
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    // Warm up the cached WebP in background and schedule the first flyby
-    void ensureBlob();
-    scheduleNext(
-      appearanceCountRef.current === 0
-        ? FIRST_APPEARANCE_DELAY_MS
-        : randomBetween(MIN_COOLDOWN_MS, MAX_COOLDOWN_MS)
-    );
+
+    if (autoScheduleEnabled) {
+      // Warm up the cached WebP in background and schedule the first flyby
+      void ensureBlob();
+      scheduleNext(
+        appearanceCountRef.current === 0
+          ? FIRST_APPEARANCE_DELAY_MS
+          : randomBetween(MIN_COOLDOWN_MS, MAX_COOLDOWN_MS)
+      );
+    } else {
+      revokeActiveUrl();
+      setAppearance(null);
+    }
 
     return () => {
       cancelled = true;
+      manualTriggerRef.current = null;
       clearTimers();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       revokeActiveUrl();
       setAppearance(null);
     };
   }, [animated]);
+
+  useEffect(() => {
+    if (triggerToken > lastTriggerTokenRef.current) {
+      lastTriggerTokenRef.current = triggerToken;
+      manualTriggerRef.current?.();
+    }
+  }, [triggerToken]);
 
   if (!appearance) return null;
 

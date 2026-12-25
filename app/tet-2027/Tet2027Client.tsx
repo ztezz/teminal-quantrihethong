@@ -291,6 +291,8 @@ export function Tet2027Client() {
   const [controlsHidden, setControlsHidden] = useState(false);
   const [grandFireworksActive, setGrandFireworksActive] = useState(false);
   const grandFireworksTimerRef = useRef<number | null>(null);
+  const [dragonTriggerToken, setDragonTriggerToken] = useState(0);
+  const [dragonActive, setDragonActive] = useState(false);
   const menusHidden =
     controlsHidden && !xinXamOpen && !haiLocOpen && !greetingModalOpen;
   const urlSearch = useSyncExternalStore(
@@ -1381,7 +1383,12 @@ export function Tet2027Client() {
       }`}
     >
       {/* Multi-layered animated dual-theme backdrop */}
-      <Tet2027SceneBackdrop theme={theme} animated={effectsEnabled} />
+      <Tet2027SceneBackdrop
+        theme={theme}
+        animated={effectsEnabled}
+        dragonTriggerToken={dragonTriggerToken}
+        onDragonActiveChange={setDragonActive}
+      />
 
       {/* Interactive falling spring blossoms, gold stardust & fireworks canvas */}
       <NewYearCanvas
@@ -1538,6 +1545,27 @@ export function Tet2027Client() {
             <PartyPopper className="h-3.5 w-3.5" aria-hidden="true" />
             <span className={styles.hideOnMobile}>
               {grandFireworksActive ? "Đang bắn..." : "Pháo hoa"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDragonTriggerToken((prev) => prev + 1)}
+            className={`${styles.utilPill} ${styles.utilGoldPill} ${
+              dragonActive ? styles.utilGoldPillActive : ""
+            }`}
+            aria-label="Gọi rồng vàng bay ngang bầu trời"
+            title={
+              dragonActive
+                ? "Rồng đang bay — bấm lại để gọi lượt mới"
+                : "Gọi rồng vàng bay ngang bầu trời"
+            }
+          >
+            <span className="text-sm leading-none" aria-hidden="true">
+              🐉
+            </span>
+            <span className={styles.hideOnMobile}>
+              {dragonActive ? "Rồng bay..." : "Gọi rồng"}
             </span>
           </button>
         </div>
