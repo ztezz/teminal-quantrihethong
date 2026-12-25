@@ -7101,28 +7101,30 @@
 }
 
 /* ============================================================================
-   OCCASIONAL GOLDEN DRAGON FLYBY (foreground overlay: enter -> somersault -> exit opposite)
+   OCCASIONAL GOLDEN DRAGON FLYBY (original 100% natural somersault, foreground)
    ============================================================================ */
 
 .dragonFlybyLayer {
   position: fixed;
-  left: 0;
   top: var(--dragon-top, 6vh);
   z-index: 25;
-  width: min(56vw, 720px);
+  width: min(56vw, 760px);
   aspect-ratio: 16 / 9;
   pointer-events: none;
   user-select: none;
-  will-change: transform, opacity;
+  will-change: opacity;
+  animation: dragonFlybyEnvelope 10.15s ease-in-out forwards;
   transition: filter 0.65s ease;
 }
 
 .dragonFlybyRight {
-  animation: dragonSomersaultRightToLeft 10.15s ease-in-out forwards;
+  right: 0;
+  left: auto;
 }
 
 .dragonFlybyLeft {
-  animation: dragonSomersaultLeftToRight 10.15s ease-in-out forwards;
+  left: 0;
+  right: auto;
 }
 
 .dragonFlybyLeft .dragonFlybyImg {
@@ -7149,49 +7151,24 @@
   user-select: none;
 }
 
-@keyframes dragonSomersaultRightToLeft {
+@keyframes dragonFlybyEnvelope {
   0% {
-    transform: translate3d(calc(100vw - 100%), 0, 0);
     opacity: 0;
   }
   4% {
     opacity: 1;
   }
-  50% {
-    transform: translate3d(calc(50vw - 50%), -12px, 0);
-  }
   94% {
     opacity: 1;
   }
   100% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
-  }
-}
-
-@keyframes dragonSomersaultLeftToRight {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
-  }
-  4% {
-    opacity: 1;
-  }
-  50% {
-    transform: translate3d(calc(50vw - 50%), -12px, 0);
-  }
-  94% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(calc(100vw - 100%), 0, 0);
     opacity: 0;
   }
 }
 
 @media (max-width: 768px) {
   .dragonFlybyLayer {
-    width: min(86vw, 440px);
+    width: min(88vw, 440px);
     top: calc(var(--dragon-top, 6vh) + 5vh);
   }
 }
